@@ -1,16 +1,14 @@
 [中文](README.md) | [English](README.en.md)
 
-# A100 依赖环境
+# A100 运行环境
 
-model_environment.csv 将每个模型映射到其安装依赖清单和 Python 版本。manifests/ 内按原负责人保留依赖分组，防止同名清单覆盖。实际 Conda 环境单独创建。
+`model_environment.csv` 记录各模型的 Python 版本与共享安装清单。进入模型目录后，可按该模型 README 使用独立的 `requirements.txt` 安装。
 
-先查询映射表，再用表中的 Python 版本创建环境。在对应模型目录安装依赖，例如执行以下命令。
+| 环境 | 模型数 | Python | PyTorch | 安装清单 |
+| --- | ---: | --- | --- | --- |
+| a100-yolo-classification | 1 | 3.10.21 | `2.6.0+cu124` | [requirements-install.txt](shared/a100-yolo-classification/requirements-install.txt) |
+| clip-hqq-a100-py311 | 1 | 3.11.16 | `2.7.1+cu118` | [requirements-install.txt](shared/clip-hqq-a100-py311/requirements-install.txt) |
+| g01-classification | 71 | 3.10.21 | `2.6.0+cu124` | [requirements-install.txt](shared/g01-classification/requirements-install.txt) |
+| mamba2 | 2 | 3.12.3 | `2.6.0+cu126` | [requirements-install.txt](shared/mamba2/requirements-install.txt) |
 
-```bash
-conda create -n model-runtime python=<映射表中的版本>
-conda activate model-runtime
-python -m pip install -r requirements.txt
-python inference.py --help
-```
-
-依赖清单来自服务器现有环境记录。PyTorch/CUDA 构建须匹配驱动。新机器上仍需完成环境安装和实际推理验证。自定义源码或额外安装要求见各模型的 inference/ 与 assets.json。
+YOLO 和 MambaVision 的安装有顺序要求，请按模型 README 操作。wheel 须匹配目标 Python 和 CUDA 版本。网络不稳定时可按模型 README 先准备 wheelhouse。

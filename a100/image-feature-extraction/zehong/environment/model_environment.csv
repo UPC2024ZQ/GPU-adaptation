@@ -1,80 +1,80 @@
 model,manifest,python_version,runtime,limitations
-aimv2-3b-patch14-448,manifests/zehong/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-GenView-resnet50,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-GenView-vit-base,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-GenView-vit-small,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-InternVL-14B-224px,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-InternViT-300M-448px,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-InternViT-300M-448px-V2_5,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-InternViT-6B-224px,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-InternViT-6B-448px-V1-2,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-InternViT-6B-448px-V1-5,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-InternViT-6B-448px-V2_5,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-MingTok-Vision,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-TTPLanet_SDXL_Controlnet_Tile_Realistic,manifests/JinPeng/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-Virchow,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-Virchow2,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-granite-geospatial-biomass,manifests/JinPeng/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-granite-geospatial-canopyheight,manifests/JinPeng/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-granite-geospatial-land-surface-temperature,manifests/JinPeng/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-granite-geospatial-uki,manifests/JinPeng/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-hibou-L,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-nomic-embed-vision-v1,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-nomic-embed-vision-v1.5,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-prov-gigapath,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-rad-dino,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-rad-dino-maira-2,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-siglino-0.6B,manifests/JinPeng/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit-base-patch16-224-in21k,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit-base-patch32-224-in21k,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit-huge-patch14-224-in21k,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit-large-patch16-224-in21k,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit_base_patch14_reg4_dinov2.lvd142m,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit_large_patch14_dinov2.lvd142m,manifests/JinPeng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-CONCH,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-TITAN,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-UNI,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-UNIv2-h,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-VTP-Base-f16d64,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-VTP-Large-f16d64,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-VTP-Small-f16d64,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-aimv2-huge-patch14-224,manifests/zineng/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-aimv2-large-patch14-224,manifests/zineng/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-aimv2-large-patch14-native,manifests/zineng/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dino-vitb16,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dino-vitb8,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dino-vits16,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dino-vits8,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov2-base,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov2-giant,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov2-large,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov2-small,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-phikon-v2,manifests/zineng/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-H-optimus-0,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-H-optimus-1,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-H0-mini,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-M3D-CLIP,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-MoonViT-SO-400M,manifests/songjie/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-PE-Lang-G14-448,manifests/songjie/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-PE-Spatial-G14-448,manifests/songjie/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-RADIO,manifests/songjie/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-ShareGPT4V-7B_Pretrained_vit-large336-l12,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-brLVFace,manifests/songjie/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-convnext-base-pretrain-lvd1689m,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-convnext-large-pretrain-lvd1689m,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-convnext-small-pretrain-lvd1689m,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-convnext-tiny-pretrain-lvd1689m,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-vit7b16-pretrain-lvd1689m,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-vit7b16-pretrain-sat493m,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-vitb16-pretrain-lvd1689m,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-vith16plus-pretrain-lvd1689m,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-vitl16-pretrain-lvd1689m,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-vitl16-pretrain-sat493m,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-vits16-pretrain-lvd1689m,manifests/songjie/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dinov3-vits16plus-pretrain-lvd1689m,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-g-astruc-UniverSat,manifests/songjie/shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-hear-pytorch,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-ijepa_vith14_1k,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-midnight,manifests/songjie/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-resnetv2_50x1_bit.goog_in21k,manifests/jingzhi/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit_huge_patch14_224_in21k,manifests/jingzhi/shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
+apple--aimv2-3B-patch14-448,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+apple--aimv2-huge-patch14-224,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+apple--aimv2-large-patch14-224,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+apple--aimv2-large-patch14-native,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+bytedance-research--LVFace,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+MahmoodLab--CONCH,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dino-vitb16,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dino-vitb8,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dino-vits16,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dino-vits8,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov2-base,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov2-giant,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov2-large,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov2-small,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-convnext-base-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-convnext-large-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-convnext-small-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-convnext-tiny-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-vit7b16-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-vit7b16-pretrain-sat493m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-vitb16-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-vith16plus-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-vitl16-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-vitl16-pretrain-sat493m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-vits16-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--dinov3-vits16plus-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+g-astruc--UniverSat,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+Xiaojie0903--genview_pretrained_models--resnet50,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+Xiaojie0903--genview_pretrained_models--vit-base,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+Xiaojie0903--genview_pretrained_models--vit-small,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+ibm-granite--granite-geospatial-biomass,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+ibm-granite--granite-geospatial-canopyheight,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+ibm-granite--granite-geospatial-land-surface-temperature,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+ibm-granite--granite-geospatial-uki,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+bioptimus--H-optimus-0,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+bioptimus--H-optimus-1,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+bioptimus--H0-mini,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+google--hear-pytorch,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+histai--hibou-L,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--ijepa_vith14_1k,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+OpenGVLab--InternViT-300M-448px,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+OpenGVLab--InternViT-300M-448px-V2_5,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+OpenGVLab--InternViT-6B-224px,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+OpenGVLab--InternViT-6B-448px-V1-2,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+OpenGVLab--InternViT-6B-448px-V1-5,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+OpenGVLab--InternViT-6B-448px-V2_5,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+OpenGVLab--InternVL-14B-224px,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+GoodBaiBai88--M3D-CLIP,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+kaiko-ai--midnight,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+inclusionAI--MingTok-Vision,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+moonshotai--MoonViT-SO-400M,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+nomic-ai--nomic-embed-vision-v1,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+nomic-ai--nomic-embed-vision-v1.5,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--PE-Lang-G14-448,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--PE-Spatial-G14-448,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+owkin--phikon-v2,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+prov-gigapath--prov-gigapath,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+microsoft--rad-dino,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+microsoft--rad-dino-maira-2,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+nvidia--RADIO,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--resnetv2_50x1_bit.goog_in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+Lin-Chen--ShareGPT4V-7B_Pretrained_vit-large336-l12,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+tiiuae--siglino-0.6B,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+MahmoodLab--TITAN,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+TTPlanet--TTPLanet_SDXL_Controlnet_Tile_Realistic,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+MahmoodLab--UNI,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+MahmoodLab--UNI2-h,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+paige-ai--Virchow,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+paige-ai--Virchow2,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+google--vit-base-patch16-224-in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+google--vit-base-patch32-224-in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+google--vit-huge-patch14-224-in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+google--vit-large-patch16-224-in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--vit_base_patch14_reg4_dinov2.lvd142m,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--vit_huge_patch14_224_in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--vit_large_patch14_dinov2.lvd142m,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+MiniMaxAI--VTP-Base-f16d64,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+MiniMaxAI--VTP-Large-f16d64,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+MiniMaxAI--VTP-Small-f16d64,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,

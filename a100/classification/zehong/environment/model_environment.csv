@@ -1,77 +1,76 @@
 model,manifest,python_version,runtime,limitations
-bird_species_image_detection,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-bit-50,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-chest_xray_pneumonia_detection,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-clip-vit-h-14-laion2b-2bit-g16-s128-hqq,manifests/zehong/shared/clip-hqq-a100-py311/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-clothes_image_detection,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnext-base-384-22k-1k,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnext-small-224,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnext-xlarge-384-22k-1k,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnextv2-base-1k-224,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnextv2-huge-22k-384,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnextv2-large-22k-384,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnextv2-tiny-22k-224,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnextv2-tiny-22k-384,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-data2vec_vision_large_ft1k,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-efficientnet-b2,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-face_obstruction_image_detection,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-fairface_gender_image_detection,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-fruit_100_types_image_detection,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-hair_type_image_detection,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-levit-128s,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-mobilenet_v2_1.4_224,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-swin-tiny-patch4-window7-224-finetuned-plantdisease,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-tf_efficientnetv2_m.in21k_ft_in1k,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-tf_efficientnetv2_xl.in21k_ft_in1k,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit-base-xray-pneumonia,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit_base_patch16_clip_384.laion2b_ft_in12k_in1k,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit_base_patch16_clip_384.laion2b_ft_in1k,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit_base_patch32_clip_448.laion2b_ft_in12k_in1k,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit_base_patch8_224.augreg2_in21k_ft_in1k,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit_base_r50_s16_384.orig_in21k_ft_in1k,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit_small_patch16_224.augreg_in21k_ft_in1k,manifests/zehong/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-Fire-Detection-Siglip2,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-GenderClassifier,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-Remote-Sensing-UAV,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-SPIDER-breast-model,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-SPIDER-skin-model,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-SPIDER-thorax-model,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-Sumsub-ffs-synthetic-1.0_mj_5,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-Sumsub-ffs-synthetic-1.0_sd_200,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-clip-face-expression,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-efficientformer-l1-300,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-efficientnet_b3.ra2_in1k,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-efficientvit_b0.r224_in1k,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-eva02_base_patch14_448.mim_in22k_ft_in22k_in1k,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-eva02_tiny_patch14_336.mim_in22k_ft_in1k,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-fruits-and-vegetables,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-maxvit_xlarge_tf_512.in21k_ft_in1k,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-mobilenetv2_100.ra_in1k,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-mobilenetv4_conv_small_050.e3000_r224_in1k,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-mobilenetv4_hybrid_large.ix_e600_r384_in1k,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-wargon-clothing-classifier,manifests/JinPeng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-Age-Classification-SigLIP2,manifests/zineng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-MambaVision-L-1K,manifests/zineng/shared/mamba2/requirements-install.txt,3.12.3,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-MambaVision-L-21K,manifests/zineng/shared/mamba2/requirements-install.txt,3.12.3,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-nvidia_mit-b1,manifests/zineng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-rdnet_tiny.nv_in1k,manifests/zineng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit_tiny_patch16_224.augreg_in21k,manifests/zineng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit_tiny_patch16_224.augreg_in21k_ft_in1k,manifests/zineng/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-beit-base-patch16-384,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnext_base.clip_laion2b_augreg_ft_in12k_in1k_384,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_320,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnext_xxlarge.clip_laion2b_soup_ft_in1k,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnextv2_nano.fcmae_ft_in22k_in1k,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-convnextv2_tiny.fcmae_ft_in22k_in1k_384,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-eslamxm-vit-base-food101,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-fastai-pet-breeds-classification,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-nateraw-vit-base-food101,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-resnet18_cifar100,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-swin-finetuned-food101,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-swin-large-patch4-window12-384,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-swinv2-base-patch4-window12-192-22k,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-swinv2-large-patch4-window12to16-192to256-22kto1k-ft,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-swinv2-large-patch4-window12to24-192to384-22kto1k-ft,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-vit-base-patch16-224-in21k_vegetables_clf,manifests/songjie/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-yolov8m-chest-xray-classification,manifests/jingzhi/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-yolov8m-pokemon-classification,manifests/jingzhi/shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
+prithivMLmods--Age-Classification-SigLIP2,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+microsoft--beit-base-patch16-384,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+dima806--bird_species_image_detection,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+google--bit-50,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+dima806--chest_xray_pneumonia_detection,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+syntheticbot--clip-face-expression,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+mobiuslabsgmbh--CLIP-ViT-H-14-laion2B-2bit_g16_s128-HQQ,shared/clip-hqq-a100-py311/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+dima806--clothes_image_detection,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--convnext-base-384-22k-1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--convnext-small-224,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--convnext-xlarge-384-22k-1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--convnext_base.clip_laion2b_augreg_ft_in12k_in1k_384,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_320,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--convnext_xxlarge.clip_laion2b_soup_ft_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--convnextv2-base-1k-224,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--convnextv2-huge-22k-384,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--convnextv2-large-22k-384,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--convnextv2-tiny-22k-224,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--convnextv2-tiny-22k-384,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--convnextv2_nano.fcmae_ft_in22k_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--convnextv2_tiny.fcmae_ft_in22k_in1k_384,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--data2vec-vision-large-ft1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--efficientformer_l1.snap_dist_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+google--efficientnet-b2,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--efficientnet_b3.ra2_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--efficientvit_b0.r224_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+eslamxm--vit-base-food101,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--eva02_base_patch14_448.mim_in22k_ft_in22k_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--eva02_tiny_patch14_336.mim_in22k_ft_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+dima806--face_obstruction_image_detection,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+dima806--fairface_gender_image_detection,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+espejelomar--fastai-pet-breeds-classification,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+prithivMLmods--Fire-Detection-Siglip2,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+dima806--fruit_100_types_image_detection,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+jazzmacedo--fruits-and-vegetables-detector-36,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+ProjectPersonal--GenderClassifier,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+dima806--hair_type_image_detection,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+facebook--levit-128S,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+nvidia--MambaVision-L-1K,shared/mamba2/requirements-install.txt,3.12.3,A100 / CUDA 12.6 / PyTorch 2.6.0+cu126,Follow staged installation in model README
+nvidia--MambaVision-L-21K,shared/mamba2/requirements-install.txt,3.12.3,A100 / CUDA 12.6 / PyTorch 2.6.0+cu126,Follow staged installation in model README
+timm--maxvit_xlarge_tf_512.in21k_ft_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+google--mobilenet_v2_1.4_224,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--mobilenetv2_100.ra_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--mobilenetv4_conv_small_050.e3000_r224_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--mobilenetv4_hybrid_large.ix_e600_r384_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+nateraw--vit-base-food101,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+nvidia--mit-b1,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+naver-ai--rdnet_tiny.nv_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+SeyedAli--Remote-Sensing-UAV-image-classification,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+edadaltocg--resnet18_cifar100,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+histai--SPIDER-breast-model,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+histai--SPIDER-skin-model,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+histai--SPIDER-thorax-model,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+Sumsub--Sumsub-ffs-synthetic-1.0_mj_5,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+Sumsub--Sumsub-ffs-synthetic-1.0_sd_200,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+aspis--swin-finetuned-food101,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+microsoft--swin-large-patch4-window12-384,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+gianlab--swin-tiny-patch4-window7-224-finetuned-plantdisease,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+microsoft--swinv2-base-patch4-window12-192-22k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+microsoft--swinv2-large-patch4-window12to16-192to256-22kto1k-ft,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+microsoft--swinv2-large-patch4-window12to24-192to384-22kto1k-ft,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--tf_efficientnetv2_m.in21k_ft_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--tf_efficientnetv2_xl.in21k_ft_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+DunnBC22--vit-base-patch16-224-in21k_vegetables_clf,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+nickmuchi--vit-base-xray-pneumonia,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--vit_base_patch16_clip_384.laion2b_ft_in12k_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--vit_base_patch16_clip_384.laion2b_ft_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--vit_base_patch32_clip_448.laion2b_ft_in12k_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--vit_base_patch8_224.augreg2_in21k_ft_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--vit_base_r50_s16_384.orig_in21k_ft_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--vit_small_patch16_224.augreg_in21k_ft_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--vit_tiny_patch16_224.augreg_in21k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+timm--vit_tiny_patch16_224.augreg_in21k_ft_in1k,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+wargoninnovation--wargon-clothing-classifier,shared/g01-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+keremberke--yolov8m-chest-xray-classification,shared/a100-yolo-classification/requirements-install.txt,3.10.21,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,Use headless OpenCV and install the pinned list with --no-deps

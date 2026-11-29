@@ -1,23 +1,22 @@
 model,manifest,python_version,runtime,limitations
-depth-anything-v2-large-hf,manifests/zehong/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-depth-anything-v2-small,manifests/zehong/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-depth-anything-v2-small-hf,manifests/zehong/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-DA3-SMALL,manifests/JinPeng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-DA3NESTED-GIANT-LARGE,manifests/JinPeng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-DA3NESTED-GIANT-LARGE-1.1,manifests/JinPeng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-DepthCrafter,manifests/JinPeng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-DepthPro,manifests/JinPeng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-DepthPro-hf,manifests/JinPeng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-glpn-nyu,manifests/JinPeng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-Depth-Anything-V2-Base,manifests/zineng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-Depth-Anything-V2-Large,manifests/zineng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-LiheYoung-depth-anything-large-hf,manifests/zineng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-LiheYoung-depth-anything-small-hf,manifests/zineng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-LiheYoung-depth-anything-vitl14-hf,manifests/zineng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dpt-hybrid-midas,manifests/zineng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-dpt-large,manifests/zineng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-jingheya_lotus-depth-g-v1-0,manifests/zineng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-zoedepth-nyu-kitti,manifests/zineng/shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-marigold-depth-lcm-v1-0,manifests/songjie/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-marigold-depth-v1-0,manifests/songjie/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
-marigold-depth-v1-1,manifests/songjie/requirements-install.txt,3.11.16,A100 / CUDA; torch version recorded in manifest,Environment capture; clean reinstall and relocated GPU inference require validation
+depth-anything--DA3-SMALL,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+depth-anything--DA3NESTED-GIANT-LARGE,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+depth-anything--DA3NESTED-GIANT-LARGE-1.1,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+depth-anything--Depth-Anything-V2-Base,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+depth-anything--Depth-Anything-V2-Large,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+depth-anything--Depth-Anything-V2-Large-hf,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+depth-anything--Depth-Anything-V2-Small,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+depth-anything--Depth-Anything-V2-Small-hf,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+tencent--DepthCrafter,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+apple--DepthPro,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+apple--DepthPro-hf,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+Intel--dpt-hybrid-midas,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+Intel--dpt-large,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+vinvino02--glpn-nyu,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+jingheya--lotus-depth-g-v1-0,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+LiheYoung--depth-anything-large-hf,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+LiheYoung--depth-anything-small-hf,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+LiheYoung--depth_anything_vitl14,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+prs-eth--marigold-depth-lcm-v1-0,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+prs-eth--marigold-depth-v1-0,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+prs-eth--marigold-depth-v1-1,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,

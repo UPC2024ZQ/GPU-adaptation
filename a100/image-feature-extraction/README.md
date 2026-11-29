@@ -18,10 +18,15 @@ a100/
         weights/
         result/
         requirements.txt
+        assets.json
         README.md
 ```
 
 每个模型通过 inference.py 启动，任务目录 evaluate.py 执行公共评分。依赖映射见 zehong/environment/。数据集共用 a100/dataset，权重放入模型 weights。
+
+## 环境与资产
+
+进入模型目录，按模型 README 创建并激活环境。Python 和 PyTorch 版本见[环境说明](zehong/environment/README.md)。按模型的 `assets.json` 准备权重和输入数据。
 
 ## 使用方法与评分范围
 
@@ -30,7 +35,7 @@ a100/
 推理入口按模型原生预处理生成特征。evaluate.py 比较相同样本在基准端与候选端的特征，报告余弦相似度、绝对误差和相对 L2 等指标。比较需要相同 checkpoint、输入内容和特征语义。该评分表示跨设备输出一致性。
 
 ```bash
-python zehong/models/GenView-vit-small/inference.py --output-root result/run_001
+python zehong/models/Xiaojie0903--genview_pretrained_models--vit-small/inference.py --output-root result/run_001
 python evaluate.py /path/to/a100/run /path/to/candidate/run --output-root /path/to/comparison_001
 ```
 
@@ -67,3 +72,7 @@ python evaluate.py /workspace/feature_compare/a100_run /workspace/feature_compar
 默认路径依据脚本位置解析，模型参数可指定权重、数据和输出。模型相对输入输出以模型目录为准。默认输出为 result/run_001，重复运行请选择新目录。评分示例使用绝对结果路径。
 
 模型 README 给出其输入和评测限制。省略 --max-samples 使用完整声明划分，指定该参数用于功能检查。判断完成状态时同时核对样本数及错误记录。代码整理和迁移不构成新环境或新硬件上的推理验证。
+
+### 准备双端共用输入包
+
+两端使用同一份输入包。包内保留 `input_manifest.jsonl` 和 `relative_path` 引用的输入文件，保持样本标识和原始文件校验值一致。各模型支持的输入类型和准备方法见模型 README。

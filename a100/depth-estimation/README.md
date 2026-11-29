@@ -18,10 +18,15 @@ a100/
         weights/
         result/
         requirements.txt
+        assets.json
         README.md
 ```
 
 每个模型通过 inference.py 启动，任务目录 evaluate.py 执行公共评分。依赖映射见 zehong/environment/。数据集共用 a100/dataset，权重放入模型 weights。
+
+## 环境与资产
+
+进入模型目录，按模型 README 创建并激活环境。Python 和 PyTorch 版本见[环境说明](zehong/environment/README.md)。按模型的 `assets.json` 准备权重和输入数据。
 
 ## 使用方法与评分范围
 
@@ -32,8 +37,8 @@ a100/
 evaluation_config.json 描述数据路径和预测类型。米制深度、相对深度和相对逆深度采用各自协议，不能互换。具体裁剪、有效范围和尺度平移处理由公共评分器实现。结果目录包含 inference_output.json、inference_summary.json、evaluation_config.json，以及数据集子目录中的 inference_records.csv 和原始预测。评分后生成 summary.json 与 per_image_metrics.csv。
 
 ```bash
-python zehong/models/DepthPro/inference.py --output-root result/run_001
-python evaluate.py --run-dir "$PWD/zehong/models/DepthPro/result/run_001"
+python zehong/models/apple--DepthPro/inference.py --output-root result/run_001
+python evaluate.py --run-dir "$PWD/zehong/models/apple--DepthPro/result/run_001"
 ```
 
 forward_ms 记录每图网络前向耗时，扩散模型可累计多个网络组件调用。stage1_dataset_seconds 覆盖正式数据迭代和预测保存。预热和加载位于正式计时之外。跨设备比较须保持数据、精度、分辨率、去噪步数、集成次数和计时边界一致。
@@ -43,3 +48,7 @@ forward_ms 记录每图网络前向耗时，扩散模型可累计多个网络组
 默认路径依据脚本位置解析，模型参数可指定权重、数据和输出。模型相对输入输出以模型目录为准。默认输出为 result/run_001，重复运行请选择新目录。评分示例使用绝对结果路径。
 
 模型 README 给出其输入和评测限制。省略 --max-samples 使用完整声明划分，指定该参数用于功能检查。判断完成状态时同时核对样本数及错误记录。代码整理和迁移不构成新环境或新硬件上的推理验证。
+
+### 评分迁移后的结果
+
+若保存的运行配置仍指向原数据位置，可给 `evaluate.py` 传入 `--dataset-root /path/to/dataset`。真实深度和数据协议须与原评测一致。评分后检查成功、跳过和失败的样本数。
