@@ -1,6 +1,6 @@
 # 零样本图像分类项目说明
 
-`zero-shot-classification/zhoujianjie/` 存放首批 62 个模型代码、环境清单及评测入口。目录层级与同分支的 `segmentation/` 一致：任务目录维护项目说明，每位贡献者在自己的子文件夹中维护实现。
+`zero-shot-classification/zhoujianjie/` 收录本任务的 77 个模型目录、原生评测代码和环境清单。目录层级与同分支的 `segmentation/` 一致：任务目录维护项目说明，每位贡献者在自己的子文件夹中维护实现。
 
 ```text
 a100/
@@ -17,7 +17,7 @@ a100/
         │   ├── README.md
         │   ├── model_environment.csv
         │   ├── zeroshot-*.txt
-        │   └── delivery62_status.csv
+        │   └── delivery77_status.csv
         └── models/
             └── <组织>__<模型>/
                 ├── inference.py        # 单模型原生推理和输出转换
@@ -30,7 +30,7 @@ a100/
 
 ## 模型与评测约定
 
-1. 每个模型通过自己的 `inference.py` 启动原生流程，不依赖原始工程的中央启动器。模型专用 Prompt、类别映射、预处理和原有评分逻辑保留在个人模型目录中。
+1. 62 个模型已通过独立 GPU 小样本验证。新增的 15 个模型中，3 个已提供原生推理入口，独立 GPU 验证待完成。其余 12 个在 `inference/source/` 收录原生评测代码，独立入口待接入。逐模型限制见各自 README。
 2. 权重、数据集、虚拟环境、缓存和大型历史预测不随 GitHub 代码上传。运行时通过 `--weights`、`--dataset-root` 指定真实资源。需要额外模型资源时，使用 `ZERO_SHOT_WEIGHTS_ROOT` 指定包含 `<组织>__<模型>/weights/` 的共享模型目录。
 3. 推理结果保存在本模型的 `result/` 内；默认完整流程使用 `result/run_001/`，已有结果不覆盖，重新运行时应选择新的输出目录。
 4. 分类推理生成 `inference_output.json`，其中的 bundle 包含 `annotations.json`、`predictions.json` 和 `protocol.json`。`zhoujianjie/evaluate.py` 沿用仓库公共分类评分规则，输出 Top-1，并在原生有序排名可用时输出 Top-5；缺少排名时不伪造 Top-5。
@@ -76,6 +76,6 @@ python zhoujianjie/evaluate.py \
 - [个人目录与代码说明](zhoujianjie/README.md)
 - [环境使用说明](zhoujianjie/environments/README.md)
 - [模型环境映射](zhoujianjie/environments/model_environment.csv)
-- [62 个模型交付状态](zhoujianjie/environments/delivery62_status.csv)
+- [77 个模型交付状态](zhoujianjie/environments/delivery77_status.csv)
 - [分类评测说明](zhoujianjie/EVALUATE.md)
 - [原生任务与公共分类协议兼容性](zhoujianjie/environments/PUBLIC_PROTOCOL_ISSUES.md)

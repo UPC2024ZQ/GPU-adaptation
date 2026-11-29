@@ -11,7 +11,7 @@ a100/zero-shot-classification/zhoujianjie/
 │   ├── README.md
 │   ├── model_environment.csv
 │   ├── zeroshot-*.txt
-│   └── delivery62_status.csv
+│   └── delivery77_status.csv
 └── models/
     └── 组织__模型/
         ├── inference.py
@@ -22,9 +22,9 @@ a100/zero-shot-classification/zhoujianjie/
         └── README.md
 ```
 
-首批仅上传 62 个通过独立 GPU 小样本验证的模型代码，不携带权重、数据集、虚拟环境、缓存、密钥或大型预测。其余 15 个目录在本地保留并由个人 .gitignore 排除。
+目录已收录 77 个模型的代码。首批 62 个通过了独立 GPU 小样本验证。新增 15 个模型中，OneAlign、FG-CLIP2 和 PickScore 已接入原生入口，独立 GPU 验证待完成。另外 12 个提供原生评测代码及资源说明，独立入口待接入。权重和数据由运行者配置。
 
-51 个分类模型使用公共分类输出；11 个检索模型保留原始流程，公共分类评测器不支持其指标，不能冒充 Top-1。逐模型记录见 environments/delivery62_status.csv。
+首批包含 51 个提供公共分类输出的模型和 11 个保留原始检索协议的模型。新增模型沿用各自的分类、检索、评分等原生协议。交付与评测状态见 [逐模型状态表](environments/delivery77_status.csv)。
 
 ## 运行示例
 

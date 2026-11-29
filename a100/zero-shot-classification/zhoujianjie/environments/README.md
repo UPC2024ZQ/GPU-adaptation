@@ -2,7 +2,7 @@
 
 逐模型环境版本见 model_environment.csv 与 zeroshot-*.txt。main、metaclip2、onealign、mme5、fgclip 各自保留兼容版本，不合并升级。依赖文本来自原 A100 已观测环境；未声称全新 pip 安装成功。
 
-原 A100 历史：65 completed、1 failed（LLM2CLIP Apex ABI）、11 blocked；具体记录见 delivery65_status.json。独立交付状态与历史状态分开。
+77 个模型的最新已知原 A100 状态、独立交付状态和分类补测状态见 [delivery77_status.csv](delivery77_status.csv)。历史验证记录保留在 delivery62_status.csv 和 delivery65_status.json。
 
 A100 独立验证目录：/data/zhoujianjie/delivery_validation_20261126。使用 /usr/bin/python 与复制到该目录的独立依赖 overlay；共享挂载不能执行复制的解释器二进制，故没有调用 venv/bin/python。原运行环境不修改。
 
