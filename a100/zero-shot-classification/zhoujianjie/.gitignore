@@ -1,0 +1,14 @@
+**/__pycache__/
+**/*.pyc
+**/.cache/
+**/weights/*
+!**/weights/README.md
+**/result/*
+!**/result/.gitkeep
+*.log
+.env
+.ssh/
+.venvs/
+
+# Build-time provenance duplicates; executable sources are in inference/native.
+**/inference/original_sources/
