@@ -1,0 +1,84 @@
+{
+  "state": "validated",
+  "model": "ETH-CVG/lightglue_superpoint",
+  "weights_sha256": {
+    "config.json": "adea6db482a567b4f01c342b5771f18a0cdcdef047a44974f22e3bf490714471",
+    "preprocessor_config.json": "481e9a7a4b07cf0230870bf7f5cec1eda3303248e13e2a56bee94825448ff8e0",
+    "model.safetensors": "320864fabf972cd00ce314e889cf89039e44c238e08d74d2b42d9cf2e80fc867"
+  },
+  "evaluator_sha256": "94b2a584a8d54af5f67a862c0feb795c638be79196939519a0581c4aefe45b20",
+  "comparison_protocol": "Same HPatches pair selection, max edge, max keypoints, matching thresholds and RANSAC as DISK; extractor-specific grayscale and native detector settings retained.",
+  "full_inference_executed": true,
+  "full_pairs": 540,
+  "num_sequences": 108,
+  "physical_device": "mlu:1",
+  "shared_matching_evaluator_passed": true,
+  "cpu_check": {
+    "features": [
+      {
+        "mlu_keypoints": 573,
+        "cpu_keypoints": 573,
+        "shared_coordinate_fraction": 1.0,
+        "aligned_descriptor_max_abs_error": 5.62518835067749e-07
+      },
+      {
+        "mlu_keypoints": 559,
+        "cpu_keypoints": 559,
+        "shared_coordinate_fraction": 1.0,
+        "aligned_descriptor_max_abs_error": 6.854534149169922e-07
+      }
+    ],
+    "mlu_matches": 423,
+    "cpu_matches": 423,
+    "matched_coordinate_jaccard": 1.0
+  },
+  "smoke_equals_full_first_two_predictions": true,
+  "same_pair_manifest_as_disk": true,
+  "shared_protocol_settings_match_disk": true,
+  "metrics": {
+    "num_pairs": 540,
+    "zero_match_pairs": 5,
+    "homography_estimation_failures": 6,
+    "mean_matches_per_pair": 501.1592592592593,
+    "matching_precision_macro": {
+      "1": 0.39013497958140003,
+      "3": 0.8432242420446587,
+      "5": 0.9378505371747256
+    },
+    "matching_precision_micro": {
+      "1": 0.40792089451863456,
+      "3": 0.8709584444953552,
+      "5": 0.9638320043159194
+    },
+    "homography_success_rate": {
+      "1": 0.3888888888888889,
+      "3": 0.7592592592592593,
+      "5": 0.8759259259259259
+    },
+    "homography_auc": {
+      "1": 0.17438214697838195,
+      "3": 0.4653939764875587,
+      "5": 0.612643293626608
+    }
+  },
+  "timing": {
+    "timed_pairs": 540,
+    "timed_images": 1080,
+    "feature_extraction_total_seconds": 13.342848066240549,
+    "matching_total_seconds": 10.747419157996774,
+    "forward_total_seconds": 24.090267224237323,
+    "mean_forward_ms_per_pair": 44.611605970809855,
+    "mean_forward_ms_per_image_equivalent": 22.305802985404927,
+    "run_wall_seconds_including_warmup_and_io": 40.87606858834624
+  },
+  "cuda": "command_dispatch_and_configuration_only_not_hardware_tested",
+  "active_code_sha256": {
+    "inference.py": "16264cd6ee384ac7d511446de26b45c266b01053ec6cc4885cea6b7152df81ae",
+    "inference/adapter.py": "d838cdd3f156b93e9b6040ec01e0080a902a5585b367b739a749c85f64879ceb",
+    "inference/device_runtime.py": "2f1065763102d87d77bb20d1bddb0245c332852eb01e941cc64861d39fbb862c",
+    "inference/predict.py": "efff7c9414d915c7f513d670dbb86a6c9142cedeecbf0fc23d4cd8c4e12f2487",
+    "inference/output_format.py": "6c65546ba681dab3b1c8494aa8867f622e0ca713b6af782e02682790331d924f",
+    "inference/run_pipeline.py": "3ab10578556bf4d8e1d3e3c10c88d5a88a34aa1296f76742ed02265575ced7d9",
+    "inference/common.py": "41c576d0a5b67cff0d662ad4e5b9a7a51437be88cbbe2385d19bd0a7fcc1c7c9"
+  }
+}
