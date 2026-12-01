@@ -23,13 +23,17 @@ Each model starts through zehong/models/<model>/inference.py. The task-level eva
       README.en.md
 ```
 
+## Environment and assets
+
+From the model directory, create and activate the environment using the commands in the model README. See [environment mapping](zehong/environment/README.en.md) for the Python and PyTorch versions. Use the model’s `assets.json` to prepare checkpoints and input data.
+
 ## Inference and evaluation
 
 Activate the model environment and prepare assets before running these commands from the task directory.
 
 ```bash
-python zehong/models/DepthPro/inference.py --output-root result/run_001
-python evaluate.py --run-dir "$PWD/zehong/models/DepthPro/result/run_001"
+python zehong/models/apple--DepthPro/inference.py --output-root result/run_001
+python evaluate.py --run-dir "$PWD/zehong/models/apple--DepthPro/result/run_001"
 ```
 
 The entry point saves per-image depth predictions and an index. evaluate.py independently computes AbsRel, RMSE, Log10 and delta1/2/3 using the saved predictions and ground truth, recording successful, skipped and failed samples. Dataset protocols include NYUv2, KITTI, DIODE and Sintel. Each model's supported inputs are defined by its --help and dataset loader.
@@ -43,3 +47,7 @@ forward_ms records per-image network-forward latency. Diffusion models may sum m
 Default asset paths are derived from the script location. Model-relative input and output arguments resolve against the model directory. The default output is result/run_001. Use a fresh directory for each run. Evaluation examples use absolute result paths.
 
 Omit --max-samples for the complete declared split and use it for functional checks. Confirm sample counts and error records as well as completion status. Reorganization does not establish a new inference pass on another environment or device.
+
+### Scoring moved results
+
+If a saved run points to the original data location, pass `--dataset-root /path/to/dataset` to `evaluate.py`. Use the same ground truth and dataset protocol. Check sample counts and skipped or failed samples in the scoring summary.

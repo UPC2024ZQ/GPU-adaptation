@@ -1,16 +1,12 @@
 [中文](README.md) | [English](README.en.md)
 
-# A100 dependency environments
+# A100 Runtime Environments
 
-model_environment.csv maps each model to its installation manifest and Python version. manifests/ preserves dependency groups under their original owner names to avoid filename collisions. Create actual Conda environments separately.
+The model mapping in `model_environment.csv` records the Python version and shared installation manifest. From the model directory, use its standalone `requirements.txt` and the commands in the model README.
 
-Look up the model's Python version before creating the environment. From the model directory, install its requirements.
+| Environment | Models | Python | PyTorch | Install manifest |
+| --- | ---: | --- | --- | --- |
+| g03-feature5 | 25 | 3.10.22 | `2.6.0+cu124` | [requirements-install.txt](shared/g03-feature5/requirements-install.txt) |
+| g04-feature4 | 54 | 3.10.22 | `2.6.0+cu124` | [requirements-install.txt](shared/g04-feature4/requirements-install.txt) |
 
-```bash
-conda create -n model-runtime python=<version-from-mapping>
-conda activate model-runtime
-python -m pip install -r requirements.txt
-python inference.py --help
-```
-
-The manifests were captured from existing server environments. Choose PyTorch/CUDA builds compatible with the driver. A new machine still requires installation and inference validation. Model-specific source and additional dependencies are described in inference/ and assets.json.
+YOLO and MambaVision have additional installation steps in their model READMEs. Use wheels built for the target Python and CUDA versions. With an unstable connection, populate the wheelhouse first using the instructions in the model README.

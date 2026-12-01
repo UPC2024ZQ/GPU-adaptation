@@ -1,0 +1,58 @@
+[中文](README.md) | [English](README.en.md)
+
+# depth-anything-v2-small
+
+## 资产与环境
+
+模型来源为 来源与必要文件见 assets.json，未固定的版本需在准备资产时确认。
+
+在本模型目录准备权重与配置。必要文件包括 `weights/depth_anything_v2_vits.pth`
+权重、数据与运行结果单独准备，完整资产信息见 [assets.json](assets.json)。
+
+| 输入参数 | 模型目录下的默认位置 |
+| --- | --- |
+| `--weights` | `weights` |
+| `--dataset-root` | `../../../../dataset` |
+
+
+## 创建并激活环境
+
+使用 Python 3.11.16、PyTorch `2.7.1+cu118` 及支持 CUDA 11.8 的 NVIDIA 驱动。在模型目录执行以下命令。
+
+```bash
+conda create -n model-runtime python=3.11.16 pip -y
+conda activate model-runtime
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+## 使用 wheel 安装
+
+在平台及 Python 版本相同的机器预下载锁定的 wheel，将 wheelhouse 复制到目标机，再在已激活的环境中安装。
+
+```bash
+python -m pip download --only-binary=:all: --dest ./wheelhouse -r requirements.txt
+python -m pip install --no-index --find-links ./wheelhouse -r requirements.txt
+```
+
+## 推理
+
+激活对应环境后，从本模型目录运行。
+
+```bash
+python -B inference.py --output-root result/run_001
+```
+
+默认结果为 result/run_001，已有目录不会覆盖。可用 --output-root result/run_002 选择新目录。完整参数见 python inference.py --help。
+
+完整数据推理省略 --max-samples，功能检查可加 --max-samples 1。
+
+## 评分
+
+在本模型目录执行。
+
+```bash
+python ../../../evaluate.py --run-dir "$PWD/result/run_001"
+```
+
+评分读取保存的深度预测、数据协议与真实深度，输出 AbsRel、RMSE、Log10 和 delta 指标。尺度对齐、裁剪和深度范围按 prediction_type 与数据协议处理，详见任务 README。

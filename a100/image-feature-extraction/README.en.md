@@ -23,12 +23,16 @@ Each model starts through zehong/models/<model>/inference.py. The task-level eva
       README.en.md
 ```
 
+## Environment and assets
+
+From the model directory, create and activate the environment using the commands in the model README. See [environment mapping](zehong/environment/README.en.md) for the Python and PyTorch versions. Use the model’s `assets.json` to prepare checkpoints and input data.
+
 ## Inference and comparison
 
 Activate the model environment and prepare assets before running these commands from the task directory.
 
 ```bash
-python zehong/models/GenView-vit-small/inference.py --output-root result/run_001
+python zehong/models/Xiaojie0903--genview_pretrained_models--vit-small/inference.py --output-root result/run_001
 python evaluate.py /path/to/a100/run /path/to/candidate/run --output-root /path/to/comparison_001
 ```
 
@@ -65,3 +69,7 @@ Order determines comparison direction. Relative L2 uses the norm of the first, b
 Default asset paths are derived from the script location. Model-relative input and output arguments resolve against the model directory. The default output is result/run_001. Use a fresh directory for each run. Evaluation examples use absolute result paths.
 
 Omit --max-samples for the complete declared split and use it for functional checks. Confirm sample counts and error records as well as completion status. Reorganization does not establish a new inference pass on another environment or device.
+
+### Preparing a shared input bundle
+
+Use the same input bundle on both devices. The bundle contains `input_manifest.jsonl` and the input files referenced by `relative_path`. Preserve sample IDs and source hashes. See the model README for the input type and preparation steps.
