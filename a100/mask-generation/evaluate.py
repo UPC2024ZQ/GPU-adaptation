@@ -406,7 +406,16 @@ def read_coco_bundle(run_dir):
     data_root = Path(dataset_value)
     if not data_root.is_absolute(): data_root = PROJECT_ROOT / data_root
     data_root = data_root.resolve()
-    if not run.is_relative_to(data_root): raise ValueError('Evaluation package is outside the configured datasets')
+    result_root = model / 'result'
+    custom_result = os.environ.get('MASK_RESULT_ROOT')
+    if custom_result:
+        result_root = Path(custom_result)
+        if not result_root.is_absolute():
+            result_root = PROJECT_ROOT / result_root
+        result_root = result_root / model.name
+    package = (result_root / expected_package).resolve()
+    if run.parent.parent != package and not run.is_relative_to(data_root):
+        raise ValueError('Evaluation package is outside the model result and dataset directories')
     if not protocol.get('shards'): raise ValueError('Empty COCO package')
     def records():
         import numpy as np
@@ -442,7 +451,12 @@ def read_coco_bundle(run_dir):
                 for image_id in unit['image_ids']:
                     image = images[image_id]; media = image['file_name']
                     if not isinstance(media, str) or Path(media).is_absolute(): raise ValueError('Nonportable media path')
-                    if media not in media_seen:
+                    if protocol.get('media_policy') == 'dimensions-only-no-image-files':
+                        if media != '':
+                            raise ValueError('Dimensions-only packages must not reference image files')
+                        if any(type(image.get(key)) is not int or image[key] <= 0 for key in ('height', 'width')):
+                            raise ValueError('Invalid image dimensions')
+                    elif media not in media_seen:
                         # Metrics use the masks in JSON, not image pixels. Validate
                         # the reference without reopening one image for every prompt.
                         if not (PROJECT_ROOT / media).resolve().is_relative_to(data_root):
@@ -488,7 +502,8 @@ def evaluate_coco(run_dir, output_path=None):
         destination = destination.resolve()
     if destination.is_relative_to((PROJECT_ROOT / 'dataset').resolve()):
         raise ValueError('Result output must not overwrite dataset or evaluation-package files')
-    if not destination.is_relative_to(base) or destination.suffix != '.json':
+    if (destination.is_relative_to(run.parent.parent)
+            or not destination.is_relative_to(base) or destination.suffix != '.json'):
         raise ValueError('Metric JSON must be saved in this model result directory')
     if limited and destination == base / 'results.json':
         raise ValueError('Limited evaluation cannot overwrite full results')

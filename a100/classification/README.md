@@ -75,3 +75,14 @@ Conda or pip dependency manifest, and `model_environment.csv`. The CSV must map
 every classification model to the exact manifest it uses. If the models require
 two environments, provide two manifests and record the model assignment for both;
 do not rely on an unrecorded personal environment.
+
+## Contributor projects
+
+- [gaoyonghan models](gaoyonghan/models/) and [environment](gaoyonghan/environment/)
+- [zehong models](zehong/models/) and [environment](zehong/environment/)
+- [lirongfu getting started](lirongfu/README.md) covers environment activation,
+  model inference and standalone scoring for 58 models. Its
+  [environment instructions](lirongfu/environment/README.md) describe the
+  external A100 runtime, and its [dataset documentation](lirongfu/docs/datasets.md)
+  specifies the test splits. The inference entry points publish evaluation
+  bundles under their model's `result/` for the shared `evaluate.py`.

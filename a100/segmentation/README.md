@@ -33,7 +33,19 @@ model inference for GPU adaptation/
 
 ## 运行单个模型
 
-以 `CIDAS__clipseg-rd64-refined` 为例，以下命令从 `segmentation/` 开始执行。
+使用 A100 外置环境时，从 `segmentation/qiuchuangxin/` 执行下列命令。
+首次运行前将服务器提供的 `segmentation-venvs.tar.gz` 放在 `environment/`。
+启动脚本会将环境恢复到 `/opt/segmentation-env/`。
+
+```bash
+/usr/bin/python3.10 environment/activate_venv.py
+/usr/bin/python3.10 -I -S -B run_all_inference.py --venv-root /opt/segmentation-env \
+  --model CIDAS__clipseg-rd64-refined --mode full --device cuda --skip-evaluation
+/usr/bin/python3.10 -I -S -B run_all_inference.py --venv-root /opt/segmentation-env \
+  --model CIDAS__clipseg-rd64-refined --mode evaluation
+```
+
+已有项目内 `venv/` 的部署，可从 `segmentation/` 使用原命令运行同一模型。
 
 ```bash
 cd '/data/model inference for GPU adaptation/segmentation'
@@ -45,6 +57,14 @@ python evaluate.py --environment current --bundle "$PWD/result/coco_bundle"
 ```
 
 ## 批量运行
+
+外置环境下，从 `segmentation/qiuchuangxin/` 调用批量入口。按顺序运行推理、导出和评分。
+
+```bash
+/usr/bin/python3.10 -I -S -B run_all_inference.py --venv-root /opt/segmentation-env --mode inference --device cuda
+/usr/bin/python3.10 -I -S -B run_all_inference.py --venv-root /opt/segmentation-env --mode export
+/usr/bin/python3.10 -I -S -B run_all_inference.py --venv-root /opt/segmentation-env --mode evaluation
+```
 
 进入 `segmentation/qiuchuangxin/`，用 `python --version` 确认当前解释器是 Python 3.10，且与项目虚拟环境版本匹配。批量脚本按模型目录名排序串行运行。
 
