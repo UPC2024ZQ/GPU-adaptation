@@ -4,7 +4,7 @@
 
 ## 目录结构
 
-本文件位于下图内层 `mask-generation/`。外层同名目录是项目根目录，包含串行入口 `main.py` 和共享数据 `dataset/`。
+本文件位于项目的 `mask-generation/`。在 Git 仓库中，共享数据目录为同级的 `a100/dataset/`。以下项目根目录指 Git 仓库的 `a100/` 或服务器上具有相同任务布局的部署目录。串行运行方式见 [lirongfu 操作教程](lirongfu/README.md)。
 
 ```text
 
@@ -22,10 +22,8 @@ mask-generation/                     # 本 README 所在目录
             ├── README.md
             ├── inference.py             # 单模型入口、日志与状态管理
             ├── inference/
-            │   ├── native.py            # 权重加载、预处理与原生推理
-            │   ├── bundle.py            # COCO 风格评测包导出
-            │   ├── paths.py             # 数据、权重、评测及结果路径
-            │   └── config.json          # 数据集、后端及批次设置
+            │   ├── config.json          # 数据集、后端及批次设置
+            │   └── sources.json         # 原生源码索引
             ├── weights/best_model.pth    # 模型权重包（无权重下载版本不含此文件）
             └── result/
                 ├── results.json         # 最近保存的 mIoU
@@ -43,14 +41,13 @@ mask-generation/                     # 本 README 所在目录
 
 ## 依赖与环境
 
-已配置环境使用 Python 3.10、PyTorch 2.12.0+cu126、torchvision 0.27.0+cu126 和 NumPy 1.26.4。完整 Python 包版本见 `lirongfu/environment/mask-eval.txt`，模型对应关系见 `model_environment.csv`。该文件记录项目环境，不表示各模型作者都使用同一套依赖。
+已配置环境使用 Python 3.10、PyTorch 2.12.0+cu126、torchvision 0.27.0+cu126 和 NumPy 1.26.4。完整 Python 包版本见 `lirongfu/environment/mask-eval.txt`，模型对应关系见 `lirongfu/environment/model_environment.csv`。该文件记录项目环境。服务器环境恢复与 Docker 构建方式见 [环境说明](lirongfu/environment/README.md)。
 
-在已有服务器上激活掩码环境：
+从项目根目录激活服务器上的掩码环境：
 
 ```bash
 source /opt/venvs/mask-eval/bin/activate
-export PYTHONNOUSERSITE=1
-unset PYTHONPATH
+source mask-generation/lirongfu/environment/activate.sh
 ```
 
 新机器需先准备 Python 3.10 环境，再安装依赖。以下命令从本 README 所在目录执行：
@@ -79,14 +76,14 @@ python -m pip check
 # 1、在已激活的掩码环境中，从项目根目录进入模型目录
 cd mask-generation/lirongfu/models/facebook__sam-vit-base
 
-# 2、推理、计时、导出评测包并自动评测
-python -u inference.py --device cuda
+# 2、推理、计时、导出评测包并评测
+python -u inference.py --device cuda --evaluate
 ```
 
 也可以留在项目根目录执行：
 
 ```bash
-python -u mask-generation/lirongfu/models/facebook__sam-vit-base/inference.py --device cuda
+python -u mask-generation/lirongfu/models/facebook__sam-vit-base/inference.py --device cuda --evaluate
 ```
 
 直接使用当前激活的 Python 环境，无需添加 `--environment current`。默认保留各模型现有配置；视频模型按原流程逐帧传播，SAM/ONNX 中的批次可能指提示点批次，并不等于一次处理同样数量的图片。具体设置见各模型 `inference/config.json`。
@@ -100,10 +97,10 @@ python -u mask-generation/lirongfu/models/facebook__sam-vit-base/inference.py --
 
 ```bash
 python mask-generation/evaluate.py \
-  --run-dir dataset/COCO-2017_facebook__sam-vit-base_coco
+  --run-dir mask-generation/lirongfu/models/facebook__sam-vit-base/result/COCO-2017_facebook__sam-vit-base_coco
 ```
 
-评测指定历史运行时，将路径改为该评测包的 `runs/<RUN_ID>/`。`--bundle` 是 `--run-dir` 的别名。评测会保存包内 `metrics.json` 和对应运行的指标；默认也写回模型的 `result/results.json`。
+评测指定历史运行时，将路径改为该评测包的 `runs/<RUN_ID>/`。旧布局可继续使用 `--run-dir dataset/COCO-2017_facebook__sam-vit-base_coco`。`--bundle` 是 `--run-dir` 的别名。评测会保存包内 `metrics.json` 和对应运行的指标，完整运行默认也写回模型的 `result/results.json`。
 
 ## 指标和推理时延
 
@@ -124,14 +121,14 @@ python mask-generation/evaluate.py \
 - 模型 `result/runs/<RUN_ID>/stdout.log` 保存该模型的终端输出与报错。
 - `status.json` 记录运行状态、命令、环境、起止时间及退出码；应结合该文件判断是否完成。
 - `evaluation_bundle.json` 通过相对路径指向此次评测包。
-- 项目根目录的 `inference_logs/<RUN_ID>/` 保存串行入口日志、各模型日志和 `summary.json`；`inference_logs/completed/` 保存独立完成记录。
+- 旧部署的 `inference_logs/<RUN_ID>/` 和 `inference_logs/completed/` 保留了串行入口的历史记录。
 - 底层可续跑缓存可能位于服务器 `/tmp/mask-unified-*`，不在本任务目录内；下载 `result/` 不等同于下载全部断点缓存。
 
 运行期间复制下来的日志和状态是下载当时的副本，可能仍显示 `running`，也可能尚未生成最终指标。下载不改变服务器上的运行状态；后续结果需要再次同步。
 
 ## 数据与路径配置
 
-原始数据共享一份，评测包与原始数据集同级，按 `<原始数据集名>_<模型名>_coco` 命名。图片通常通过相对路径引用；需要解码的内嵌图片或切片存放在项目 `dataset/_decoded_images/`。
+原始数据共享一份。新评测包保存在模型的 `result/<原始数据集名>_<模型名>_coco/`，包内记录图像尺寸和掩码。评测入口也支持共享数据目录中的旧评测包及其相对图片引用。
 
 默认路径基于脚本位置解析；可以通过 `MASK_DATASET_ROOT`、`MASK_WEIGHTS_ROOT`、`MASK_RESULT_ROOT` 指定数据、权重、结果根目录，相对值按外层项目根目录解析。`MASK_NODE_BINARY` 可指定 Node.js 程序。
 
