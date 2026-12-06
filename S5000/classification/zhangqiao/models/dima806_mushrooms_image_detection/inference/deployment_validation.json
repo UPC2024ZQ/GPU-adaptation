@@ -1,0 +1,71 @@
+{
+  "status": "completed",
+  "evaluated_images": 77382,
+  "evaluated_classes": 100,
+  "metrics": {
+    "accuracy": 0.9306686309477656,
+    "top1_accuracy": 0.9306686309477656,
+    "top5_accuracy": 0.993163784859528,
+    "balanced_accuracy": 0.8988956717252186,
+    "macro_precision_over_evaluated_target_classes": 0.894384442143836,
+    "macro_recall_over_evaluated_target_classes": 0.8988956717252186,
+    "macro_f1_over_evaluated_target_classes": 0.8923938874850416,
+    "weighted_f1": 0.9300666984134486
+  },
+  "timing": {
+    "forward_seconds": 159.86101961042732,
+    "forward_ms_per_image": 2.065868284748744,
+    "mean_forward_ms_per_image": 2.065868284748744,
+    "measured_batches": 2419,
+    "timed_images": 77382,
+    "unit": "ms/image",
+    "averaging": "Total measured forward seconds * 1000 / evaluated image count; includes the final partial batch, excludes warmup.",
+    "forward_scope": "Wall time per model forward with MUSA synchronization immediately before the timer and after the forward; excludes input transfer, decode, preprocessing, postprocessing and result writes."
+  },
+  "execution": {
+    "hostname": "ecs-ee681bdb",
+    "pid": 4154956,
+    "python_executable": "/home/ecs-user/workspace/shared/miniconda3/envs/wangxu_musa/bin/python",
+    "backend": "musa",
+    "model_parameter_device": "musa:1",
+    "model_parameter_dtype": "torch.float32",
+    "input_device": "musa:1",
+    "output_device": "musa:1",
+    "first_input_shape": [
+      32,
+      3,
+      224,
+      224
+    ],
+    "first_output_shape": [
+      32,
+      100
+    ]
+  },
+  "weight_loading": {
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "mismatched_keys": [],
+    "error_msgs": []
+  },
+  "unified_matches_native": true,
+  "folder_label_checks": 77382,
+  "dataset_manifest_sha256": "ec86bdd79485d28325a7f1f3be7052d027576e8bcc6f29203c208c5404be5fd3",
+  "cpu_musa_comparison": {
+    "samples": [
+      "Amanita citrina/0medium.jpg",
+      "Hygrophoropsis aurantiaca/12406medium.jpeg",
+      "Xanthoria parietina/44109medium.jpeg"
+    ],
+    "max_abs_logit_error": 1.811981201171875e-05,
+    "top1_equal": true,
+    "rtol": 0.001,
+    "atol": 0.0001,
+    "device": "musa:2",
+    "note": "Numerical check on GPU 2 avoids overlapping timed full inference on GPU 1."
+  },
+  "entry_sha256": "0d81c8db34a571c96ab1fc20d20a26a0b8fc7c6c2bf13eaa5aae5dc75ec623cc",
+  "shared_evaluator_sha256": "3e4b17e041feb839793069c83db7256b738b3931d10a6d049932d41dbafe57d5",
+  "reference_unchanged": true,
+  "scope": "All supplied Mushroom-Species images; independent test split and training overlap unverified"
+}

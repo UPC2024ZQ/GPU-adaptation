@@ -1,0 +1,24 @@
+{
+  "architecture": "fastvit_mci0",
+  "num_classes": 512,
+  "input_size": [
+    3,
+    256,
+    256
+  ],
+  "interpolation": "bilinear",
+  "crop_mode": "center",
+  "resize_shorter_side": 256,
+  "mean": [
+    0,
+    0,
+    0
+  ],
+  "std": [
+    1,
+    1,
+    1
+  ],
+  "zero_shot_classes": 1000,
+  "prompt_templates": 80
+}

@@ -1,0 +1,15 @@
+{
+  "samples": [
+    "train:00000005",
+    "train:00000042",
+    "train:00000052"
+  ],
+  "max_abs_logit_error": 5.0067901611328125e-06,
+  "top1_equal": true,
+  "rtol": 0.001,
+  "atol": 0.0001,
+  "shape": [
+    3,
+    15
+  ]
+}

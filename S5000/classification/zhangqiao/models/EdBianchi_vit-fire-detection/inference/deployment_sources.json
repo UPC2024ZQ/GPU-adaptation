@@ -1,0 +1,12 @@
+{
+  "weight_sha256": {
+    "config.json": "d0be37039f51e7e58399e0de99de074e707677e660630e1ee046449e7e60b4c1",
+    "preprocessor_config.json": "a34861a24e781942424ad790b82bc99348404a2e64ea882de88c40905851698d",
+    "pytorch_model.bin": "4135dfa146b4361269b47759fe825765a7365cb2bc09f7330f75a9341d3864f0"
+  },
+  "dataset_manifest_sha256": "b47a9f239e885f11f0397f62e65a3e4a2c7d67b22325948342586314ebb9b655",
+  "reference_mlu_predict_sha256": "aa9d929e28e0bfb7f220fee46a6e42a339c8a7879c0f9dfa117a18ff97aa5622",
+  "reference_script": "/home/ecs-user/model inference for GPU adaptation/classification/zhangqiao/models/Devarshi--Brain_Tumor_Classification/inference.py",
+  "reference_sha256": "19f5ab069ca58ac86efdf57e0a044e1e89a848a6f7fafc5f2f0ec81a2e28448b",
+  "shared_evaluator_sha256": "3e4b17e041feb839793069c83db7256b738b3931d10a6d049932d41dbafe57d5"
+}
