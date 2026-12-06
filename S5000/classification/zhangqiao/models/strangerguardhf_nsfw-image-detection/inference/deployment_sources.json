@@ -1,0 +1,34 @@
+{
+  "weight_sha256": {
+    "config.json": "c63b1308a8cf3c115d3dcf60d89f6150c26070d084c2871d02a174ec2f671447",
+    "model.safetensors": "846e9b76948a5c2e2cd44f91698a79b18850db6ba57d840233aa92a792b3a28f",
+    "preprocessor_config.json": "20bfc620d7cf3b035bac4b4f036d6108ecad36905ef5d8bf788c534803ca3191"
+  },
+  "dataset_manifest_sha256": "44d1b03e97c1cbdf74e38a1c8445888c5f69cd432fa2655e149fa29839057179",
+  "reference_script": "/home/ecs-user/model inference for GPU adaptation/classification/zhangqiao/models/dima806_mushrooms_image_detection/inference.py",
+  "reference_sha256": "0d81c8db34a571c96ab1fc20d20a26a0b8fc7c6c2bf13eaa5aae5dc75ec623cc",
+  "shared_evaluator_sha256": "3e4b17e041feb839793069c83db7256b738b3931d10a6d049932d41dbafe57d5",
+  "images": 26483,
+  "class_support": {
+    "0": 5600,
+    "1": 4180,
+    "2": 5503,
+    "3": 5600,
+    "4": 5600
+  },
+  "dataset_label_names": [
+    "anime drawing",
+    "hentai",
+    "neutral",
+    "porn",
+    "sexy"
+  ],
+  "model_label_names": {
+    "0": "Anime Picture",
+    "1": "Hentai",
+    "2": "Normal",
+    "3": "Pornography",
+    "4": "Enticing or Sensual"
+  },
+  "independent_test_split_verified": false
+}

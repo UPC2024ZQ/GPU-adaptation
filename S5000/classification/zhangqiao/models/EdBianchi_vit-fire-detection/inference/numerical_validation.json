@@ -1,0 +1,20 @@
+{
+  "samples": [
+    "test/000000",
+    "test/000253",
+    "test/000506"
+  ],
+  "ground_truth_ids": [
+    0,
+    1,
+    2
+  ],
+  "max_abs_logit_error": 2.384185791015625e-06,
+  "top1_equal": true,
+  "rtol": 0.001,
+  "atol": 0.0001,
+  "output_shape": [
+    3,
+    3
+  ]
+}

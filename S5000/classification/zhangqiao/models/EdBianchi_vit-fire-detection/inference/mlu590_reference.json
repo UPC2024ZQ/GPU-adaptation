@@ -1,0 +1,45 @@
+{
+  "path": "/root/Image_Classification1/zhangqiao/models/EdBianchi_vit-fire-detection",
+  "binding": {
+    "dataset_id": "EdBianchi/SmokeFire",
+    "split": "test",
+    "source_file": "test-00000-of-00001-42d26e110d541931.parquet",
+    "source_sha256": "a29f7e8c991bce5a16c39d0316e6b5e303b9b64c3ec037ef3bb2b0987e0dfcf5",
+    "expected_images": 759,
+    "labels": {
+      "0": "Fire",
+      "1": "Normal",
+      "2": "Smoke"
+    },
+    "label_source": "https://huggingface.co/datasets/EdBianchi/SmokeFire/blob/main/README.md",
+    "selection": "All rows of the uploaded official test Parquet, in original row order; no re-splitting."
+  },
+  "weights": {
+    "pytorch_model.bin": "4135dfa146b4361269b47759fe825765a7365cb2bc09f7330f75a9341d3864f0",
+    "config.json": "d0be37039f51e7e58399e0de99de074e707677e660630e1ee046449e7e60b4c1",
+    "preprocessor_config.json": "a34861a24e781942424ad790b82bc99348404a2e64ea882de88c40905851698d"
+  },
+  "predict_sha256": "aa9d929e28e0bfb7f220fee46a6e42a339c8a7879c0f9dfa117a18ff97aa5622",
+  "top1_sha256": "c2a883ec41632da34827b2a51115f8f28a71ad8ddd36836cc7f651b8474c2669",
+  "ranking_sha256": "074a8de1aad2e1bdc886838068c23fcf0ae441220ee4f5771f9356e448226123",
+  "metrics": {
+    "accuracy": 0.994729907773386,
+    "top1_accuracy": 0.994729907773386,
+    "top5_accuracy": null,
+    "balanced_accuracy": 0.9947299077733861,
+    "macro_precision_over_evaluated_target_classes": 0.9948119325551232,
+    "macro_recall_over_evaluated_target_classes": 0.9947299077733861,
+    "macro_f1_over_evaluated_target_classes": 0.9947295784183527,
+    "weighted_f1": 0.9947295784183527
+  },
+  "timing": {
+    "definition": "synchronized forward total / actual timed images * 1000; excludes preprocessing, H2D, D2H and scoring; includes first forward",
+    "phase": "full",
+    "batch_size": 32,
+    "dtype": "torch.float32",
+    "device": "MLU590-M9D",
+    "forward_seconds": 0.8131581395864487,
+    "timed_images": 759,
+    "mean_forward_ms_per_image": 1.0713545976106043
+  }
+}

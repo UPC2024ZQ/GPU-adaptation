@@ -1,0 +1,127 @@
+{
+  "status": "completed",
+  "images": 26483,
+  "classes": 5,
+  "dataset_split": "provided_parquet_scope",
+  "independent_test_split_verified": false,
+  "class_support": {
+    "0": 5600,
+    "1": 4180,
+    "2": 5503,
+    "3": 5600,
+    "4": 5600
+  },
+  "metrics": {
+    "accuracy": 0.9137182343390099,
+    "top1_accuracy": 0.9137182343390099,
+    "top5_accuracy": 1.0,
+    "balanced_accuracy": 0.9126110959920078,
+    "macro_precision_over_evaluated_target_classes": 0.912575039849943,
+    "macro_recall_over_evaluated_target_classes": 0.9126110959920078,
+    "macro_f1_over_evaluated_target_classes": 0.9124810039485576,
+    "weighted_f1": 0.9134746943291533
+  },
+  "per_class": [
+    {
+      "category_id": 0,
+      "support": 5600,
+      "precision": 0.8939754623695294,
+      "recall": 0.8717857142857143,
+      "f1": 0.8827411626435223
+    },
+    {
+      "category_id": 1,
+      "support": 4180,
+      "precision": 0.8961132437619962,
+      "recall": 0.8935406698564593,
+      "f1": 0.8948251078102539
+    },
+    {
+      "category_id": 2,
+      "support": 5503,
+      "precision": 0.9100204498977505,
+      "recall": 0.8895148101035799,
+      "f1": 0.8996507994853887
+    },
+    {
+      "category_id": 3,
+      "support": 5600,
+      "precision": 0.9495872123660636,
+      "recall": 0.9653571428571428,
+      "f1": 0.9574072434251306
+    },
+    {
+      "category_id": 4,
+      "support": 5600,
+      "precision": 0.9131788308543757,
+      "recall": 0.9428571428571428,
+      "f1": 0.9277807063784923
+    }
+  ],
+  "timing": {
+    "forward_seconds": 67.49177904520184,
+    "forward_ms_per_image": 2.5484944698562035,
+    "mean_forward_ms_per_image": 2.5484944698562035,
+    "measured_batches": 828,
+    "timed_images": 26483,
+    "unit": "ms/image",
+    "averaging": "Total measured forward seconds * 1000 / evaluated image count; includes the final partial batch, excludes warmup.",
+    "forward_scope": "Wall time per model forward with MUSA synchronization immediately before the timer and after the forward; excludes input transfer, decode, preprocessing, postprocessing and result writes."
+  },
+  "execution": {
+    "hostname": "ecs-ee681bdb",
+    "pid": 2615019,
+    "python_executable": "/home/ecs-user/workspace/shared/miniconda3/envs/wangxu_musa/bin/python",
+    "backend": "musa",
+    "model_parameter_device": "musa:1",
+    "model_parameter_dtype": "torch.float32",
+    "input_device": "musa:1",
+    "output_device": "musa:1",
+    "first_input_shape": [
+      32,
+      3,
+      256,
+      256
+    ],
+    "first_output_shape": [
+      32,
+      5
+    ]
+  },
+  "weight_loading": {
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "mismatched_keys": [],
+    "error_msgs": []
+  },
+  "row_identity_and_label_checks": 26483,
+  "all_shard_hashes_verified": true,
+  "unified_matches_native": true,
+  "cpu_musa": {
+    "samples": [
+      "Nsfw_MultiDomain281%29.parquet::row_00000000",
+      "Nsfw_MultiDomain281%29.parquet::row_00005600",
+      "Nsfw_MultiDomain282%29.parquet::row_00002680",
+      "Nsfw_MultiDomain284%29.parquet::row_00000283",
+      "Nsfw_MultiDomain284%29.parquet::row_00005883"
+    ],
+    "ground_truth_ids": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "max_abs_logit_error": 1.049041748046875e-05,
+    "top1_equal": true,
+    "rtol": 0.001,
+    "atol": 0.0001,
+    "shape": [
+      5,
+      5
+    ]
+  },
+  "shared_evaluator_sha256": "3e4b17e041feb839793069c83db7256b738b3931d10a6d049932d41dbafe57d5",
+  "entry_sha256": "076be2b18cc3cc11b854adb705a7bb61d6b41c40870a440cd7144604e9db3068",
+  "reference_unchanged": true
+}

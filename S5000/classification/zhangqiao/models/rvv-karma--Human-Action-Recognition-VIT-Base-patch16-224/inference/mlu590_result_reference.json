@@ -1,0 +1,25 @@
+{
+  "rows": 2520,
+  "top1_sha256": "d9868555ffb5b7d531b9bbef7b354e986d74d84f4d8c5422c01031e76769cbc1",
+  "top5_order_sha256": "ff6ef71b74b530e5f3e2e37022fd9c633e4aaea14c4736f2db712b1e2d6d76ce",
+  "timing": {
+    "definition": "synchronized forward total / actual timed images * 1000; excludes preprocessing, H2D, D2H and scoring; includes first forward",
+    "phase": "full",
+    "batch_size": 32,
+    "dtype": "torch.float32",
+    "device": "MLU590-M9D",
+    "forward_seconds": 2.6035179179161787,
+    "timed_images": 2520,
+    "mean_forward_ms_per_image": 1.0331420309191186
+  },
+  "metrics": {
+    "accuracy": 0.9257936507936508,
+    "top1_accuracy": 0.9257936507936508,
+    "top5_accuracy": 0.9972222222222222,
+    "balanced_accuracy": 0.9257936507936506,
+    "macro_precision_over_evaluated_target_classes": 0.925716697086913,
+    "macro_recall_over_evaluated_target_classes": 0.9257936507936506,
+    "macro_f1_over_evaluated_target_classes": 0.9255769864180156,
+    "weighted_f1": 0.9255769864180158
+  }
+}

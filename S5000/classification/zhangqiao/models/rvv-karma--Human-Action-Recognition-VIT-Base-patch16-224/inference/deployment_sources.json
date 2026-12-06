@@ -1,0 +1,21 @@
+{
+  "weight_sha256": {
+    "config.json": "c4e0da6cd9fe4f350b56bc02d1989e3a0b6451cf208e18dc7ae8e6ba30eab9f0",
+    "preprocessor_config.json": "a34861a24e781942424ad790b82bc99348404a2e64ea882de88c40905851698d",
+    "model.safetensors": "7056e0051ac930aa8db19a1c3135cdc6a181837d660814e9c3fd8ad6123ea815"
+  },
+  "dataset_manifest_sha256": "3d7ebf0c9770a877a64b0f7e2674db3e96d7431ee08848339bf0512aee390ce6",
+  "reference_mlu_predict_sha256": "e982dff866ca2861bba4391373f78d4a54fe4f7cae697fe428b9af3bc8442831",
+  "reference_mlu_binding": {
+    "source_sha256": "9df1072cd3f947e2d1bbeeb154fdc96ab58911e63f6a74b676719150bf5cac7f",
+    "artifacts_sha256": {
+      "dataset_manifest.json": "d2511e26efd93ac0daf4e43acc343f5ab94c72958b3786c84d14606433c0de4d",
+      "splits/train.json": "21c26534f80821a73eaa5c22552c9084e5ca0d8a9307904db3bf9511b2d9c2c5",
+      "splits/eval.json": "19b3b0fcf787b568526fcc3e7e953cb283607affe047c22d99efb16e52d2976c"
+    },
+    "purpose": "Fixed MLU590/A100 comparison subset; not the author's original held-out partition; training overlap unverified."
+  },
+  "reference_script": "/home/ecs-user/model inference for GPU adaptation/classification/zhangqiao/models/dima806_mushrooms_image_detection/inference.py",
+  "reference_sha256": "0d81c8db34a571c96ab1fc20d20a26a0b8fc7c6c2bf13eaa5aae5dc75ec623cc",
+  "shared_evaluator_sha256": "3e4b17e041feb839793069c83db7256b738b3931d10a6d049932d41dbafe57d5"
+}
