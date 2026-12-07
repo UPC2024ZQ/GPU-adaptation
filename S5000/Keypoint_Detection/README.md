@@ -1,7 +1,6 @@
 # S5000 关键点检测
 
-在项目根目录使用 Bash。验收机需要 MTT S5000、兼容 MUSA SDK 5.2 的驱动、Docker 和 MT Container Toolkit。准备模型的 `weights/`、对应数据集和离线镜像。
-
+在项目根目录使用 Bash。验收机需要 MTT S5000、兼容 MUSA SDK 5.2 的驱动、Docker 和 MT Container Toolkit。准备模型的 `weights/`、对应数据集和离线镜像。将统一镜像包s5000-keypoint-1.0.tar.gz及其s5000-keypoint-1.0.tar.gz.sha256 校验文件放在 Keypoint_Detection/zhangqiao/environment/
 ## 1. 导入镜像
 
 ```bash

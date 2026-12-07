@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Public model entry: complete inference on MUSA, CUDA or Cambricon MLU."""
+"""Run keypoint inference on S5000 MUSA."""
 import argparse
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -16,28 +15,15 @@ import fcntl
 from datetime import datetime
 from time import perf_counter
 
-def native_available(kind):
-    if importlib.util.find_spec("torch") is None:return False
-    if kind in ("mlu","musa") and importlib.util.find_spec("torch_"+kind) is None:return False
-    code="import torch; "
-    if kind=="musa":code+="import torch_musa; print(int(torch.musa.is_available()))"
-    elif kind=="mlu":code+="import torch_mlu; print(int(torch.mlu.is_available()))"
-    else:code+="print(int(torch.cuda.is_available()))"
-    r=subprocess.run([sys.executable,"-c",code],capture_output=True,text=True)
-    return r.returncode==0 and r.stdout.strip().endswith("1")
-
 def main():
     model=Path(__file__).resolve().parent
     task=model.parents[2]
-    environment=model.parents[1]/"environment"
-    runtime=json.loads((environment/"runtime.json").read_text())
     config=json.loads((model/"inference/model_config.json").read_text())
     shared=task.parent/"dataset"
     if not shared.exists():shared=task.parent/"Datasets"
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
-    p.add_argument("--device",default="auto",help="auto, musa:N, mlu:N, cuda:N")
-    p.add_argument("--runtime",choices=("auto","native","docker"),default="auto")
-    p.add_argument("--image",help="Override the selected hardware's Docker image")
+    p.add_argument("--device",default="auto",help="auto or musa:N")
+    p.add_argument("--runtime",choices=("auto","native"),default="auto")
     p.add_argument("--dataset",type=Path,default=shared/config["dataset_name"])
     p.add_argument("--weights",type=Path,default=model/"weights")
     p.add_argument("--output-root","--output",dest="output_root",type=Path,default=Path("result/run_001"),
@@ -45,7 +31,7 @@ def main():
     p.add_argument("--batch-size",type=int,default=config["default_batch_size"])
     p.add_argument("--max-images","--max-pairs","--limit",dest="limit",type=int,default=0)
     p.add_argument("--phase",choices=("smoke","full"))
-    p.add_argument("--card",type=int,help="Optional physical card index; --device cuda:N/ mlu:N is preferred")
+    p.add_argument("--card",type=int,help="Optional MUSA card index")
     p.add_argument("--evaluate",action="store_true",help="After inference call the supplied company evaluate.py --run-dir")
     p.add_argument("--show-command",action="store_true",help="Print the actual command without inference")
     p.add_argument("--prepare-only",action="store_true",help="Validate existing standard outputs and produce completion manifest, without inference")
@@ -58,21 +44,16 @@ def main():
     if a.phase=="full" and a.limit>0:p.error("--phase full requires --max-images 0")
     phase="smoke" if a.limit else "full"
     if a.compare_existing and (not a.evaluate or a.prepare_only):p.error("--compare-existing requires fresh inference with --evaluate")
-    request=a.device
-    if request=="auto":
-        if native_available("musa"):request="musa:0"
-        elif Path("/dev/nvidia0").exists() or native_available("cuda"):request="cuda:0"
-        elif Path("/dev/cambricon_dev0").exists():request="mlu:0"
-        else:p.error("Cannot auto-detect hardware; specify --device cuda:0 or mlu:0 and its environment")
-    match=re.fullmatch(r"(cuda|mlu|musa)(?::([0-9]+))?",request)
-    if not match:p.error("--device must be auto, musa:N, cuda:N, or mlu:N")
-    kind=match.group(1);card=int(match.group(2) or 0)
+    request = "musa:0" if a.device == "auto" else a.device
+    match = re.fullmatch(r"musa(?::([0-9]+))?", request)
+    if not match:
+        p.error("--device must be auto or musa:N")
+    index = match.group(1)
+    card = int(index or 0)
     if a.card is not None:
-        if a.device!="auto" and match.group(2) is not None and card!=a.card:p.error("--device and --card disagree")
-        card=a.card
-    native=a.runtime=="native" or (a.runtime=="auto" and native_available(kind))
-    if kind=="musa" and not native:p.error("MUSA requires the native runtime")
-    image=a.image or runtime["images"][kind]
+        if a.device != "auto" and index is not None and card != a.card:
+            p.error("--device and --card disagree")
+        card = a.card
     weights,dataset=a.weights.resolve(),a.dataset.resolve()
     target=(a.output_root if a.output_root.is_absolute() else model/a.output_root).resolve()
     result=(model/"result").resolve()
@@ -88,29 +69,15 @@ def main():
         temporary=tempfile.TemporaryDirectory(prefix=".inference-",dir=model)
         output=Path(temporary.name)/"run"
     pipeline=model/"inference/run_pipeline.py"
-    options=["--batch-size",str(a.batch_size),"--limit",str(a.limit),"--device",kind+":"+str(card if native else 0)]
+    options=["--batch-size",str(a.batch_size),"--limit",str(a.limit),"--device",f"musa:{card}"]
     if a.evaluate:options.append("--evaluate")
     if a.prepare_only:options.append("--prepare-only")
     env=dict(os.environ,HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1",PYTHONDONTWRITEBYTECODE="1",PYTHONUNBUFFERED="1")
-    if native:
-        command=[sys.executable,"-B",str(pipeline),"--model-dir",str(weights),
-                 "--dataset",str(dataset),"--output",str(output),*options]
-    else:
-        command=["docker","run","--rm","--network","none","--shm-size","4g"]
-        if kind=="cuda":command+=["--gpus",f"device={card}"]
-        else:command+=["--device",f"/dev/cambricon_dev{card}:/dev/cambricon_dev0",
-                       "--device","/dev/cambricon_ctl","--device",f"/dev/cambricon_ipcm{card}:/dev/cambricon_ipcm0"]
-        command+=["--mount",f"type=bind,source={task},target=/project",
-                  "--mount",f"type=bind,source={dataset},target=/dataset,readonly",
-                  "--mount",f"type=bind,source={weights},target=/weights,readonly",
-                  "--workdir","/project","-e","HF_HUB_OFFLINE=1","-e","TRANSFORMERS_OFFLINE=1",
-                  "-e","PYTHONDONTWRITEBYTECODE=1","-e","PYTHONUNBUFFERED=1",
-                  image,"python","-B",str(Path("/project")/pipeline.relative_to(task)),
-                  "--model-dir","/weights","--dataset","/dataset","--output",
-                  str(Path("/project")/output.relative_to(task)),*options]
+    command=[sys.executable,"-B",str(pipeline),"--model-dir",str(weights),
+             "--dataset",str(dataset),"--output",str(output),*options]
     if a.show_command:
-        print(json.dumps({"command":command,"output_root":str(target),"device":f"{kind}:{card}",
-                          "runtime":"native" if native else "docker","phase":phase},indent=2))
+        print(json.dumps({"command":command,"output_root":str(target),"device":f"musa:{card}",
+                          "runtime":"native","phase":phase},indent=2))
         return 0
     lock=(model/".inference.lock").open("a")
     try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -123,7 +90,7 @@ def main():
     started=perf_counter()
     log=Path(temporary.name)/"inference.log"
     state={"state":"running","status":"running","task":config["task"],"model":config["model_id"],
-           "device":f"{kind}:{card}","runtime":"native" if native else "docker",
+           "device":f"musa:{card}","runtime":"native",
            "phase":phase,"command":command,"output_root":str(target),
            "started_at":datetime.now().astimezone().isoformat()}
     def save(path,value):

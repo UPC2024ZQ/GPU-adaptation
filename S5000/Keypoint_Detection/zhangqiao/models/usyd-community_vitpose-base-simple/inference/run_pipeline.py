@@ -22,10 +22,6 @@ def main():
     parser.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args()
     env = dict(os.environ)
-    if args.device.startswith("mlu"):
-        deps = TASK / "zhangqiao/environment/deps"
-        paths = [str(deps), env.get("PYTHONPATH", "")]
-        env["PYTHONPATH"] = os.pathsep.join(filter(None, paths))
 
     if not args.prepare_only:
         command = [

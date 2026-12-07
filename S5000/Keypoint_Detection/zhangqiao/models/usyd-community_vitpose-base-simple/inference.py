@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Run ViTPose inference on MUSA, CUDA or Cambricon MLU."""
+"""Run ViTPose inference on S5000 MUSA."""
 
 import argparse
 import fcntl
-import importlib.util
 import json
 import os
 import re
@@ -38,13 +37,10 @@ def parse_args(config):
 
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
-        "--device", default="auto", help="auto, musa:N, cuda:N or mlu:N"
+        "--device", default="auto", help="auto or musa:N"
     )
     parser.add_argument(
-        "--runtime", choices=("auto", "native", "docker"), default="auto"
-    )
-    parser.add_argument(
-        "--image", help="Override the Docker image for the selected device"
+        "--runtime", choices=("auto", "native"), default="auto"
     )
     parser.add_argument("--dataset", type=Path, default=dataset)
     parser.add_argument("--weights", type=Path, default=MODEL / "weights")
@@ -104,97 +100,29 @@ def parse_args(config):
     return parser, args
 
 
-def native_available(kind):
-    if importlib.util.find_spec("torch") is None:
-        return False
-    if kind in ("musa", "mlu") and importlib.util.find_spec(f"torch_{kind}") is None:
-        return False
-    imports = (
-        f"import torch, torch_{kind}" if kind in ("musa", "mlu") else "import torch"
-    )
-    code = f"{imports}\nprint(int(torch.{kind}.is_available()))"
-    probe = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
-    return probe.returncode == 0 and probe.stdout.strip().endswith("1")
-
-
-def select_device(parser, args):
-    device = args.device
-    if device == "auto":
-        if Path("/dev/mtgpu.0").exists() or native_available("musa"):
-            device = "musa:0"
-        elif Path("/dev/nvidia0").exists() or native_available("cuda"):
-            device = "cuda:0"
-        elif Path("/dev/cambricon_dev0").exists():
-            device = "mlu:0"
-        else:
-            parser.error(
-                "Cannot auto-detect hardware; specify --device cuda:0 or mlu:0"
-            )
-    match = re.fullmatch(r"(musa|cuda|mlu)(?::([0-9]+))?", device)
+def select_card(parser, args):
+    device = "musa:0" if args.device == "auto" else args.device
+    match = re.fullmatch(r"musa(?::([0-9]+))?", device)
     if not match:
-        parser.error("--device must be auto, cuda:N, or mlu:N")
-    kind, index = match.groups()
+        parser.error("--device must be auto or musa:N")
+    index = match.group(1)
     card = int(index or 0)
     if args.card is not None:
         if args.device != "auto" and index is not None and card != args.card:
             parser.error("--device and --card disagree")
         card = args.card
-    native = args.runtime == "native" or (
-        args.runtime == "auto" and native_available(kind)
-    )
-    if kind == "musa" and not native:
-        parser.error(
-            "MUSA uses the host environment; activate it and use --runtime native"
-        )
-    return kind, card, native
+    return card
 
 
-def docker_prefix(kind, card, args):
-    runtime = MODEL.parents[1] / "environment/runtime.json"
-    image = args.image or json.loads(runtime.read_text())["images"][kind]
-    command = ["docker", "run", "--rm", "--network", "none", "--shm-size", "4g"]
-    if kind == "cuda":
-        command += ["--gpus", f"device={card}"]
-    else:
-        command += [
-            "--device",
-            f"/dev/cambricon_dev{card}:/dev/cambricon_dev0",
-            "--device",
-            "/dev/cambricon_ctl",
-            "--device",
-            f"/dev/cambricon_ipcm{card}:/dev/cambricon_ipcm0",
-        ]
-    for source, target in (
-        (TASK, "/project"),
-        (args.dataset, "/dataset"),
-        (args.weights, "/weights"),
-    ):
-        mode = "" if target == "/project" else ",readonly"
-        command += ["--mount", f"type=bind,source={source},target={target}{mode}"]
-    command += ["--workdir", "/project"]
-    for name, value in RUN_ENV.items():
-        command += ["-e", f"{name}={value}"]
-    return [*command, image, "python"]
-
-
-def build_command(args, kind, card, native, output):
-    prefix = [sys.executable]
-    pipeline, dataset, weights = PIPELINE, args.dataset, args.weights
-    if not native:
-        prefix = docker_prefix(kind, card, args)
-        project = Path("/project")
-        pipeline = project / PIPELINE.relative_to(TASK)
-        output = project / output.relative_to(TASK)
-        dataset, weights = Path("/dataset"), Path("/weights")
-
+def build_command(args, card, output):
     command = [
-        *prefix,
+        sys.executable,
         "-B",
-        str(pipeline),
+        str(PIPELINE),
         "--model-dir",
-        str(weights),
+        str(args.weights),
         "--dataset",
-        str(dataset),
+        str(args.dataset),
         "--output",
         str(output),
         "--batch-size",
@@ -202,7 +130,7 @@ def build_command(args, kind, card, native, output):
         "--limit",
         str(args.limit),
         "--device",
-        f"{kind}:{card if native else 0}",
+        f"musa:{card}",
     ]
     if args.evaluate:
         command.append("--evaluate")
@@ -316,16 +244,16 @@ def run_inference(command, env, output, target, description, config):
 def main():
     config = json.loads((MODEL / "inference/model_config.json").read_text())
     parser, args = parse_args(config)
-    kind, card, native = select_device(parser, args)
+    card = select_card(parser, args)
     target = args.output_root
     description = {
         "output_root": str(target),
-        "device": f"{kind}:{card}",
-        "runtime": "native" if native else "docker",
+        "device": f"musa:{card}",
+        "runtime": "native",
         "phase": args.phase,
     }
     if args.show_command:
-        command = build_command(args, kind, card, native, target)
+        command = build_command(args, card, target)
         print(json.dumps(dict(description, command=command), indent=2))
         return 0
 
@@ -336,11 +264,11 @@ def main():
         except BlockingIOError:
             parser.error("Another inference is running for this model")
         if args.prepare_only:
-            command = build_command(args, kind, card, native, target)
+            command = build_command(args, card, target)
             return subprocess.call(command, env=env)
         with tempfile.TemporaryDirectory(prefix=".inference-", dir=MODEL) as stage:
             output = Path(stage) / "run"
-            command = build_command(args, kind, card, native, output)
+            command = build_command(args, card, output)
             run_inference(
                 command, env, output, target, dict(description, command=command), config
             )

@@ -13,10 +13,7 @@ def main():
     p.add_argument("--prepare-only",action="store_true")
     a=p.parse_args();local=Path(__file__).parent
     config=json.loads((local/"model_config.json").read_text())
-    deps=TASK/"zhangqiao/environment/deps"
     env=dict(os.environ)
-    if a.device.startswith("mlu"):
-        env["PYTHONPATH"]=str(deps)+os.pathsep+os.environ.get("PYTHONPATH","")
     if not a.prepare_only:
         cmd=[sys.executable,"-B",str(local/"predict.py"),"--dataset",str(a.dataset),"--output",str(a.output),"--device",a.device]
         if config["task"]=="pose":
