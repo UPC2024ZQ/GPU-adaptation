@@ -4,9 +4,9 @@ import sys
 
 sys.dont_write_bytecode = True
 MODEL = Path(__file__).resolve().parent
-sys.path.insert(0, str(MODEL.parents[1]))
+sys.path.insert(0, str(MODEL / "inference"))
 
-from shared.s5000_zero_shot_batch02 import main
+from zero_shot_runtime.s5000_zero_shot_batch02 import main
 
 if __name__ == "__main__":
     raise SystemExit(main(MODEL))

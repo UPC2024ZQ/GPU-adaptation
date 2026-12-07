@@ -42,7 +42,7 @@
         "scale_to_fraction": 1
       }
     ],
-    "evaluator": "inference/a100/imagenet_supplement.py",
+    "evaluator": "inference/s5000/imagenet_supplement.py",
     "source_evaluator": "evaluation_audit/evaluate_downloaded_retrieval.py",
     "weight_directory": "weights",
     "default_entry_status": "native_entry_static_checks_passed",
@@ -57,7 +57,7 @@
     ],
     "required_paths": [
       "weights/download_receipt.json",
-      "inference/a100/imagenet_supplement.py",
+      "inference/s5000/imagenet_supplement.py",
       "/data/zhoujianjie/environment_setup/run_model.py",
       "/data/zhoujianjie/environment_setup/native_sources/evaluation_audit",
       "/data/model inference for GPU adaptation/dataset/imagenet-1k/data/validation-00000-of-00014.parquet",
