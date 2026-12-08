@@ -1,0 +1,352 @@
+{
+  "model_id": "timm/ViT-L-16-SigLIP-384",
+  "revision": "d8837d1669e859c65bc949b26c6050fb0fb82981",
+  "scope": "user_decision_all_77_top20",
+  "historical_task": "CLIP Benchmark（冻结版本）",
+  "backend": "OpenCLIP local config/checkpoint",
+  "runtime_backend": "OpenCLIP",
+  "handoff_status": "native_entry_integrated",
+  "historical_acceptance": "严格官方指标对齐",
+  "official_datasets": "ImageNet-O; Country211; CLEVR Counts; CLEVR Distance; Food-101",
+  "native_evaluator": "evaluation_audit/evaluate_openclip_new_suite_official.py",
+  "weight_reference": "weights",
+  "evidence": [
+    {
+      "source": "evaluation_audit/results/openclip_new_suite_official/vit_l_16_siglip_384_webli__summary.json",
+      "snapshot": "../../.maintenance/result_reorganization/originals/timm__ViT-L-16-SigLIP-384/result/history/evidence_01.json"
+    }
+  ],
+  "remaining_work": [],
+  "a100_validated": false,
+  "official_dataset": null,
+  "standard_dataset": null,
+  "primary_metrics": [
+    "top1_accuracy"
+  ],
+  "metric_unit": "fraction",
+  "classification_protocol_status": "native_protocol_and_historical_result_indexed",
+  "official_claim": null,
+  "weight_reference_before_packaging": "models/timm/ViT-L-16-SigLIP-384",
+  "current_evaluation": {
+    "evaluations": [
+      {
+        "dataset": "wds/caltech101",
+        "metric": "top1_accuracy",
+        "value": 0.8514379622021364,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_01",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/cars",
+        "metric": "top1_accuracy",
+        "value": 0.9493844049247606,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_02",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/clevr_count",
+        "metric": "top1_accuracy",
+        "value": 0.3278,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_03",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/clevr_distance",
+        "metric": "top1_accuracy",
+        "value": 0.20786666666666667,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_04",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/country211",
+        "metric": "top1_accuracy",
+        "value": 0.2471563981042654,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_05",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/fgvc_aircraft",
+        "metric": "top1_accuracy",
+        "value": 0.5307530753075308,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_06",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/flowers",
+        "metric": "top1_accuracy",
+        "value": 0.8938038705480565,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_07",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/food101",
+        "metric": "top1_accuracy",
+        "value": 0.9563960396039604,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_08",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/gtsrb",
+        "metric": "top1_accuracy",
+        "value": 0.6384006334125099,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_09",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/imagenet_o",
+        "metric": "top1_accuracy",
+        "value": 0.313,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_10",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/mnist",
+        "metric": "top1_accuracy",
+        "value": 0.8525,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_11",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/pets",
+        "metric": "top1_accuracy",
+        "value": 0.9683837557917688,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_12",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/renderedsst2",
+        "metric": "top1_accuracy",
+        "value": 0.5639758374519495,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_13",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/resisc45",
+        "metric": "top1_accuracy",
+        "value": 0.679047619047619,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_14",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/stl10",
+        "metric": "top1_accuracy",
+        "value": 0.9925,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_15",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      },
+      {
+        "dataset": "wds/svhn",
+        "metric": "top1_accuracy",
+        "value": 0.5744084204056545,
+        "metric_unit": "fraction",
+        "sample_count": null,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_16",
+          "metrics",
+          "top1_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      }
+    ],
+    "evaluator": "inference/a100/openclip_native_a100.py",
+    "source_evaluator": "evaluation_audit/evaluate_openclip_new_suite_official.py",
+    "weight_directory": "weights",
+    "default_entry_status": "native_entry_static_checks_passed",
+    "full_gpu_rerun_verified_in_current_layout": false,
+    "adapter_original_path": "/data/zhoujianjie/environment_setup/openclip_native_a100.py",
+    "adapter_dependencies_status": "requires_environment_setup_and_original_runtime_path_adaptation",
+    "entrypoint": "inference.py"
+  },
+  "native_entry": {
+    "runner": "openclip",
+    "arguments": [],
+    "required_paths": [
+      "weights/download_receipt.json",
+      "inference/a100/openclip_native_a100.py",
+      "../../environment_setup/run_model.py",
+      "../../environment_setup/native_sources/evaluation_audit",
+      "../../../../dataset/wds_caltech101",
+      "../../../../dataset/wds_gtsrb",
+      "../../../../dataset/wds_renderedsst2",
+      "../../../../dataset/wds_stl10",
+      "../../../../dataset/wds_svhn",
+      "../../../../dataset/wds_flowers102",
+      "../../../../dataset/wds_oxford_pets",
+      "../../../../dataset/wds_resisc45",
+      "../../../../dataset/wds_stanford_cars",
+      "../../../../dataset/wds_mnist",
+      "../../../../dataset/wds_fgvc_aircraft",
+      "../../../../dataset/wds_imagenet_o",
+      "../../../../dataset/wds_country211",
+      "../../../../dataset/wds_clevr_count_all",
+      "../../../../dataset/wds_clevr_closest_object_distance",
+      "../../../../dataset/wds_food101",
+      "../../environment_setup/original_metadata/openclip_suite_test_only_manifest.json",
+      "../../environment_setup/original_metadata/openclip_suite_test_only_batch4_manifest.json",
+      "../../environment_setup/native_sources/evaluation_audit/reference_code/CLIP_benchmark",
+      "../../environment_setup/native_python.py"
+    ],
+    "default_output": "result/a100_<UTC timestamp>"
+  },
+  "required_model_files": [
+    "download_receipt.json",
+    "open_clip_config.json",
+    "special_tokens_map.json",
+    "tokenizer.json",
+    "tokenizer_config.json"
+  ]
+}

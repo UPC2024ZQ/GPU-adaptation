@@ -1,0 +1,87 @@
+{
+  "model_id": "microsoft/colipri",
+  "revision": "be872ebec5c62894cf183b09835ec6fd7be537f5",
+  "scope": "user_decision_all_77_top20",
+  "historical_task": "CT-RATE官方评测器",
+  "backend": "COLIPRI 3D CT official package/local checkpoint",
+  "runtime_backend": "COLIPRI 3D CT official package/local checkpoint",
+  "handoff_status": "native_entry_integrated",
+  "historical_acceptance": "官方路线已完成，公开值未完全对齐",
+  "official_datasets": "CT-RATE official validation",
+  "native_evaluator": "evaluation_audit/evaluate_colipri_ctrate_official.py",
+  "weight_reference": "weights",
+  "evidence": [
+    {
+      "source": "results/official/colipri_ctrate_zero_shot/summary.json",
+      "snapshot": "../../.maintenance/result_reorganization/originals/microsoft__colipri/result/history/evidence_01.json"
+    }
+  ],
+  "remaining_work": [],
+  "a100_validated": false,
+  "official_dataset": null,
+  "standard_dataset": null,
+  "primary_metrics": [
+    "macro_binary_accuracy"
+  ],
+  "metric_unit": "fraction",
+  "classification_protocol_status": "native_protocol_and_historical_result_indexed",
+  "official_claim": null,
+  "weight_reference_before_packaging": "models/microsoft/colipri",
+  "a100_delivery": {
+    "entry": "inference/a100/run_colipri_restored_a100.py",
+    "latest_result": "result/a100_final_six/metrics.json",
+    "source_index": "inference/a100/sources.json",
+    "path_base": "model_directory",
+    "integration_verification": "static_checks_only"
+  },
+  "current_evaluation": {
+    "evaluations": [
+      {
+        "dataset": "CT-RATE validation, 16 independent findings",
+        "metric": "macro_binary_accuracy",
+        "value": 0.6415618955512572,
+        "metric_unit": "fraction",
+        "sample_count": 1551,
+        "result_file": "result/results.json",
+        "field": [
+          "a100_result",
+          "experiments",
+          "evaluation_01",
+          "metrics",
+          "macro_binary_accuracy",
+          "value"
+        ],
+        "scale_to_fraction": 1
+      }
+    ],
+    "evaluator": "inference/a100/score_colipri_binary.py",
+    "source_evaluator": "evaluation_audit/evaluate_colipri_ctrate_official.py",
+    "weight_directory": "weights",
+    "default_entry_status": "native_entry_static_checks_passed",
+    "full_gpu_rerun_verified_in_current_layout": false,
+    "protocol_note": "16 independent binary decisions per CT volume; macro average across findings.",
+    "summary_metric": "accuracy",
+    "inference_evaluator": "inference/a100/run_colipri_restored_a100.py",
+    "evaluator_role": "score_existing_predictions",
+    "entrypoint": "inference.py"
+  },
+  "native_entry": {
+    "runner": "colipri",
+    "arguments": [],
+    "required_paths": [
+      "weights/download_receipt.json",
+      "inference/a100/score_colipri_binary.py",
+      "../../environment_setup/run_model.py",
+      "../../environment_setup/native_sources/evaluation_audit",
+      "../../../../dataset/ctrate/valid_fixed",
+      "../../../../dataset/ctrate/multi_abnormality_labels/valid_predicted_labels.csv",
+      "weights/BiomedVLP-CXR-BERT-specialized",
+      "inference/source/colipri_ctrate_official_preflight.json",
+      "inference/a100/run_colipri_restored_a100.py"
+    ],
+    "default_output": "result/a100_<UTC timestamp>"
+  },
+  "required_model_files": [
+    "download_receipt.json"
+  ]
+}
