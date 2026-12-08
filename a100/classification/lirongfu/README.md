@@ -32,7 +32,7 @@
 使用 Python 3.10，在同一个 Bash 终端依次执行以下步骤。
 
 ```bash
-cd "/data/model inference for GPU adaptation"
+cd '/data/model inference for GPU adaptation'
 
 # 第一步：准备环境
 python classification/lirongfu/environment/activate_venv.py
