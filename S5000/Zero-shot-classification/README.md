@@ -4,6 +4,7 @@
 ## 1. 导入镜像
 
 ```bash
+cd "/mnt/data/model inference for GPU adaptation"
 PROJECT="$(pwd -P)"
 IMAGE_DIR="$PROJECT/Zero-shot-classification/zhangqiao/environment"
 IMAGE_ARCHIVE=s5000-classification-unified-1.0.tar.gz
