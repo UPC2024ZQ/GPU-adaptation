@@ -12,8 +12,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-""" PyTorch DINOv2 model."""
-
+"""PyTorch DINOv2 model."""
 
 import collections.abc
 import math
@@ -23,7 +22,6 @@ import torch
 import torch.utils.checkpoint
 from torch import nn
 from torch.nn import BCEWithLogitsLoss, CrossEntropyLoss, MSELoss
-
 from transformers.activations import ACT2FN
 from transformers.modeling_outputs import (
     BackboneOutput,
@@ -44,8 +42,8 @@ from transformers.utils import (
     replace_return_docstrings,
 )
 from transformers.utils.backbone_utils import BackboneMixin
-from .configuration_dinov2 import Dinov2Config
 
+from .configuration_dinov2 import Dinov2Config
 
 logger = logging.get_logger(__name__)
 
@@ -225,7 +223,7 @@ class Dinov2SelfAttention(nn.Module):
             config, "embedding_size"
         ):
             raise ValueError(
-                f"The hidden size {config.hidden_size,} is not a multiple of the number of attention "
+                f"The hidden size {(config.hidden_size,)} is not a multiple of the number of attention "
                 f"heads {config.num_attention_heads}."
             )
 

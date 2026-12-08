@@ -9,6 +9,14 @@ Model source information follows. https://huggingface.co/edadaltocg/resnet18_cif
 Prepare the checkpoint and configuration files in this model directory. Required files include `weights/config.json`, `weights/pytorch_model.bin`
 Weights, datasets, and run outputs are prepared separately. See [assets.json](assets.json) for the complete asset description.
 
+From this model directory, download the files below at the listed revision using the Hugging Face CLI. [Published files](https://huggingface.co/edadaltocg/resnet18_cifar100/tree/9aafc08f99538685c54941ee8a54e942e5d8980e)
+
+```bash
+hf download edadaltocg/resnet18_cifar100 config.json pytorch_model.bin \
+  --revision 9aafc08f99538685c54941ee8a54e942e5d8980e --local-dir weights
+```
+
+
 | Input option | Default location relative to this model |
 | --- | --- |
 | `--weights` | `weights` |
@@ -20,7 +28,7 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 Use Python 3.10.21 and PyTorch `2.6.0+cu124` with an NVIDIA driver compatible with CUDA 12.4. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.10.21 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.10.21 pip -y
 conda activate model-runtime
 python -m pip install -r requirements.txt
 python -m pip check

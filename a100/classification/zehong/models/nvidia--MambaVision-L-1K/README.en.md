@@ -20,7 +20,7 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 Use Python 3.12.3 and PyTorch `2.6.0+cu126` with an NVIDIA driver compatible with CUDA 12.6. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.12.3 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.12.3 pip -y
 conda activate model-runtime
 python -m pip install --index-url https://download.pytorch.org/whl/cu126 torch==2.6.0+cu126 torchvision==0.21.0+cu126 torchaudio==2.6.0+cu126
 python -m pip install setuptools==78.1.0 wheel==0.48.0 ninja==1.13.2 packaging==26.3

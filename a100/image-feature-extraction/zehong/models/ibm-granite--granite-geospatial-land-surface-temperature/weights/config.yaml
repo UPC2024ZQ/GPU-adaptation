@@ -49,7 +49,7 @@ data:
           mask_value: 1
           p: 0.5
       - class_path: ToTensorV2
-    # Specify all bands which are in the input data. 
+    # Specify all bands which are in the input data.
     dataset_bands:
     # 6 HLS bands
       - BLUE
@@ -99,26 +99,26 @@ data:
     label_grep: "*.lst.tif"
     # Nodata value in the input data
     no_data_replace: 0
-    # Nodata value in label (target) data 
+    # Nodata value in label (target) data
     no_label_replace: -9999
-    # Mean value of the training dataset per band  
+    # Mean value of the training dataset per band
     means:
     - 702.4754028320312
     - 1023.23291015625
-    - 1118.8924560546875 
-    - 2440.750732421875 
-    - 2052.705810546875 
-    - 1514.15087890625 
-    - 21.031919479370117 
+    - 1118.8924560546875
+    - 2440.750732421875
+    - 2052.705810546875
+    - 1514.15087890625
+    - 21.031919479370117
     # Standard deviation of the training dataset per band
     stds:
-    - 554.8255615234375 
-    - 613.5565185546875 
+    - 554.8255615234375
+    - 613.5565185546875
     - 745.929443359375
-    - 715.0111083984375 
-    - 761.47607421875 
-    - 734.991943359375 
-    - 8.66781997680664 
+    - 715.0111083984375
+    - 761.47607421875
+    - 734.991943359375
+    - 8.66781997680664
 
 ### Model configuration
 model:

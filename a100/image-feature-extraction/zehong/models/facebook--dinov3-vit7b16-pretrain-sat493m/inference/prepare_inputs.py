@@ -1,9 +1,11 @@
 """可选：把自有图片文件夹变成共享图片包。已有ImageNet图片包可直接复用。"""
+
 import argparse
 import hashlib
 import json
 import shutil
 from pathlib import Path
+
 from PIL import Image
 from utils.protocol import sha256_file
 
@@ -31,21 +33,45 @@ def prepare_inputs(source, output, count=None):
     (output / "images").mkdir(parents=True)
     with (output / "input_manifest.jsonl").open("x", encoding="utf-8") as handle:
         for digest, relative in candidates:
-            sid = "img_" + hashlib.sha256((relative + "\n" + digest).encode()).hexdigest()[:32]
+            sid = (
+                "img_"
+                + hashlib.sha256((relative + "\n" + digest).encode()).hexdigest()[:32]
+            )
             target = f"images/{sid}.image"
             shutil.copyfile(source / relative, output / target)  # 保留原始编码字节。
             if sha256_file(output / target) != digest:
                 raise ValueError(f"Source changed while copying: {relative}")
-            handle.write(json.dumps({"sample_id": sid, "relative_path": target,
-                                     "image_sha256": digest, "source_relative_path": relative}) + "\n")
+            handle.write(
+                json.dumps(
+                    {
+                        "sample_id": sid,
+                        "relative_path": target,
+                        "image_sha256": digest,
+                        "source_relative_path": relative,
+                    }
+                )
+                + "\n"
+            )
     return output
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, required=True, help="原始图片文件夹，递归读取常见图片格式")
-    parser.add_argument("--output", type=Path, required=True, help="尚不存在、位于source以外的新图片包目录")
-    parser.add_argument("--count", type=int, help="可选固定选取数量；默认全部，不做类别均衡选图")
+    parser.add_argument(
+        "--source",
+        type=Path,
+        required=True,
+        help="原始图片文件夹，递归读取常见图片格式",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        required=True,
+        help="尚不存在、位于source以外的新图片包目录",
+    )
+    parser.add_argument(
+        "--count", type=int, help="可选固定选取数量；默认全部，不做类别均衡选图"
+    )
     args = parser.parse_args()
     print("Shared bundle:", prepare_inputs(args.source, args.output, args.count))
 

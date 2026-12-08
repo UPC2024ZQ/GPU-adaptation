@@ -15,11 +15,12 @@ import torch.nn as nn
 import torch.optim.optimizer
 from omegaconf import OmegaConf
 from torch.distributed._tensor import DeviceMesh
-from torch.distributed.checkpoint import FileSystemReader
 from torch.distributed.checkpoint.format_utils import dcp_to_torch_save
-from torch.distributed.checkpoint.state_dict import (get_model_state_dict,
-                                                     get_state_dict,
-                                                     set_state_dict)
+from torch.distributed.checkpoint.state_dict import (
+    get_model_state_dict,
+    get_state_dict,
+    set_state_dict,
+)
 
 from core.distributed import get_is_master
 
@@ -90,7 +91,7 @@ def load_from_checkpoint(
 ):
     if not (Path(ckpt_dir) / ".metadata").exists():
         raise ValueError(
-            f"Please convert the checkpoint distcp format using `torch.distributed.checkpoint.format_utils.torch_save_to_dcp` before loading it"
+            "Please convert the checkpoint distcp format using `torch.distributed.checkpoint.format_utils.torch_save_to_dcp` before loading it"
         )
 
     state_dict = {}
@@ -112,9 +113,9 @@ class CheckpointManager:
         self.init_ckpt_path = args.init_ckpt_path
         self.continue_training_from_init = args.continue_training_from_init
 
-        assert os.path.exists(
-            self.path
-        ), f"Path {self.path} does not exist and needs to be created before using CheckpointManager (use instantiate_and_make_dir)"
+        assert os.path.exists(self.path), (
+            f"Path {self.path} does not exist and needs to be created before using CheckpointManager (use instantiate_and_make_dir)"
+        )
 
         self.existing_saves = self.get_existing_saves()
 

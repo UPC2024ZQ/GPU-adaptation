@@ -7,8 +7,8 @@
   "do_convert_rgb": true,
   "do_normalize": false,
   "do_rescale": true,
-  "do_resize": false,  
-  "image_processor_type": "CLIPImageProcessor",  
+  "do_resize": false,
+  "image_processor_type": "CLIPImageProcessor",
   "processor_class": "CLIPProcessor",
   "resample": 3,
   "size": {

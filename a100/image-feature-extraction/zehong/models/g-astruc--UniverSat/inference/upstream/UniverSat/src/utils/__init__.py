@@ -22,6 +22,7 @@ except ImportError:
         """Lightweight fallback when rich/hydra are not installed."""
         return logging.getLogger(name)
 
+
 try:
     from src.utils.rich_utils import enforce_tags, print_config_tree
 except ImportError:

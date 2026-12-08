@@ -12,7 +12,7 @@ trainer:
     - class_path: LearningRateMonitor
       init_args:
         logging_interval: epoch
-    - class_path: EarlyStopping 
+    - class_path: EarlyStopping
       init_args:
         monitor: val/loss
         patience: 30
@@ -28,7 +28,7 @@ data:
     batch_size: 4
     num_workers: 1
     constant_scale: 0.0001
-    dataset_bands: # what bands are in your data 
+    dataset_bands: # what bands are in your data
       - VV
       - VH
       - BLUE
@@ -38,7 +38,7 @@ data:
       - SWIR_1
       - SWIR_2
       - CLOUD
-    output_bands: # which bands do you want to fine-tune 
+    output_bands: # which bands do you want to fine-tune
       - BLUE
       - GREEN
       - RED
@@ -90,7 +90,7 @@ data:
     num_classes: 2
 
 model:
-  class_path: terratorch.tasks.SemanticSegmentationTask 
+  class_path: terratorch.tasks.SemanticSegmentationTask
   init_args:
     model_args:
       decoder: FCNDecoder
@@ -109,7 +109,7 @@ model:
         - SWIR_2
         - VV
         - VH
-        - CLOUD 
+        - CLOUD
       # num_frames: 1
       num_classes: 2
       head_dropout: 0.1

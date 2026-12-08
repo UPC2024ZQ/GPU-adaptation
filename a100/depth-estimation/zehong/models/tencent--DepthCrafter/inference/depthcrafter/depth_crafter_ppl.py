@@ -185,9 +185,7 @@ class DepthCrafterPipeline(StableVideoDiffusionPipeline):
 
         video_embeddings = self.encode_video(
             video, chunk_size=decode_chunk_size
-        ).unsqueeze(
-            0
-        )  # [1, t, 1024]
+        ).unsqueeze(0)  # [1, t, 1024]
         torch.cuda.empty_cache()
         # 4. Encode input image using VAE
         noise = randn_tensor(
@@ -205,9 +203,7 @@ class DepthCrafterPipeline(StableVideoDiffusionPipeline):
         video_latents = self.encode_vae_video(
             video.to(self.vae.dtype),
             chunk_size=decode_chunk_size,
-        ).unsqueeze(
-            0
-        )  # [1, t, c, h, w]
+        ).unsqueeze(0)  # [1, t, c, h, w]
 
         if track_time:
             encode_event.record()

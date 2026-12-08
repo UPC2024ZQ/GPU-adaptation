@@ -1,22 +1,23 @@
-model,manifest,python_version,runtime,limitations
-depth-anything--DA3-SMALL,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-depth-anything--DA3NESTED-GIANT-LARGE,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-depth-anything--DA3NESTED-GIANT-LARGE-1.1,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-depth-anything--Depth-Anything-V2-Base,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-depth-anything--Depth-Anything-V2-Large,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-depth-anything--Depth-Anything-V2-Large-hf,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-depth-anything--Depth-Anything-V2-Small,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-depth-anything--Depth-Anything-V2-Small-hf,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-tencent--DepthCrafter,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-apple--DepthPro,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-apple--DepthPro-hf,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-Intel--dpt-hybrid-midas,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-Intel--dpt-large,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-vinvino02--glpn-nyu,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-jingheya--lotus-depth-g-v1-0,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-LiheYoung--depth-anything-large-hf,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-LiheYoung--depth-anything-small-hf,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-LiheYoung--depth_anything_vitl14,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-prs-eth--marigold-depth-lcm-v1-0,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-prs-eth--marigold-depth-v1-0,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
-prs-eth--marigold-depth-v1-1,shared/g02-depth/requirements-install.txt,3.11.16,A100 / CUDA 11.8 / PyTorch 2.7.1+cu118,
+model,source_owner,environment_id,existing_python,python_version,dependency_file,install_manifest,extra_path,overlay_manifest,score_python,validation
+depth-anything--DA3-SMALL,JinPeng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+depth-anything--DA3NESTED-GIANT-LARGE,JinPeng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+depth-anything--DA3NESTED-GIANT-LARGE-1.1,JinPeng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+depth-anything--Depth-Anything-V2-Base,zineng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+depth-anything--Depth-Anything-V2-Large,zineng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+depth-anything--Depth-Anything-V2-Large-hf,zehong,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+depth-anything--Depth-Anything-V2-Small,zehong,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+depth-anything--Depth-Anything-V2-Small-hf,zehong,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+tencent--DepthCrafter,JinPeng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+apple--DepthPro,JinPeng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+apple--DepthPro-hf,JinPeng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+Intel--dpt-hybrid-midas,zineng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+Intel--dpt-large,zineng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+vinvino02--glpn-nyu,JinPeng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+jingheya--lotus-depth-g-v1-0,zineng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+LiheYoung--depth-anything-large-hf,zineng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+LiheYoung--depth-anything-small-hf,zineng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+LiheYoung--depth_anything_vitl14,zineng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+prs-eth--marigold-depth-lcm-v1-0,songjie,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+prs-eth--marigold-depth-v1-0,songjie,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+prs-eth--marigold-depth-v1-1,songjie,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+Intel--zoedepth-nyu-kitti,zineng,g02-depth,/data/lijianxu/env/shared/a100-g02-depth/bin/python,3.11.16,shared/g02-depth/requirements.txt,shared/g02-depth/requirements-install.txt,,,,NYUv2_654_full_inference_and_public_score_passed_backbone_eager

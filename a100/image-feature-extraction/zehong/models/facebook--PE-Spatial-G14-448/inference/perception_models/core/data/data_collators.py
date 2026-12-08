@@ -44,7 +44,6 @@ class BaseCollator:
 
 
 class MllmPaddingCollator(BaseCollator):
-
     def prettify_decoded_text(self, texts: List[str]) -> List[str]:
         """
         Prettify the decoded text by replacing consecutive <|image|> tokens with a shortened form using regex.

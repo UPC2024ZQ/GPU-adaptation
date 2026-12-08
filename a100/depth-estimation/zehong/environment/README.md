@@ -1,11 +1,42 @@
-[中文](README.md) | [English](README.en.md)
+# A100 深度估计验收环境
 
-# A100 运行环境
+[任务页](../../README.md) · [模型索引](../README.md) · [模型与环境映射](model_environment.csv)
 
-`model_environment.csv` 记录各模型的 Python 版本与共享安装清单。进入模型目录后，可按该模型 README 使用独立的 `requirements.txt` 安装。
+| 环境标识 | 模型数 | 归档名 |
+| --- | ---: | --- |
+| g02-depth | 22 | `a100-g02-depth.tar.gz` |
 
-| 环境 | 模型数 | Python | PyTorch | 安装清单 |
-| --- | ---: | --- | --- | --- |
-| g02-depth | 21 | 3.11.16 | `2.7.1+cu118` | [requirements-install.txt](shared/g02-depth/requirements-install.txt) |
+## 1. 填写路径
 
-YOLO 和 MambaVision 的安装有顺序要求，请按模型 README 操作。wheel 须匹配目标 Python 和 CUDA 版本。网络不稳定时可按模型 README 先准备 wheelhouse。
+按模型页或环境映射表选择环境，修改 PROJECT_ROOT、ENV_ID 和 ARCHIVE_NAME。归档单独挂载时，填写 ARCHIVE 的实际位置。ENV_ROOT 可指向任意可写且允许执行文件的容器磁盘。
+
+```bash
+PROJECT_ROOT="/your/mount/model inference for GPU adaptation"
+ENV_ROOT="$HOME/a100-envs"
+TASK="depth-estimation"
+ENV_ID="g02-depth"
+ARCHIVE_NAME="a100-g02-depth.tar.gz"
+ARCHIVE="$PROJECT_ROOT/$TASK/zehong/environment/shared/$ENV_ID/$ARCHIVE_NAME"
+ENV_DIR="$ENV_ROOT/${ARCHIVE_NAME%.tar.gz}"
+```
+
+## 2. 首次解包
+
+在可见 A100 的 Linux x86_64 实例里将归档解包到空目录。
+
+```bash
+mkdir -p "$ENV_DIR" &&
+  tar -xzf "$ARCHIVE" -C "$ENV_DIR" &&
+  "$ENV_DIR/bin/python" "$ENV_DIR/bin/conda-unpack"
+```
+
+## 3. 激活并检查
+
+后续会话填好路径后直接激活。解包位置改变时，从归档在新位置重新解包。
+
+```bash
+source "$ENV_DIR/bin/activate" &&
+  python -c 'import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))'
+```
+
+返回模型页继续推理和评分。 [apple--DepthPro-hf 快速开始](../models/apple--DepthPro-hf/README.md)

@@ -141,9 +141,9 @@ class JSONLDirectoryIterator:
             if re.fullmatch(r".*chunk\.\d+.*\.jsonl", x)
         ]
         self.fpaths = [os.path.join(self.dirpath, fname) for fname in sorted(fnames)]
-        assert (
-            len(self.fpaths) > 0
-        ), f"Specified dataset location {self.dirpath} is empty."
+        assert len(self.fpaths) > 0, (
+            f"Specified dataset location {self.dirpath} is empty."
+        )
 
         # Generator for cycling through the list of files
         if infinite:

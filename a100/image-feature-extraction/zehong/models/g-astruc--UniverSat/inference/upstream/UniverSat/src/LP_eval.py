@@ -31,9 +31,8 @@ OmegaConf.register_new_resolver("eval", eval)
 
 pyrootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
-from tqdm.auto import tqdm
-
 from src import utils
+from tqdm.auto import tqdm
 
 torch.set_float32_matmul_precision("high")
 
@@ -154,8 +153,12 @@ class MemMapLogitsDataset(Dataset):
     ):
         self.logits_path = logits_path
         self.labels_path = labels_path
-        self.logits = np.memmap(logits_path, mode="r+", dtype=logits_dtype, shape=logits_shape)
-        self.labels = np.memmap(labels_path, mode="r+", dtype=labels_dtype, shape=labels_shape)
+        self.logits = np.memmap(
+            logits_path, mode="r+", dtype=logits_dtype, shape=logits_shape
+        )
+        self.labels = np.memmap(
+            labels_path, mode="r+", dtype=labels_dtype, shape=labels_shape
+        )
         self.length = int(length)
         self.patches_per_image = patches_per_image
 
@@ -242,7 +245,9 @@ class ChunkedMemmapLoader:
         # yields whole batches and no cross-chunk leftover concat is needed
         # (the only partial batch is the global tail, when n % chunk_size != 0).
         cs = max(int(chunk_size), int(batch_size))
-        self.chunk_size = max((cs // self.batch_size) * self.batch_size, self.batch_size)
+        self.chunk_size = max(
+            (cs // self.batch_size) * self.batch_size, self.batch_size
+        )
         self.shuffle = bool(shuffle)
         self.shuffle_within_chunk = bool(shuffle_within_chunk)
         self.drop_last = bool(drop_last)
@@ -401,7 +406,10 @@ class ChunkedMemmapLoader:
 
 
 def mean_iou(
-    predictions: torch.Tensor, labels: torch.Tensor, num_classes: int, ignore_label: int = -1
+    predictions: torch.Tensor,
+    labels: torch.Tensor,
+    num_classes: int,
+    ignore_label: int = -1,
 ):
     """
     Calculate mean IoU given prediction and label tensors, ignoring pixels with a specific label.
@@ -445,8 +453,12 @@ def mean_iou(
 
     return mean_iou.item()
 
+
 def compute_micro_iou(
-    predictions: torch.Tensor, labels: torch.Tensor, num_classes: int, ignore_label: int = -1
+    predictions: torch.Tensor,
+    labels: torch.Tensor,
+    num_classes: int,
+    ignore_label: int = -1,
 ):
     device = predictions.device
     labels = labels.to(device)
@@ -464,6 +476,7 @@ def compute_micro_iou(
         total_union += (pred_mask | label_mask).sum().float()
 
     return (total_intersection / (total_union + 1e-8)).item()
+
 
 def get_logits(
     model: torch.nn.Module,
@@ -513,7 +526,11 @@ def get_logits(
     if dist.is_available() and dist.is_initialized():
         rank = dist.get_rank()
 
-    out_patch = (num_patches * res**2) // (10 * scale) ** 2 if task == "classification" else num_patches// patch_size ** 2
+    out_patch = (
+        (num_patches * res**2) // (10 * scale) ** 2
+        if task == "classification"
+        else num_patches // patch_size**2
+    )
     model.eval()
 
     device_type = "cuda" if "cuda" in device else "cpu"
@@ -546,10 +563,21 @@ def get_logits(
             for mb_start in range(0, batch_len, mb):
                 mb_end = min(batch_len, mb_start + mb)
                 micro_batch = {
-                    k: (v[mb_start:mb_end] if isinstance(v, torch.Tensor) and v.shape[0] == batch_len else v)
+                    k: (
+                        v[mb_start:mb_end]
+                        if isinstance(v, torch.Tensor) and v.shape[0] == batch_len
+                        else v
+                    )
                     for k, v in batch.items()
                 }
-                x = {k: (v.to(device, non_blocking=True) if isinstance(v, torch.Tensor) else v) for k, v in micro_batch.items()}
+                x = {
+                    k: (
+                        v.to(device, non_blocking=True)
+                        if isinstance(v, torch.Tensor)
+                        else v
+                    )
+                    for k, v in micro_batch.items()
+                }
                 with torch.amp.autocast(device_type=device_type, dtype=torch.bfloat16):
                     if hasattr(model, "extract_lp_logits"):
                         logit = model.extract_lp_logits(x, device=device)
@@ -566,9 +594,9 @@ def get_logits(
                         )[0]
 
                 if task in ["segmentation", "regression"]:
-                    logit = logit[:, model.n_registers:, :]
+                    logit = logit[:, model.n_registers :, :]
                 elif task == "classification":
-                    patch_tokens = logit[:, model.n_registers:, :]
+                    patch_tokens = logit[:, model.n_registers :, :]
                     if pooling == "mean":
                         logit = patch_tokens.mean(dim=1)
                     else:  # max
@@ -576,37 +604,53 @@ def get_logits(
 
                 if task in ["segmentation", "regression"]:
                     if patch_size is None:
-                        raise ValueError("patch_size must be provided for segmentation/regression")
+                        raise ValueError(
+                            "patch_size must be provided for segmentation/regression"
+                        )
                     batch_labels_t = micro_batch["label"]
                     if batch_labels_t.ndim == 3:
                         h, w = batch_labels_t.shape[-2:]
                         if h % patch_size != 0 or w % patch_size != 0:
-                            raise ValueError("Label spatial dims must be divisible by patch_size for flattening")
+                            raise ValueError(
+                                "Label spatial dims must be divisible by patch_size for flattening"
+                            )
                         labels_patches = rearrange(
                             batch_labels_t,
                             "b (hp p1) (wp p2) -> b (hp wp) (p1 p2)",
                             p1=patch_size,
                             p2=patch_size,
                         )
-                        labels_flat = labels_patches.reshape(-1, patch_size * patch_size)
+                        labels_flat = labels_patches.reshape(
+                            -1, patch_size * patch_size
+                        )
                     else:
-                        labels_flat = batch_labels_t.reshape(-1, patch_size * patch_size)
+                        labels_flat = batch_labels_t.reshape(
+                            -1, patch_size * patch_size
+                        )
 
-                    logits_flat = logit.reshape(-1, logit.shape[-1]).to(logits_torch_dtype)
+                    logits_flat = logit.reshape(-1, logit.shape[-1]).to(
+                        logits_torch_dtype
+                    )
                     labels_flat = labels_flat.to(labels_torch_dtype)
 
                     logits_batch_cpu_full = logits_flat.cpu()
                     labels_batch_cpu_full = labels_flat.cpu()
                 else:
                     logits_batch_cpu_full = logit.to(logits_torch_dtype).cpu()
-                    labels_batch_cpu_full = micro_batch["label"].to(labels_torch_dtype).cpu()
+                    labels_batch_cpu_full = (
+                        micro_batch["label"].to(labels_torch_dtype).cpu()
+                    )
 
                 if logits_storage is None:
                     if task in ["segmentation", "regression"]:
-                        samples_per_item = int(labels_batch_cpu_full.shape[0] // batch_labels_t.shape[0])
+                        samples_per_item = int(
+                            labels_batch_cpu_full.shape[0] // batch_labels_t.shape[0]
+                        )
                     else:
                         samples_per_item = 1
-                    if hasattr(dataloader, "dataset") and getattr(dataloader.dataset, "__len__", None):
+                    if hasattr(dataloader, "dataset") and getattr(
+                        dataloader.dataset, "__len__", None
+                    ):
                         try:
                             total_items = len(dataloader.dataset)
                         except Exception:
@@ -618,19 +662,45 @@ def get_logits(
                         total_items = len(dataloader) * batch_size
                     total_capacity = int(total_items * samples_per_item)
                     logits_shape = (total_capacity, logits_batch_cpu_full.shape[-1])
-                    labels_shape = (total_capacity, *labels_batch_cpu_full.shape[1:]) if labels_batch_cpu_full.ndim > 1 else (total_capacity,)
+                    labels_shape = (
+                        (total_capacity, *labels_batch_cpu_full.shape[1:])
+                        if labels_batch_cpu_full.ndim > 1
+                        else (total_capacity,)
+                    )
                     if use_memmap:
                         target_dir = memmap_dir or tempfile.gettempdir()
                         os.makedirs(target_dir, exist_ok=True)
-                        logits_path = os.path.join(target_dir, f"lp_{name}_rank{rank}_{os.getpid()}_logits.dat")
-                        labels_path = os.path.join(target_dir, f"lp_{name}_rank{rank}_{os.getpid()}_labels.dat")
-                        np_logits_dtype = np.float16 if logits_torch_dtype == torch.float16 else np.float32
+                        logits_path = os.path.join(
+                            target_dir, f"lp_{name}_rank{rank}_{os.getpid()}_logits.dat"
+                        )
+                        labels_path = os.path.join(
+                            target_dir, f"lp_{name}_rank{rank}_{os.getpid()}_labels.dat"
+                        )
+                        np_logits_dtype = (
+                            np.float16
+                            if logits_torch_dtype == torch.float16
+                            else np.float32
+                        )
                         np_labels_dtype = np.int8
-                        logits_storage = np.memmap(logits_path, mode="w+", dtype=np_logits_dtype, shape=logits_shape)
-                        labels_storage = np.memmap(labels_path, mode="w+", dtype=np_labels_dtype, shape=labels_shape)
+                        logits_storage = np.memmap(
+                            logits_path,
+                            mode="w+",
+                            dtype=np_logits_dtype,
+                            shape=logits_shape,
+                        )
+                        labels_storage = np.memmap(
+                            labels_path,
+                            mode="w+",
+                            dtype=np_labels_dtype,
+                            shape=labels_shape,
+                        )
                     else:
-                        logits_storage = torch.empty(logits_shape, dtype=logits_torch_dtype)
-                        labels_storage = torch.empty(labels_shape, dtype=labels_torch_dtype)
+                        logits_storage = torch.empty(
+                            logits_shape, dtype=logits_torch_dtype
+                        )
+                        labels_storage = torch.empty(
+                            labels_shape, dtype=labels_torch_dtype
+                        )
 
                 logits_batch_cpu = logits_batch_cpu_full
                 labels_batch_cpu = labels_batch_cpu_full
@@ -640,8 +710,14 @@ def get_logits(
                         raise ValueError(f"fraction must be in (0, 1], got {fraction}")
                     if task in ["segmentation", "regression"]:
                         n_rows = logits_batch_cpu.shape[0]
-                        row_idx = torch.arange(fraction_cursor, fraction_cursor + n_rows, dtype=torch.float32)
-                        keep_mask = ((row_idx * float(fraction)).floor() > ((row_idx - 1.0) * float(fraction)).floor())
+                        row_idx = torch.arange(
+                            fraction_cursor,
+                            fraction_cursor + n_rows,
+                            dtype=torch.float32,
+                        )
+                        keep_mask = (row_idx * float(fraction)).floor() > (
+                            (row_idx - 1.0) * float(fraction)
+                        ).floor()
                         fraction_cursor += n_rows
                         if not keep_mask.any():
                             continue
@@ -655,7 +731,9 @@ def get_logits(
 
                 end = write_idx + logits_batch_cpu.shape[0]
                 if total_capacity is not None and end > total_capacity:
-                    raise RuntimeError("Preallocated logits buffer exceeded; check dataset length estimation.")
+                    raise RuntimeError(
+                        "Preallocated logits buffer exceeded; check dataset length estimation."
+                    )
 
                 if use_memmap:
                     logits_storage[write_idx:end] = logits_batch_cpu.numpy()
@@ -665,7 +743,15 @@ def get_logits(
                     labels_storage[write_idx:end].copy_(labels_batch_cpu)
                 write_idx = end
 
-                del x, logit, logits_batch_cpu_full, labels_batch_cpu_full, logits_batch_cpu, labels_batch_cpu, micro_batch
+                del (
+                    x,
+                    logit,
+                    logits_batch_cpu_full,
+                    labels_batch_cpu_full,
+                    logits_batch_cpu,
+                    labels_batch_cpu,
+                    micro_batch,
+                )
             if (
                 "cuda" in str(device)
                 and empty_cache_every_n_batches > 0
@@ -674,14 +760,28 @@ def get_logits(
                 torch.cuda.empty_cache()
 
     if write_idx == 0:
-        raise RuntimeError("No batches were processed; check dataloader or fraction setting.")
+        raise RuntimeError(
+            "No batches were processed; check dataloader or fraction setting."
+        )
 
-    pp_meta = int(samples_per_item) if task in ["segmentation", "regression"] and samples_per_item is not None else None
+    pp_meta = (
+        int(samples_per_item)
+        if task in ["segmentation", "regression"] and samples_per_item is not None
+        else None
+    )
     if use_memmap:
         logits_storage.flush()
         labels_storage.flush()
-        logits_shape_final = (write_idx, logits_storage.shape[1]) if len(logits_storage.shape) == 2 else (write_idx,)
-        labels_shape_final = (write_idx, *labels_storage.shape[1:]) if len(labels_storage.shape) > 1 else (write_idx,)
+        logits_shape_final = (
+            (write_idx, logits_storage.shape[1])
+            if len(logits_storage.shape) == 2
+            else (write_idx,)
+        )
+        labels_shape_final = (
+            (write_idx, *labels_storage.shape[1:])
+            if len(labels_storage.shape) > 1
+            else (write_idx,)
+        )
         return MemMapLogitsDataset(
             logits_path=logits_path,
             labels_path=labels_path,
@@ -696,6 +796,7 @@ def get_logits(
     labels_all = labels_storage[:write_idx]
     return InMemoryLogitsDataset(logits_all, labels_all, patches_per_image=pp_meta)
 
+
 def load_model_from_checkpoint(ckpt_path: str) -> torch.nn.Module:
     """Load model from checkpoint.
 
@@ -709,7 +810,11 @@ def load_model_from_checkpoint(ckpt_path: str) -> torch.nn.Module:
     model = hydra.utils.instantiate(cfg.model.network.encoder)
 
     ckpt = torch.load(ckpt_path, weights_only=False)
-    weight = {k.replace("model.encoder.", ""): v for k, v in ckpt["state_dict"].items() if "model.encoder" in k}
+    weight = {
+        k.replace("model.encoder.", ""): v
+        for k, v in ckpt["state_dict"].items()
+        if "model.encoder" in k
+    }
     model.load_state_dict(weight)
 
     path_sensor = "configs/model/network/sensor/default.yaml"
@@ -717,10 +822,12 @@ def load_model_from_checkpoint(ckpt_path: str) -> torch.nn.Module:
         safe_print(f"Loading sensor config from {path_sensor}")
         sensor_dict = OmegaConf.load(path_sensor)
     else:
-        safe_print(f"No sensor config found at {path_sensor}, using sensor from model training")
+        safe_print(
+            f"No sensor config found at {path_sensor}, using sensor from model training"
+        )
         sensor_dict = cfg.model.network.sensor
 
-    return model,sensor_dict
+    return model, sensor_dict
 
 
 def load_model_from_hf(repo_id: str):
@@ -774,12 +881,15 @@ def resolve_output_dir(cfg: DictConfig) -> str:
         return str(base_dir / run_name / cfg.output_dir)
 
     if cfg.get("ckpt_path", ""):
-        return os.path.join(os.path.dirname(os.path.dirname(cfg.ckpt_path)), cfg.output_dir)
+        return os.path.join(
+            os.path.dirname(os.path.dirname(cfg.ckpt_path)), cfg.output_dir
+        )
 
     # HuggingFace released weights -> outputs/<repo>/<output_dir>.
     repo = str(cfg.get("hf_repo_id", "g-astruc/UniverSat")).replace("/", "_")
     base_dir = Path(str(cfg.get("output_base_dir", "outputs")))
     return str(base_dir / repo / cfg.output_dir)
+
 
 def _set_lr_schedule_all_groups(
     optimizer: torch.optim.Optimizer,
@@ -875,7 +985,9 @@ class BatchedLayerNormLinearProbes(nn.Module):
         x_hat = (x_fp32 - mean) / torch.sqrt(var + self.ln_eps)
         ln_weight = torch.stack([h.ln.weight for h in self.heads], dim=0)  # [H, D]
         ln_bias = torch.stack([h.ln.bias for h in self.heads], dim=0)  # [H, D]
-        x_affine = x_hat.unsqueeze(0) * ln_weight[:, None, :] + ln_bias[:, None, :]  # [H, B, D]
+        x_affine = (
+            x_hat.unsqueeze(0) * ln_weight[:, None, :] + ln_bias[:, None, :]
+        )  # [H, B, D]
         return torch.bmm(x_affine, W.transpose(1, 2)) + b[:, None, :]  # [H, B, C]
 
 
@@ -913,7 +1025,9 @@ def _evaluate_batched_probe_cls(
             # Sample-major flatten: [H, B, C] -> [B, H, C] -> [B*H, C]
             # so we can reshape gathered tensors back to [N, H, C].
             preds_all = (logits_all.sigmoid() > 0.5).to(torch.int64)  # [H, B, C]
-            preds_bh = preds_all.transpose(0, 1).reshape(-1, num_classes).cpu()  # [B*H, C]
+            preds_bh = (
+                preds_all.transpose(0, 1).reshape(-1, num_classes).cpu()
+            )  # [B*H, C]
 
             labels_bh = (
                 batch_labels.to(torch.int64)
@@ -930,7 +1044,9 @@ def _evaluate_batched_probe_cls(
         preds = logits_all.argmax(dim=-1)  # [H, B]
         preds_bh = preds.transpose(0, 1).reshape(-1).to(torch.int64)  # [B*H]
 
-        labels_bh = batch_labels.to(torch.int64).unsqueeze(1).expand(-1, heads).reshape(-1)  # [B*H]
+        labels_bh = (
+            batch_labels.to(torch.int64).unsqueeze(1).expand(-1, heads).reshape(-1)
+        )  # [B*H]
         all_preds_flat.append(preds_bh.cpu())
         all_labels_flat.append(labels_bh.cpu())
 
@@ -952,7 +1068,9 @@ def _evaluate_batched_probe_cls(
 
         total_rows = int(preds_np.shape[0])  # N*H
         if total_rows % heads != 0:
-            raise RuntimeError(f"Gathered rows {total_rows} not divisible by heads={heads}")
+            raise RuntimeError(
+                f"Gathered rows {total_rows} not divisible by heads={heads}"
+            )
         n_total = total_rows // heads  # N
 
         preds_mat = preds_np.reshape(n_total, heads, num_classes)  # [N, H, C]
@@ -971,8 +1089,16 @@ def _evaluate_batched_probe_cls(
         return {"accuracy": accs, "f1_macro": f1_macros, "f1_micro": f1_micros}
 
     # Non-multilabel: fast flattened gather + head-wise metric slicing.
-    all_preds_flat = torch.cat(all_preds_flat, dim=0) if len(all_preds_flat) else torch.empty(0, dtype=torch.int64)
-    all_labels_flat = torch.cat(all_labels_flat, dim=0) if len(all_labels_flat) else torch.empty(0, dtype=torch.int64)
+    all_preds_flat = (
+        torch.cat(all_preds_flat, dim=0)
+        if len(all_preds_flat)
+        else torch.empty(0, dtype=torch.int64)
+    )
+    all_labels_flat = (
+        torch.cat(all_labels_flat, dim=0)
+        if len(all_labels_flat)
+        else torch.empty(0, dtype=torch.int64)
+    )
 
     if dist.is_available() and dist.is_initialized():
         gathered_preds = _gather_to_rank0(all_preds_flat)
@@ -988,7 +1114,9 @@ def _evaluate_batched_probe_cls(
 
         total_len = int(all_labels_flat.numel())
         if total_len % heads != 0:
-            raise RuntimeError(f"Gathered label length {total_len} not divisible by heads={heads}")
+            raise RuntimeError(
+                f"Gathered label length {total_len} not divisible by heads={heads}"
+            )
         n_total = total_len // heads  # samples across the whole (gathered) eval set
 
         # Flatten order is sample-major: for each sample, we store preds for all heads.
@@ -1012,7 +1140,9 @@ def _evaluate_batched_probe_cls(
     return {}
 
 
-def _broadcast_batched_cls_metrics(metrics: dict[str, list[float]], *, heads: int, device: torch.device) -> dict[str, list[float]]:
+def _broadcast_batched_cls_metrics(
+    metrics: dict[str, list[float]], *, heads: int, device: torch.device
+) -> dict[str, list[float]]:
     """Broadcast list-of-floats metrics from rank0 to all ranks."""
     if not dist.is_available() or not dist.is_initialized():
         return metrics
@@ -1074,7 +1204,9 @@ def train_sweep_batched_probe_cls(
 
     # Build optimizer param groups: keep different weight_decay and base_lr per head.
     # For weight decay, exclude biases as in the example.
-    params_groups: dict[tuple[float, float], dict[str, Any]] = defaultdict(lambda: {"params": [], "base_lr": 0.0})
+    params_groups: dict[tuple[float, float], dict[str, Any]] = defaultdict(
+        lambda: {"params": [], "base_lr": 0.0}
+    )
     for (lr, wd), head in zip(specs, probes):
         for name, p in head.named_parameters():
             if not p.requires_grad:
@@ -1086,14 +1218,18 @@ def train_sweep_batched_probe_cls(
 
     optim_groups = []
     for (lr, wd_bias), g in params_groups.items():
-        optim_groups.append({
-            "params": g["params"],
-            "lr": 0.0,
-            "weight_decay": wd_bias,
-            "base_lr": g["base_lr"],
-        })
+        optim_groups.append(
+            {
+                "params": g["params"],
+                "lr": 0.0,
+                "weight_decay": wd_bias,
+                "base_lr": g["base_lr"],
+            }
+        )
 
-    optimizer = _make_probe_optimizer(optim_groups, optimizer_name, momentum=sgd_momentum)
+    optimizer = _make_probe_optimizer(
+        optim_groups, optimizer_name, momentum=sgd_momentum
+    )
 
     steps_per_epoch = max(len(train_loader), 1)
     total_steps = max_epochs * steps_per_epoch
@@ -1137,7 +1273,9 @@ def train_sweep_batched_probe_cls(
                 else:
                     # Vectorized CE: input [B, C, H], target [B, H]
                     stack = logits_all.permute(1, 2, 0)  # [B, C, H]
-                    target_expanded = batch_labels.long().unsqueeze(1).expand(-1, heads)  # [B, H]
+                    target_expanded = (
+                        batch_labels.long().unsqueeze(1).expand(-1, heads)
+                    )  # [B, H]
                     loss = F.cross_entropy(
                         stack,
                         target_expanded,
@@ -1165,7 +1303,9 @@ def train_sweep_batched_probe_cls(
         improved = (scores > best_scores) if maximize else (scores < best_scores)
         if improved.any():
             # Clone best parameters for improved heads.
-            base_container = container.module if isinstance(container, DDP) else container
+            base_container = (
+                container.module if isinstance(container, DDP) else container
+            )
             for h in range(heads):
                 if not bool(improved[h].item()):
                     continue
@@ -1199,7 +1339,9 @@ def train_sweep_batched_probe_cls(
         heads=heads,
         num_classes=num_classes,
     )
-    val_metrics_best = _broadcast_batched_cls_metrics(val_metrics_best, heads=heads, device=device)
+    val_metrics_best = _broadcast_batched_cls_metrics(
+        val_metrics_best, heads=heads, device=device
+    )
 
     # Test evaluation
     test_metrics = _evaluate_batched_probe_cls(
@@ -1210,18 +1352,22 @@ def train_sweep_batched_probe_cls(
         heads=heads,
         num_classes=num_classes,
     )
-    test_metrics = _broadcast_batched_cls_metrics(test_metrics, heads=heads, device=device)
+    test_metrics = _broadcast_batched_cls_metrics(
+        test_metrics, heads=heads, device=device
+    )
 
     results = []
     for h, (lr, wd) in enumerate(specs):
         val_entry = {k: float(val_metrics_best[k][h]) for k in val_metrics_best.keys()}
         test_entry = {k: float(test_metrics[k][h]) for k in test_metrics.keys()}
-        results.append({
-            "lr": float(lr),
-            "weight_decay": float(wd),
-            "val": val_entry,
-            "test": test_entry,
-        })
+        results.append(
+            {
+                "lr": float(lr),
+                "weight_decay": float(wd),
+                "val": val_entry,
+                "test": test_entry,
+            }
+        )
 
     return results
 
@@ -1248,7 +1394,9 @@ def _evaluate_batched_probe_seg(
 
     if task == "segmentation":
         # [H, C, C]: rows=true class, cols=pred class
-        conf = torch.zeros((heads, num_classes, num_classes), dtype=torch.float64, device=device)
+        conf = torch.zeros(
+            (heads, num_classes, num_classes), dtype=torch.float64, device=device
+        )
     else:
         sse = torch.zeros((heads,), dtype=torch.float64, device=device)
         count = torch.zeros((heads,), dtype=torch.float64, device=device)
@@ -1261,7 +1409,9 @@ def _evaluate_batched_probe_seg(
             logits_all = probe_container(batch_emb)  # [H, B, out_dim]
 
         if task == "segmentation":
-            logits_all = logits_all.view(heads, batch_emb.shape[0], num_classes, patch_area)
+            logits_all = logits_all.view(
+                heads, batch_emb.shape[0], num_classes, patch_area
+            )
             preds_all = logits_all.argmax(dim=2)  # [H, B, patch_area]
             labels = batch_labels.long()  # [B, patch_area]
             for h in range(heads):
@@ -1286,9 +1436,15 @@ def _evaluate_batched_probe_seg(
                     raise RuntimeError(
                         f"Regression label width {labels_flat.shape[-1]} doesn't match out_dim={out_dim} or patch_area={patch_area}."
                     )
-                labels_flat = labels_flat.unsqueeze(1).expand(-1, num_classes, -1).reshape(labels_flat.shape[0], -1)
+                labels_flat = (
+                    labels_flat.unsqueeze(1)
+                    .expand(-1, num_classes, -1)
+                    .reshape(labels_flat.shape[0], -1)
+                )
 
-            diff = logits_all.float() - labels_flat.unsqueeze(0).float()  # [H, B, out_dim]
+            diff = (
+                logits_all.float() - labels_flat.unsqueeze(0).float()
+            )  # [H, B, out_dim]
             sse += diff.pow(2).sum(dim=(1, 2)).to(torch.float64)
             count += float(diff.shape[1] * diff.shape[2])
 
@@ -1307,7 +1463,11 @@ def _evaluate_batched_probe_seg(
             inter = torch.diag(cm)
             union = cm.sum(dim=1) + cm.sum(dim=0) - inter
             valid = union > 0
-            miou_h = (inter[valid] / (union[valid] + 1e-8)).mean() if valid.any() else torch.tensor(0.0, device=device)
+            miou_h = (
+                (inter[valid] / (union[valid] + 1e-8)).mean()
+                if valid.any()
+                else torch.tensor(0.0, device=device)
+            )
             micro_h = inter.sum() / (union.sum() + 1e-8)
             miou_list.append(float(miou_h.item()))
             micro_iou_list.append(float(micro_h.item()))
@@ -1381,7 +1541,9 @@ def train_sweep_batched_probe_seg(
         local_rank = rank % torch.cuda.device_count()
         container = DDP(container, device_ids=[local_rank])
 
-    params_groups: dict[tuple[float, float], dict[str, Any]] = defaultdict(lambda: {"params": [], "base_lr": 0.0})
+    params_groups: dict[tuple[float, float], dict[str, Any]] = defaultdict(
+        lambda: {"params": [], "base_lr": 0.0}
+    )
     for (lr, wd), head in zip(specs, probes):
         for name, p in head.named_parameters():
             if not p.requires_grad:
@@ -1393,13 +1555,17 @@ def train_sweep_batched_probe_seg(
 
     optim_groups = []
     for (_lr, wd_bias), g in params_groups.items():
-        optim_groups.append({
-            "params": g["params"],
-            "lr": 0.0,
-            "weight_decay": wd_bias,
-            "base_lr": g["base_lr"],
-        })
-    optimizer = _make_probe_optimizer(optim_groups, optimizer_name, momentum=sgd_momentum)
+        optim_groups.append(
+            {
+                "params": g["params"],
+                "lr": 0.0,
+                "weight_decay": wd_bias,
+                "base_lr": g["base_lr"],
+            }
+        )
+    optimizer = _make_probe_optimizer(
+        optim_groups, optimizer_name, momentum=sgd_momentum
+    )
 
     steps_per_epoch = max(len(train_loader), 1)
     total_steps = max_epochs * steps_per_epoch
@@ -1408,7 +1574,12 @@ def train_sweep_batched_probe_seg(
     metric_name = "miou" if task == "segmentation" else "mse"
     maximize = True if task == "segmentation" else False
 
-    best_scores = torch.full((heads,), -float("inf") if maximize else float("inf"), dtype=torch.float32, device="cpu")
+    best_scores = torch.full(
+        (heads,),
+        -float("inf") if maximize else float("inf"),
+        dtype=torch.float32,
+        device="cpu",
+    )
     best_params: list[dict[str, torch.Tensor] | None] = [None for _ in range(heads)]
 
     ce_loss = nn.CrossEntropyLoss(ignore_index=-1)
@@ -1437,7 +1608,9 @@ def train_sweep_batched_probe_seg(
                 if task == "segmentation":
                     losses = []
                     for h in range(heads):
-                        logits_h = logits_all[h].view(batch_emb.shape[0], num_classes, patch_area)
+                        logits_h = logits_all[h].view(
+                            batch_emb.shape[0], num_classes, patch_area
+                        )
                         losses.append(ce_loss(logits_h, batch_labels.long()))
                     loss = torch.stack(losses).mean()
                 else:
@@ -1459,12 +1632,16 @@ def train_sweep_batched_probe_seg(
             num_classes=num_classes,
             patch_size=patch_size,
         )
-        metrics = _broadcast_batched_seg_metrics(metrics, heads=heads, device=device, task=task)
+        metrics = _broadcast_batched_seg_metrics(
+            metrics, heads=heads, device=device, task=task
+        )
 
         scores = torch.tensor(metrics[metric_name], dtype=torch.float32)
         improved = (scores > best_scores) if maximize else (scores < best_scores)
         if improved.any():
-            base_container = container.module if isinstance(container, DDP) else container
+            base_container = (
+                container.module if isinstance(container, DDP) else container
+            )
             for h in range(heads):
                 if not bool(improved[h].item()):
                     continue
@@ -1497,7 +1674,9 @@ def train_sweep_batched_probe_seg(
         num_classes=num_classes,
         patch_size=patch_size,
     )
-    val_metrics_best = _broadcast_batched_seg_metrics(val_metrics_best, heads=heads, device=device, task=task)
+    val_metrics_best = _broadcast_batched_seg_metrics(
+        val_metrics_best, heads=heads, device=device, task=task
+    )
 
     test_metrics = _evaluate_batched_probe_seg(
         test_loader,
@@ -1508,21 +1687,31 @@ def train_sweep_batched_probe_seg(
         num_classes=num_classes,
         patch_size=patch_size,
     )
-    test_metrics = _broadcast_batched_seg_metrics(test_metrics, heads=heads, device=device, task=task)
+    test_metrics = _broadcast_batched_seg_metrics(
+        test_metrics, heads=heads, device=device, task=task
+    )
 
     results: list[dict[str, Any]] = []
     for h, (lr, wd) in enumerate(specs):
-        results.append({
-            "lr": float(lr),
-            "weight_decay": float(wd),
-            "val": {k: float(v[h]) for k, v in val_metrics_best.items()},
-            "test": {k: float(v[h]) for k, v in test_metrics.items()},
-        })
+        results.append(
+            {
+                "lr": float(lr),
+                "weight_decay": float(wd),
+                "val": {k: float(v[h]) for k, v in val_metrics_best.items()},
+                "test": {k: float(v[h]) for k, v in test_metrics.items()},
+            }
+        )
     return results
 
 
 _STD_CENTER_MODES = {"center"}
-_STD_ZSCORE_MODES = {"standard", "standardscaler", "standard_scaler", "zscore", "z-score"}
+_STD_ZSCORE_MODES = {
+    "standard",
+    "standardscaler",
+    "standard_scaler",
+    "zscore",
+    "z-score",
+}
 
 
 def _compute_feature_mean_std(
@@ -1552,7 +1741,9 @@ def _compute_feature_mean_std(
         count += int(x.shape[0])
 
     if world_size > 1 and dist.is_available() and dist.is_initialized():
-        packed = torch.cat([s1, s2, torch.tensor([float(count)], dtype=torch.float64)]).to(device)
+        packed = torch.cat(
+            [s1, s2, torch.tensor([float(count)], dtype=torch.float64)]
+        ).to(device)
         dist.all_reduce(packed, op=dist.ReduceOp.SUM)
         packed = packed.cpu()
         s1, s2, cnt = packed[:D], packed[D : 2 * D], float(packed[-1].item())
@@ -1566,7 +1757,9 @@ def _compute_feature_mean_std(
     return mu.to(torch.float32), sigma.to(torch.float32)
 
 
-def _apply_standardizer(ds, mu: torch.Tensor, sigma: torch.Tensor, *, zscore: bool, chunk_size: int) -> None:
+def _apply_standardizer(
+    ds, mu: torch.Tensor, sigma: torch.Tensor, *, zscore: bool, chunk_size: int
+) -> None:
     """Apply (x - mu)[/ sigma] in place to a logits dataset (tensor or memmap), in chunks."""
     logits = ds.logits
     n = int(len(ds))
@@ -1576,7 +1769,11 @@ def _apply_standardizer(ds, mu: torch.Tensor, sigma: torch.Tensor, *, zscore: bo
     # Features are extracted under torch.inference_mode(), so the in-memory tensor
     # is an "inference tensor" that can only be mutated in place from within an
     # inference-mode context. (The memmap path writes through numpy, unaffected.)
-    inplace_ctx = torch.inference_mode() if (not is_memmap and logits.is_inference()) else nullcontext()
+    inplace_ctx = (
+        torch.inference_mode()
+        if (not is_memmap and logits.is_inference())
+        else nullcontext()
+    )
     with inplace_ctx:
         for st in range(0, n, cs):
             en = min(n, st + cs)
@@ -1612,7 +1809,10 @@ def _standardize_feature_datasets(
         )
     zscore = mode_l in _STD_ZSCORE_MODES
     mu, sigma = _compute_feature_mean_std(
-        train_ds, device=device, world_size=world_size, chunk_size=chunk_size,
+        train_ds,
+        device=device,
+        world_size=world_size,
+        chunk_size=chunk_size,
     )
     safe_print(
         f"[LP standardize] mode={mode_l} fit on train (D={mu.numel()}): "
@@ -1637,8 +1837,15 @@ def _gather_to_rank0(tensor: torch.Tensor) -> Optional[torch.Tensor]:
     # 1. NCCL SUPPORT CHECK (The "Whitelist" approach)
     # NCCL generally supports: float32, float16, bfloat16, double, long, int32, uint8
     # It DOES NOT support: uint16, int16, bool
-    supported_types = [torch.float32, torch.float16, torch.bfloat16,
-                       torch.float64, torch.long, torch.int32, torch.uint8]
+    supported_types = [
+        torch.float32,
+        torch.float16,
+        torch.bfloat16,
+        torch.float64,
+        torch.long,
+        torch.int32,
+        torch.uint8,
+    ]
 
     working_tensor = tensor.to(device)
 
@@ -1649,8 +1856,12 @@ def _gather_to_rank0(tensor: torch.Tensor) -> Optional[torch.Tensor]:
     working_tensor = working_tensor.contiguous()
 
     # 2. Metadata Gather
-    local_size = torch.tensor([working_tensor.shape[0]], dtype=torch.long, device=device)
-    all_sizes = [torch.zeros(1, dtype=torch.long, device=device) for _ in range(world_size)]
+    local_size = torch.tensor(
+        [working_tensor.shape[0]], dtype=torch.long, device=device
+    )
+    all_sizes = [
+        torch.zeros(1, dtype=torch.long, device=device) for _ in range(world_size)
+    ]
     dist.all_gather(all_sizes, local_size)
 
     max_size = int(max(s.item() for s in all_sizes))
@@ -1663,8 +1874,12 @@ def _gather_to_rank0(tensor: torch.Tensor) -> Optional[torch.Tensor]:
         working_tensor = torch.cat([working_tensor, padding])
 
     # 4. Main Gather
-    gathered = [torch.zeros(list(working_tensor.shape), dtype=working_tensor.dtype, device=device)
-                for _ in range(world_size)]
+    gathered = [
+        torch.zeros(
+            list(working_tensor.shape), dtype=working_tensor.dtype, device=device
+        )
+        for _ in range(world_size)
+    ]
     dist.all_gather(gathered, working_tensor)
 
     if rank == 0:
@@ -1710,12 +1925,16 @@ def evaluate_knn_cls(
 
         num_invalid = invalid_mask.sum().item()
         if num_invalid > 0:
-            print(f"!!! Warning: Found {num_invalid} NaNs/Infs in {name}. Removing them.")
+            print(
+                f"!!! Warning: Found {num_invalid} NaNs/Infs in {name}. Removing them."
+            )
             logits = logits[valid_mask]
             labels = labels[valid_mask]
 
         if logits.shape[0] == 0:
-            raise ValueError(f"CRITICAL: {name} is empty after NaN removal! Check your model output.")
+            raise ValueError(
+                f"CRITICAL: {name} is empty after NaN removal! Check your model output."
+            )
 
         return logits.cpu().numpy(), labels.cpu().numpy().astype(int)
 
@@ -1762,10 +1981,9 @@ def evaluate_knn_cls(
             best_val_acc = val_metrics["accuracy"]
             best_result = k_result
 
-
-    train_X = normalize(train_X, axis=1, norm='l2')
-    val_X = normalize(val_X, axis=1, norm='l2')
-    test_X = normalize(test_X, axis=1, norm='l2')
+    train_X = normalize(train_X, axis=1, norm="l2")
+    val_X = normalize(val_X, axis=1, norm="l2")
+    test_X = normalize(test_X, axis=1, norm="l2")
 
     for k in k_list:
         safe_print(f"  KNN cosine k={k}: fitting...")
@@ -1806,8 +2024,13 @@ def evaluate_knn_cls(
 @hydra.main(version_base="1.3", config_path="../configs", config_name="LP_eval.yaml")
 def main(cfg: DictConfig) -> None:
     # Setup DDP
-    if torch.cuda.is_available() and torch.cuda.device_count() > 1 and "RANK" in os.environ and not dist.is_initialized():
-        dist.init_process_group(backend='nccl')
+    if (
+        torch.cuda.is_available()
+        and torch.cuda.device_count() > 1
+        and "RANK" in os.environ
+        and not dist.is_initialized()
+    ):
+        dist.init_process_group(backend="nccl")
         torch.cuda.set_device(dist.get_rank() % torch.cuda.device_count())
 
     rank = dist.get_rank() if dist.is_initialized() else 0
@@ -1823,8 +2046,8 @@ def main(cfg: DictConfig) -> None:
 
     # grid search parameters
     pooling_list = getattr(cfg.param.classification, "pooling_list", ["mean"])
-    if cfg.dataset.task == 'segmentation':
-        pooling_list = ['mean']
+    if cfg.dataset.task == "segmentation":
+        pooling_list = ["mean"]
     # Allow configs without param.scale; fallback to dataset.scale_base
     scale_list = getattr(cfg.param, "scale_list", [1])
     seed_list = getattr(cfg.param, "seed_list", [1])
@@ -1832,7 +2055,11 @@ def main(cfg: DictConfig) -> None:
 
     # Segmentation/regression-specific patch grid options; classification ignores
     if cfg.dataset.task in ["segmentation", "regression"]:
-        out_patch_list = getattr(cfg.param.segmentation, "out_patch_size_list", [getattr(cfg.dataset, "out_patch_size", None)])
+        out_patch_list = getattr(
+            cfg.param.segmentation,
+            "out_patch_size_list",
+            [getattr(cfg.dataset, "out_patch_size", None)],
+        )
     else:
         out_patch_list = [None]
 
@@ -1841,7 +2068,9 @@ def main(cfg: DictConfig) -> None:
     all_knn_results = []
 
     for norm_override in norm_path_list:
-        cfg.dataset.norm_path = original_norm_path if norm_override is None else norm_override
+        cfg.dataset.norm_path = (
+            original_norm_path if norm_override is None else norm_override
+        )
 
         model, sensor_dict = load_feature_model(cfg)
         model = model.to(cfg.device)
@@ -1849,9 +2078,18 @@ def main(cfg: DictConfig) -> None:
 
         for scale_value in scale_list:
             for out_patch_value in out_patch_list:
-                patch_val = out_patch_value if out_patch_value is not None else getattr(cfg.dataset, "out_patch_size", None)
-                if cfg.dataset.task in ["segmentation", "regression"] and patch_val is None:
-                    raise ValueError("out_patch_size must be set for segmentation/regression tasks")
+                patch_val = (
+                    out_patch_value
+                    if out_patch_value is not None
+                    else getattr(cfg.dataset, "out_patch_size", None)
+                )
+                if (
+                    cfg.dataset.task in ["segmentation", "regression"]
+                    and patch_val is None
+                ):
+                    raise ValueError(
+                        "out_patch_size must be set for segmentation/regression tasks"
+                    )
 
                 for pooling_value in pooling_list:
                     # Fixed seed for embedding extraction
@@ -1866,14 +2104,38 @@ def main(cfg: DictConfig) -> None:
                     test_loader = datamodule.test_dataloader()
 
                     if dist.is_initialized():
-                        train_sampler = DistributedSampler(train_loader.dataset, shuffle=False)
-                        train_loader = torch.utils.data.DataLoader(train_loader.dataset, batch_size=train_loader.batch_size, sampler=train_sampler, num_workers=train_loader.num_workers, pin_memory=train_loader.pin_memory)
+                        train_sampler = DistributedSampler(
+                            train_loader.dataset, shuffle=False
+                        )
+                        train_loader = torch.utils.data.DataLoader(
+                            train_loader.dataset,
+                            batch_size=train_loader.batch_size,
+                            sampler=train_sampler,
+                            num_workers=train_loader.num_workers,
+                            pin_memory=train_loader.pin_memory,
+                        )
 
-                        val_sampler = DistributedSampler(val_loader.dataset, shuffle=False)
-                        val_loader = torch.utils.data.DataLoader(val_loader.dataset, batch_size=val_loader.batch_size, sampler=val_sampler, num_workers=val_loader.num_workers, pin_memory=val_loader.pin_memory)
+                        val_sampler = DistributedSampler(
+                            val_loader.dataset, shuffle=False
+                        )
+                        val_loader = torch.utils.data.DataLoader(
+                            val_loader.dataset,
+                            batch_size=val_loader.batch_size,
+                            sampler=val_sampler,
+                            num_workers=val_loader.num_workers,
+                            pin_memory=val_loader.pin_memory,
+                        )
 
-                        test_sampler = DistributedSampler(test_loader.dataset, shuffle=False)
-                        test_loader = torch.utils.data.DataLoader(test_loader.dataset, batch_size=test_loader.batch_size, sampler=test_sampler, num_workers=test_loader.num_workers, pin_memory=test_loader.pin_memory)
+                        test_sampler = DistributedSampler(
+                            test_loader.dataset, shuffle=False
+                        )
+                        test_loader = torch.utils.data.DataLoader(
+                            test_loader.dataset,
+                            batch_size=test_loader.batch_size,
+                            sampler=test_sampler,
+                            num_workers=test_loader.num_workers,
+                            pin_memory=test_loader.pin_memory,
+                        )
 
                     fraction = cfg.dataset.get("fraction", 1.0)
 
@@ -1938,9 +2200,15 @@ def main(cfg: DictConfig) -> None:
                     gc.collect()
                     torch.cuda.empty_cache()
 
-                    safe_print(f"Train logits shape: {LP_train_dataset.logits.shape}, labels shape: {LP_train_dataset.labels.shape}")
-                    safe_print(f"Val logits shape: {LP_val_dataset.logits.shape}, labels shape: {LP_val_dataset.labels.shape}")
-                    safe_print(f"Test logits shape: {LP_test_dataset.logits.shape}, labels shape: {LP_test_dataset.labels.shape}")
+                    safe_print(
+                        f"Train logits shape: {LP_train_dataset.logits.shape}, labels shape: {LP_train_dataset.labels.shape}"
+                    )
+                    safe_print(
+                        f"Val logits shape: {LP_val_dataset.logits.shape}, labels shape: {LP_val_dataset.labels.shape}"
+                    )
+                    safe_print(
+                        f"Test logits shape: {LP_test_dataset.logits.shape}, labels shape: {LP_test_dataset.labels.shape}"
+                    )
 
                     def _get_bytes(arr):
                         if hasattr(arr, "numel") and hasattr(arr, "element_size"):
@@ -1951,34 +2219,63 @@ def main(cfg: DictConfig) -> None:
                             return int(np.prod(arr.size)) * int(arr.itemsize)
                         return np.inf
 
-                    size_bytes_train = _get_bytes(LP_train_dataset.logits) + _get_bytes(LP_train_dataset.labels)
-                    size_bytes_val = _get_bytes(LP_val_dataset.logits) + _get_bytes(LP_val_dataset.labels)
-                    size_bytes_test = _get_bytes(LP_test_dataset.logits) + _get_bytes(LP_test_dataset.labels)
-                    safe_print(f"Logits train dataset size: {size_bytes_train/1024**3:.2f} GB / val dataset size: {size_bytes_val/1024**3:.2f} GB / test dataset size: {size_bytes_test/1024**3:.2f} GB")
+                    size_bytes_train = _get_bytes(LP_train_dataset.logits) + _get_bytes(
+                        LP_train_dataset.labels
+                    )
+                    size_bytes_val = _get_bytes(LP_val_dataset.logits) + _get_bytes(
+                        LP_val_dataset.labels
+                    )
+                    size_bytes_test = _get_bytes(LP_test_dataset.logits) + _get_bytes(
+                        LP_test_dataset.labels
+                    )
+                    safe_print(
+                        f"Logits train dataset size: {size_bytes_train / 1024**3:.2f} GB / val dataset size: {size_bytes_val / 1024**3:.2f} GB / test dataset size: {size_bytes_test / 1024**3:.2f} GB"
+                    )
 
                     # --- Feature standardization (fit on train, applied to all splits) ---
                     standardization = getattr(cfg.param, "standardization", None)
-                    if standardization is not None and str(standardization).strip().lower() not in ("", "none", "null"):
+                    if standardization is not None and str(
+                        standardization
+                    ).strip().lower() not in ("", "none", "null"):
                         _standardize_feature_datasets(
                             LP_train_dataset,
                             LP_val_dataset,
                             LP_test_dataset,
                             mode=str(standardization),
                             device=cfg.device,
-                            world_size=(dist.get_world_size() if dist.is_initialized() else 1),
-                            chunk_size=int(getattr(cfg.param, "standardize_chunk_size", 1_000_000)),
+                            world_size=(
+                                dist.get_world_size() if dist.is_initialized() else 1
+                            ),
+                            chunk_size=int(
+                                getattr(cfg.param, "standardize_chunk_size", 1_000_000)
+                            ),
                         )
 
                     # --- KNN evaluation (classification only, before GPU move) ---
-                    is_corine = "corine" in str(getattr(cfg.dataset, "name", "")).lower() or "corine" in str(getattr(cfg.dataset, "product", "")).lower() or "corine" in str(getattr(cfg.dataset, "norm_path", "")).lower()
+                    is_corine = (
+                        "corine" in str(getattr(cfg.dataset, "name", "")).lower()
+                        or "corine" in str(getattr(cfg.dataset, "product", "")).lower()
+                        or "corine"
+                        in str(getattr(cfg.dataset, "norm_path", "")).lower()
+                    )
                     if cfg.dataset.task == "classification" and not is_corine:
-                        knn_k_list = list(getattr(cfg.param.classification, "knn_k_list", [1, 3, 5, 10, 20]))
+                        knn_k_list = list(
+                            getattr(
+                                cfg.param.classification,
+                                "knn_k_list",
+                                [1, 3, 5, 10, 20],
+                            )
+                        )
                         if isinstance(LP_train_dataset, MemMapLogitsDataset):
-                            safe_print("Skipping KNN evaluation in memmap mode to avoid full in-memory materialization.")
+                            safe_print(
+                                "Skipping KNN evaluation in memmap mode to avoid full in-memory materialization."
+                            )
                         else:
                             safe_print(f"Running KNN evaluation with k={knn_k_list}")
                             knn_result = evaluate_knn_cls(
-                                LP_train_dataset, LP_val_dataset, LP_test_dataset,
+                                LP_train_dataset,
+                                LP_val_dataset,
+                                LP_test_dataset,
                                 k_list=knn_k_list,
                             )
                             if knn_result is not None:
@@ -1996,25 +2293,37 @@ def main(cfg: DictConfig) -> None:
                     elif cfg.dataset.task == "classification" and is_corine:
                         safe_print("Skipping KNN evaluation for EnmapCorine dataset.")
 
-                    move_logits_to_gpu = bool(getattr(cfg.param, "move_logits_to_gpu", True))
+                    move_logits_to_gpu = bool(
+                        getattr(cfg.param, "move_logits_to_gpu", True)
+                    )
                     _is_memmap = isinstance(LP_train_dataset, MemMapLogitsDataset)
                     # Disk-backed datasets cannot be moved to GPU; keep on CPU and use workers.
-                    can_move_to_gpu = torch.cuda.is_available() and move_logits_to_gpu and not _is_memmap
+                    can_move_to_gpu = (
+                        torch.cuda.is_available()
+                        and move_logits_to_gpu
+                        and not _is_memmap
+                    )
                     if _is_memmap:
-                        safe_print("Keeping extracted logits/labels on disk (memmap mode).")
+                        safe_print(
+                            "Keeping extracted logits/labels on disk (memmap mode)."
+                        )
                         cpu_dataset = True
                     elif can_move_to_gpu:
-                        total_logits_bytes = size_bytes_train + size_bytes_val + size_bytes_test
+                        total_logits_bytes = (
+                            size_bytes_train + size_bytes_val + size_bytes_test
+                        )
                         # Keep headroom for model + activations during probe training.
-                        gpu_memory_fraction = float(getattr(cfg.param, "logits_gpu_memory_fraction", 0.8))
+                        gpu_memory_fraction = float(
+                            getattr(cfg.param, "logits_gpu_memory_fraction", 0.8)
+                        )
                         gpu_memory_fraction = min(max(gpu_memory_fraction, 0.1), 0.95)
                         free_bytes, _ = torch.cuda.mem_get_info(device=cfg.device)
                         allowed_bytes = int(free_bytes * gpu_memory_fraction)
                         if total_logits_bytes <= allowed_bytes:
                             safe_print(
                                 "Moving logits/labels to VRAM "
-                                f"(need {total_logits_bytes/1024**3:.2f} GB, "
-                                f"allowing {allowed_bytes/1024**3:.2f} GB at fraction={gpu_memory_fraction:.2f})"
+                                f"(need {total_logits_bytes / 1024**3:.2f} GB, "
+                                f"allowing {allowed_bytes / 1024**3:.2f} GB at fraction={gpu_memory_fraction:.2f})"
                             )
                             LP_train_dataset.to(cfg.device)
                             LP_val_dataset.to(cfg.device)
@@ -2023,13 +2332,15 @@ def main(cfg: DictConfig) -> None:
                         else:
                             safe_print(
                                 "Keeping extracted logits/labels on CPU: "
-                                f"need {total_logits_bytes/1024**3:.2f} GB > allowed {allowed_bytes/1024**3:.2f} GB "
-                                f"(free={free_bytes/1024**3:.2f} GB, fraction={gpu_memory_fraction:.2f})"
+                                f"need {total_logits_bytes / 1024**3:.2f} GB > allowed {allowed_bytes / 1024**3:.2f} GB "
+                                f"(free={free_bytes / 1024**3:.2f} GB, fraction={gpu_memory_fraction:.2f})"
                             )
                             cpu_dataset = True
                     else:
                         if torch.cuda.is_available() and not move_logits_to_gpu:
-                            safe_print("Keeping extracted logits/labels on CPU (cfg.param.move_logits_to_gpu=False)")
+                            safe_print(
+                                "Keeping extracted logits/labels on CPU (cfg.param.move_logits_to_gpu=False)"
+                            )
                         cpu_dataset = True
 
                     if cfg.dataset.task == "classification":
@@ -2045,13 +2356,19 @@ def main(cfg: DictConfig) -> None:
                         gen.manual_seed(seed_value)
                         batch_size = parameter.batch_size
                         # Optimal batch size to target <=500 steps/epoch (can be huge on large datasets).
-                        min_batch_for_500_steps = max(1, math.ceil(len(LP_train_dataset) / 500))
-                        opt_batch_size = 2 ** math.ceil(math.log2(min_batch_for_500_steps))
+                        min_batch_for_500_steps = max(
+                            1, math.ceil(len(LP_train_dataset) / 500)
+                        )
+                        opt_batch_size = 2 ** math.ceil(
+                            math.log2(min_batch_for_500_steps)
+                        )
                         batch_size = max(batch_size, opt_batch_size)
 
                         # Ensure at least 16 iterations per epoch
                         max_batch_for_16_iters = math.floor(len(LP_train_dataset) / 16)
-                        max_batch_for_16_iters = 2 ** math.floor(math.log2(max(1, max_batch_for_16_iters)))
+                        max_batch_for_16_iters = 2 ** math.floor(
+                            math.log2(max(1, max_batch_for_16_iters))
+                        )
                         batch_size = min(batch_size, max_batch_for_16_iters)
 
                         max_probe_batch = int(
@@ -2070,7 +2387,11 @@ def main(cfg: DictConfig) -> None:
                             getattr(
                                 parameter,
                                 "probe_num_workers",
-                                getattr(cfg.dataset, "probe_num_workers", 8 if cpu_dataset else 0),
+                                getattr(
+                                    cfg.dataset,
+                                    "probe_num_workers",
+                                    8 if cpu_dataset else 0,
+                                ),
                             )
                         )
                         probe_pin_memory = bool(
@@ -2081,7 +2402,10 @@ def main(cfg: DictConfig) -> None:
                             )
                         )
 
-                        probe_group_by_image = cfg.dataset.task in ("segmentation", "regression") and bool(
+                        probe_group_by_image = cfg.dataset.task in (
+                            "segmentation",
+                            "regression",
+                        ) and bool(
                             getattr(parameter, "probe_shuffle_group_by_image", False)
                         )
                         P_train = getattr(LP_train_dataset, "patches_per_image", None)
@@ -2101,7 +2425,11 @@ def main(cfg: DictConfig) -> None:
 
                         if _is_memmap:
                             # ChunkedMemmapLoader for train (sequential I/O). Val/test always chunked.
-                            _memmap_chunk_size = int(getattr(cfg.dataset, "probe_memmap_chunk_size", 1_000_000))
+                            _memmap_chunk_size = int(
+                                getattr(
+                                    cfg.dataset, "probe_memmap_chunk_size", 1_000_000
+                                )
+                            )
                             _memmap_chunk_aligned = _memmap_chunk_size
                             _shuffle_within_chunk = True
                             if can_group_train:
@@ -2116,8 +2444,12 @@ def main(cfg: DictConfig) -> None:
                                     f"chunk_size {_memmap_chunk_size:,} -> {_memmap_chunk_aligned:,}; "
                                     "within-chunk shuffle disabled (pixels stay image-local)."
                                 )
-                            _memmap_prefetch = bool(getattr(cfg.dataset, "probe_memmap_prefetch", True))
-                            _memmap_drop_pages = bool(getattr(cfg.dataset, "probe_memmap_drop_pages", True))
+                            _memmap_prefetch = bool(
+                                getattr(cfg.dataset, "probe_memmap_prefetch", True)
+                            )
+                            _memmap_drop_pages = bool(
+                                getattr(cfg.dataset, "probe_memmap_drop_pages", True)
+                            )
                             safe_print(
                                 f"[ChunkedMemmapLoader] train={len(LP_train_dataset):,} "
                                 f"val={len(LP_val_dataset):,} test={len(LP_test_dataset):,} rows, "
@@ -2156,8 +2488,16 @@ def main(cfg: DictConfig) -> None:
                         else:
                             if cpu_dataset and probe_num_workers > 0:
                                 # In-memory tensors are shared via /dev/shm; kill workers when too large.
-                                torch.multiprocessing.set_sharing_strategy("file_system")
-                                shm_risky_threshold = int(getattr(cfg.dataset, "probe_shm_risky_threshold", 20_000_000))
+                                torch.multiprocessing.set_sharing_strategy(
+                                    "file_system"
+                                )
+                                shm_risky_threshold = int(
+                                    getattr(
+                                        cfg.dataset,
+                                        "probe_shm_risky_threshold",
+                                        20_000_000,
+                                    )
+                                )
                                 if len(LP_train_dataset) >= shm_risky_threshold:
                                     safe_print(
                                         f"Setting probe_num_workers=0 to avoid shared-memory OOM "
@@ -2166,7 +2506,11 @@ def main(cfg: DictConfig) -> None:
                                     probe_num_workers = 0
 
                             _probe_persistent = probe_num_workers > 0
-                            _probe_prefetch = int(getattr(cfg.dataset, "probe_prefetch_factor", 2)) if probe_num_workers > 0 else None
+                            _probe_prefetch = (
+                                int(getattr(cfg.dataset, "probe_prefetch_factor", 2))
+                                if probe_num_workers > 0
+                                else None
+                            )
 
                             if can_group_for_train:
                                 P = int(P_train)
@@ -2222,9 +2566,13 @@ def main(cfg: DictConfig) -> None:
                             )
 
                         results = []
-                        world_size = dist.get_world_size() if dist.is_initialized() else 1
+                        world_size = (
+                            dist.get_world_size() if dist.is_initialized() else 1
+                        )
 
-                        solver = str(getattr(parameter, "solver", "adamw")).strip().lower()
+                        solver = (
+                            str(getattr(parameter, "solver", "adamw")).strip().lower()
+                        )
                         sweep_optim_kwargs = dict(
                             optimizer_name=solver,
                             sgd_momentum=float(getattr(parameter, "sgd_momentum", 0.9)),
@@ -2233,15 +2581,25 @@ def main(cfg: DictConfig) -> None:
                         _n_wd = len(list(getattr(parameter, "weight_decay_list", [])))
                         safe_print(
                             f"[LP_eval] probe sweep: optimizer={solver}"
-                            + (f" sgd_momentum={sweep_optim_kwargs['sgd_momentum']:g}" if solver == "sgd" else "")
+                            + (
+                                f" sgd_momentum={sweep_optim_kwargs['sgd_momentum']:g}"
+                                if solver == "sgd"
+                                else ""
+                            )
                             + f" | grid: {_n_lr} lr x {_n_wd} wd = {_n_lr * _n_wd} parallel heads"
                         )
 
                         if cfg.dataset.task == "classification":
                             is_multilabel = cfg.dataset.get("is_multilabel", False)
-                            max_epochs = getattr(parameter, "max_epochs", getattr(parameter, "max_steps", None))
+                            max_epochs = getattr(
+                                parameter,
+                                "max_epochs",
+                                getattr(parameter, "max_steps", None),
+                            )
                             if max_epochs is None:
-                                raise ValueError("param.classification.max_epochs is required")
+                                raise ValueError(
+                                    "param.classification.max_epochs is required"
+                                )
 
                             sweep_results = train_sweep_batched_probe_cls(
                                 train_loader_lp,
@@ -2259,9 +2617,15 @@ def main(cfg: DictConfig) -> None:
                                 **sweep_optim_kwargs,
                             )
                         elif cfg.dataset.task in ["segmentation", "regression"]:
-                            max_epochs = getattr(parameter, "max_epochs", getattr(parameter, "max_steps", None))
+                            max_epochs = getattr(
+                                parameter,
+                                "max_epochs",
+                                getattr(parameter, "max_steps", None),
+                            )
                             if max_epochs is None:
-                                raise ValueError("param.segmentation.max_epochs is required")
+                                raise ValueError(
+                                    "param.segmentation.max_epochs is required"
+                                )
 
                             sweep_results = train_sweep_batched_probe_seg(
                                 train_loader_lp,

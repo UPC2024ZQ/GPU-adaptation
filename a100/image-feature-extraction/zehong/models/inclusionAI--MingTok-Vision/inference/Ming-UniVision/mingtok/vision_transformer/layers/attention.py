@@ -1,13 +1,9 @@
-import logging
 import os
 import warnings
+from typing import List, Optional, Tuple
+
 import torch
-
-from torch import Tensor
-from torch import nn
-
-from typing import Optional, Tuple, List
-
+from torch import Tensor, nn
 from transformers.utils import is_flash_attn_2_available
 
 if is_flash_attn_2_available():
@@ -18,7 +14,7 @@ else:
 XFORMERS_ENABLED = os.environ.get("XFORMERS_ENABLED")
 try:
     if XFORMERS_ENABLED:
-        from xformers.ops import memory_efficient_attention, unbind, LowerTriangularMask
+        from xformers.ops import LowerTriangularMask, memory_efficient_attention, unbind
 
         XFORMERS_AVAILABLE = True
         warnings.warn("xFormers is available (Attention)")
@@ -60,7 +56,11 @@ class Attention(nn.Module):
 
     def forward(self, x: Tensor) -> Tensor:
         B, N, C = x.shape
-        qkv = self.qkv(x).reshape(B, N, 3, self.num_heads, C // self.num_heads).permute(2, 0, 3, 1, 4)
+        qkv = (
+            self.qkv(x)
+            .reshape(B, N, 3, self.num_heads, C // self.num_heads)
+            .permute(2, 0, 3, 1, 4)
+        )
 
         q, k, v = qkv[0] * self.scale, qkv[1], qkv[2]
         attn = q @ k.transpose(-2, -1)
@@ -91,12 +91,11 @@ class MemEffAttention(Attention):
         else:
             if attn_bias is not None:
                 raise AssertionError("xFormers is required for using nested tensors")
-            if self.flash_attn and x.dtype!=torch.float32:
-
+            if self.flash_attn and x.dtype != torch.float32:
                 B, N, C = x.shape
                 qkv = self.qkv(x).reshape(B, N, 3, self.num_heads, C // self.num_heads)
 
-                q, k, v = qkv[:,:,0], qkv[:,:,1], qkv[:,:,2]
+                q, k, v = qkv[:, :, 0], qkv[:, :, 1], qkv[:, :, 2]
 
                 x = flash_attn_func(q, k, v)
                 x = x.reshape([B, N, C])
@@ -106,7 +105,8 @@ class MemEffAttention(Attention):
                 return x
             else:
                 return super().forward(x)
-            
+
+
 class CausalAttention(nn.Module):
     def __init__(
         self,
@@ -136,13 +136,17 @@ class CausalAttention(nn.Module):
         self.layer_idx = layer_idx
 
     def forward(
-        self, 
-        x: Tensor, 
-        past_key_value: Optional[List[torch.FloatTensor]]=None,
+        self,
+        x: Tensor,
+        past_key_value: Optional[List[torch.FloatTensor]] = None,
         cache_position: Optional[torch.LongTensor] = None,
     ) -> Tuple:
         B, N, C = x.shape
-        qkv = self.qkv(x).reshape(B, N, 3, self.num_heads, C // self.num_heads).permute(2, 0, 3, 1, 4)
+        qkv = (
+            self.qkv(x)
+            .reshape(B, N, 3, self.num_heads, C // self.num_heads)
+            .permute(2, 0, 3, 1, 4)
+        )
 
         q, k, v = qkv[0] * self.scale, qkv[1], qkv[2]
         if past_key_value is not None:
@@ -151,8 +155,8 @@ class CausalAttention(nn.Module):
 
         attn = q @ k.transpose(-2, -1)
 
-        attn_mask = self.prepare_causal_attention_mask(shape=(B,N), device=x.device)
-        attn = attn.masked_fill(attn_mask.to(torch.bool), float('-inf'))
+        attn_mask = self.prepare_causal_attention_mask(shape=(B, N), device=x.device)
+        attn = attn.masked_fill(attn_mask.to(torch.bool), float("-inf"))
 
         attn = attn.softmax(dim=-1)
         attn = self.attn_drop(attn)
@@ -161,10 +165,10 @@ class CausalAttention(nn.Module):
         x = self.proj(x)
         x = self.proj_drop(x)
         return (x, past_key_value)
-    
+
     def prepare_causal_attention_mask(self, shape, device: torch.device) -> Tensor:
         """
-            shape: (batch_size, sequence_length)
+        shape: (batch_size, sequence_length)
         """
         batch_size, seq_len = shape
         attention_mask = torch.triu(torch.ones(seq_len, seq_len), diagonal=1)
@@ -174,14 +178,15 @@ class CausalAttention(nn.Module):
 
         return attention_mask.to(device)
 
+
 class MemEffCausalAttention(CausalAttention):
     def forward(
-        self, 
-        x: Tensor, 
-        attn_bias=None, 
-        past_key_value: Optional[List[torch.FloatTensor]]=None,
+        self,
+        x: Tensor,
+        attn_bias=None,
+        past_key_value: Optional[List[torch.FloatTensor]] = None,
         cache_position: Optional[torch.LongTensor] = None,
-        ) -> Tuple:
+    ) -> Tuple:
         if XFORMERS_AVAILABLE:
             B, N, C = x.shape
             qkv = self.qkv(x).reshape(B, N, 3, self.num_heads, C // self.num_heads)
@@ -191,10 +196,8 @@ class MemEffCausalAttention(CausalAttention):
             if past_key_value is not None:
                 cache_kwargs = {"cache_position": cache_position}
                 k, v = past_key_value.update(
-                    k.transpose(1, 2), 
-                    v.transpose(1, 2), 
-                    self.layer_idx, 
-                    cache_kwargs)
+                    k.transpose(1, 2), v.transpose(1, 2), self.layer_idx, cache_kwargs
+                )
                 k = k.transpose(1, 2)
                 v = v.transpose(1, 2)
                 x = memory_efficient_attention(q, k, v)
@@ -208,21 +211,24 @@ class MemEffCausalAttention(CausalAttention):
         else:
             if not self.flash_attn:
                 if attn_bias is not None:
-                    raise AssertionError("xFormers is required for using nested tensors")
+                    raise AssertionError(
+                        "xFormers is required for using nested tensors"
+                    )
                 return super().forward(x)
             else:
                 B, N, C = x.shape
                 qkv = self.qkv(x).reshape(B, N, 3, self.num_heads, C // self.num_heads)
 
-                q, k, v = qkv[:,:,0], qkv[:,:,1], qkv[:,:,2]
+                q, k, v = qkv[:, :, 0], qkv[:, :, 1], qkv[:, :, 2]
 
                 if past_key_value is not None:
                     cache_kwargs = {"cache_position": cache_position}
                     k, v = past_key_value.update(
-                        k.transpose(1, 2), 
-                        v.transpose(1, 2), 
-                        self.layer_idx, 
-                        cache_kwargs)
+                        k.transpose(1, 2),
+                        v.transpose(1, 2),
+                        self.layer_idx,
+                        cache_kwargs,
+                    )
                     k = k.transpose(1, 2)
                     v = v.transpose(1, 2)
                     if q.dtype not in [torch.float16, torch.bfloat16]:
@@ -237,6 +243,3 @@ class MemEffCausalAttention(CausalAttention):
                 x = self.proj(x)
                 x = self.proj_drop(x)
                 return (x, past_key_value)
-
-            
-            

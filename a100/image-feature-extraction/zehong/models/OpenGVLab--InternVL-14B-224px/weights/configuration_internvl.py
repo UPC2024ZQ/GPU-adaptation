@@ -51,33 +51,37 @@ class InternVLConfig(PretrainedConfig):
             Dictionary of additional keyword arguments.
     """
 
-    model_type = 'internvl'
+    model_type = "internvl"
     is_composition = True
 
     def __init__(
-            self,
-            vision_config=None,
-            qllama_config=None,
-            clip_embed_dim=768,
-            attn_pool_num_heads=16,
-            num_query_token=96,
-            label_smoothing=0.0,
-            cross_attention_frequency=2,
-            use_backbone_lora=0,
-            use_qllama_lora=0,
-            force_image_size=None,
-            initializer_range=0.02,
-            **kwargs):
+        self,
+        vision_config=None,
+        qllama_config=None,
+        clip_embed_dim=768,
+        attn_pool_num_heads=16,
+        num_query_token=96,
+        label_smoothing=0.0,
+        cross_attention_frequency=2,
+        use_backbone_lora=0,
+        use_qllama_lora=0,
+        force_image_size=None,
+        initializer_range=0.02,
+        **kwargs,
+    ):
         super().__init__(**kwargs)
 
         if vision_config is None:
             vision_config = {}
-            logger.info('vision_config is None. initializing the InternVisionConfig with default values.')
+            logger.info(
+                "vision_config is None. initializing the InternVisionConfig with default values."
+            )
 
         if qllama_config is None:
             qllama_config = {}
             logger.info(
-                'qllama_config is None. Initializing the InternTextConfig config with default values (`LlamaConfig`).')
+                "qllama_config is None. Initializing the InternTextConfig config with default values (`LlamaConfig`)."
+            )
 
         self.vision_config = InternVisionConfig(**vision_config)
         self.qllama_config = LlamaConfig(**qllama_config)
@@ -102,7 +106,7 @@ class InternVLConfig(PretrainedConfig):
             `Dict[str, any]`: Dictionary of all the attributes that make up this configuration instance,
         """
         output = copy.deepcopy(self.__dict__)
-        output['vision_config'] = self.vision_config.to_dict()
-        output['qllama_config'] = self.qllama_config.to_dict()
-        output['model_type'] = self.__class__.model_type
+        output["vision_config"] = self.vision_config.to_dict()
+        output["qllama_config"] = self.qllama_config.to_dict()
+        output["model_type"] = self.__class__.model_type
         return output

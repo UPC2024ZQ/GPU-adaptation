@@ -6,9 +6,8 @@ from typing import Any, Callable, Dict, List, Optional
 
 import numpy as np
 import torch
-from PIL import Image
-
 from apps.plm.dataset_conf import DatasetConf
+from PIL import Image
 
 logger = logging.getLogger(__name__)
 
@@ -43,9 +42,9 @@ class VisionPreprocessor:
             conversations = self.get_conversation(caption=row["text"], prompt="")
 
         if "bbox" in row:
-            assert (
-                "width" in row and "height" in row
-            ), f"bbox is present in the annotation, however image width or height is not specified, which is not expected."
+            assert "width" in row and "height" in row, (
+                "bbox is present in the annotation, however image width or height is not specified, which is not expected."
+            )
             w, h = row["width"], row["height"]
             bboxes = row["bbox"]
             conversations = self.transform["region"](conversations, bboxes, w, h)

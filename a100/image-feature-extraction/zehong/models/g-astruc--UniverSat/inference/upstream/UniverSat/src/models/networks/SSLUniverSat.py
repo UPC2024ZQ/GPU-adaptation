@@ -1,11 +1,13 @@
 from typing import List
 
-from torch import nn
-
 from models.networks.encoder.utils.pos_embed import get_coords
 from models.networks.encoder.utils.utils import _init_weights
-from models.networks.masking import (MaskSpatial, ModalityMaskCollection,
-                                     extract_non_empty_spatial_masks)
+from models.networks.masking import (
+    MaskSpatial,
+    ModalityMaskCollection,
+    extract_non_empty_spatial_masks,
+)
+from torch import nn
 
 
 class SSLUniverSat(nn.Module):
@@ -41,7 +43,9 @@ class SSLUniverSat(nn.Module):
             patches. Stored for configuration compatibility with predictor and
             dataset metadata.
     """
-    def __init__(self,
+
+    def __init__(
+        self,
         encoder,
         predictor,
         wavelengths: dict = {},
@@ -51,12 +55,12 @@ class SSLUniverSat(nn.Module):
         subpatches: dict = {},
         keep_subpatch: bool = False,
         num_patches: dict = {},
-        ):
+    ):
         super().__init__()
         self.wavelengths = wavelengths
         self.input_res = {k: float(v) for k, v in input_res.items()}
         self.n_registers = n_registers
-        self.latent_grid =  output_grid
+        self.latent_grid = output_grid
         self.output_grid = output_grid
         self.subpatches = subpatches
         self.keep_subpatch = keep_subpatch
@@ -66,51 +70,107 @@ class SSLUniverSat(nn.Module):
         self.predictor = predictor
         self.apply(_init_weights)
 
-    def forward_encoder(self, x, mask_enc: ModalityMaskCollection, mask_pred: List[MaskSpatial], dataset: str):
-        tokens, intermediate = self.encoder(x,
-                              self.wavelengths,
-                              self.input_res, x['input_scale'],
-                              self.latent_grid[x['dataset']]//x['latent_scale']**2,
-                              self.output_grid[x['dataset']]//x['output_scale']**2,
-                              self.subpatches,
-                              self.keep_subpatch,
-                              keep_intermediate=True,
-                              mask_in=mask_enc,
-                              mask_out=mask_pred,
-                              dataset=dataset
-                              )
+    def forward_encoder(
+        self,
+        x,
+        mask_enc: ModalityMaskCollection,
+        mask_pred: List[MaskSpatial],
+        dataset: str,
+    ):
+        tokens, intermediate = self.encoder(
+            x,
+            self.wavelengths,
+            self.input_res,
+            x["input_scale"],
+            self.latent_grid[x["dataset"]] // x["latent_scale"] ** 2,
+            self.output_grid[x["dataset"]] // x["output_scale"] ** 2,
+            self.subpatches,
+            self.keep_subpatch,
+            keep_intermediate=True,
+            mask_in=mask_enc,
+            mask_out=mask_pred,
+            dataset=dataset,
+        )
         return tokens, intermediate
 
-    def forward_decoder(self, out, tokens, mask_enc: List[MaskSpatial], mask_pred: List[MaskSpatial], modalities=None, dates=None, cloud_density=None):
+    def forward_decoder(
+        self,
+        out,
+        tokens,
+        mask_enc: List[MaskSpatial],
+        mask_pred: List[MaskSpatial],
+        modalities=None,
+        dates=None,
+        cloud_density=None,
+    ):
         # embed tokens
-        output_grid = self.output_grid[out['dataset']] // out['output_scale']**2
-        coords_out = get_coords(tokens, int(output_grid ** 0.5), 1, self.n_registers)
-        latent_grid = self.latent_grid[out['dataset']] // out['latent_scale']**2
-        coords_in = get_coords(tokens, int(latent_grid ** 0.5), 1, self.n_registers)
-        return self.predictor(tokens, mask_enc, mask_pred, out['dataset'], out['latent_scale'], modalities=modalities, dates=dates, cloud_density=cloud_density, coords_out=coords_out, coords_in=coords_in)
+        output_grid = self.output_grid[out["dataset"]] // out["output_scale"] ** 2
+        coords_out = get_coords(tokens, int(output_grid**0.5), 1, self.n_registers)
+        latent_grid = self.latent_grid[out["dataset"]] // out["latent_scale"] ** 2
+        coords_in = get_coords(tokens, int(latent_grid**0.5), 1, self.n_registers)
+        return self.predictor(
+            tokens,
+            mask_enc,
+            mask_pred,
+            out["dataset"],
+            out["latent_scale"],
+            modalities=modalities,
+            dates=dates,
+            cloud_density=cloud_density,
+            coords_out=coords_out,
+            coords_in=coords_in,
+        )
 
     def forward(self, imgs, mask_enc, mask_pred):
-        out = {'dataset': imgs['dataset'], 'output_scale': imgs['output_scale'], 'latent_scale': imgs['latent_scale']}
+        out = {
+            "dataset": imgs["dataset"],
+            "output_scale": imgs["output_scale"],
+            "latent_scale": imgs["latent_scale"],
+        }
         modalities = sorted(list(mask_enc[0].keys()))
-        dates = {modality + '_dates' : imgs[modality + '_dates'] for modality in modalities if modality + '_dates' in imgs}
+        dates = {
+            modality + "_dates": imgs[modality + "_dates"]
+            for modality in modalities
+            if modality + "_dates" in imgs
+        }
         # to get the global mask, we need to find the first non-empty mask
         spatial_mask = extract_non_empty_spatial_masks(mask_enc, modalities)
 
-        target_out_S = int(self.output_grid[out['dataset']] // out['output_scale']**2)
+        target_out_S = int(self.output_grid[out["dataset"]] // out["output_scale"] ** 2)
         spatial_mask = [
-            (m.upsample_mask(target_out_S) if getattr(m, "S_length", None) != target_out_S else m)
+            (
+                m.upsample_mask(target_out_S)
+                if getattr(m, "S_length", None) != target_out_S
+                else m
+            )
             for m in spatial_mask
         ]
 
         # Hard alignment checks: if these fail, learning signal will be corrupted.
         for m in spatial_mask:
             if getattr(m, "S", None) is not None and m.S.numel() > 0:
-                assert int(m.S.max()) < target_out_S, f"spatial_mask index {int(m.S.max())} >= target_out_S {target_out_S}"
+                assert int(m.S.max()) < target_out_S, (
+                    f"spatial_mask index {int(m.S.max())} >= target_out_S {target_out_S}"
+                )
 
-        tokens, intermediate = self.forward_encoder(imgs, mask_enc, spatial_mask, imgs['dataset'])
-        out['encoder_tokens'] = tokens[:, self.encoder.n_registers:, :] # Exclude register tokens if any
-        out['encoder_register'] = tokens[:, :self.encoder.n_registers, :] # Include only register tokens
-        out['output_mask'] = spatial_mask
+        tokens, intermediate = self.forward_encoder(
+            imgs, mask_enc, spatial_mask, imgs["dataset"]
+        )
+        out["encoder_tokens"] = tokens[
+            :, self.encoder.n_registers :, :
+        ]  # Exclude register tokens if any
+        out["encoder_register"] = tokens[
+            :, : self.encoder.n_registers, :
+        ]  # Include only register tokens
+        out["output_mask"] = spatial_mask
         out.update(intermediate)
-        out['predicted_tokens'], out['predicted_meta']=  self.forward_decoder(out, tokens, spatial_mask, mask_pred, modalities=modalities, dates=dates, cloud_density={k: v for k, v in imgs.items() if 'cloud_density' in k})
+        out["predicted_tokens"], out["predicted_meta"] = self.forward_decoder(
+            out,
+            tokens,
+            spatial_mask,
+            mask_pred,
+            modalities=modalities,
+            dates=dates,
+            cloud_density={k: v for k, v in imgs.items() if "cloud_density" in k},
+        )
         return out

@@ -1,6 +1,6 @@
 from typing import Optional
-from transformers import ModernBertConfig, DacConfig
 
+from transformers import DacConfig, ModernBertConfig
 
 DFLT_DACVAE_CONFIG = {
     "encoder_hidden_size": 64,

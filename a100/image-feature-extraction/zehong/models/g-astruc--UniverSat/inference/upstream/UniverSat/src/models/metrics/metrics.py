@@ -1,8 +1,6 @@
 import os
 
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
 from torchmetrics import Accuracy, Metric
 
 
@@ -19,7 +17,7 @@ class NoMetrics(Metric):
         self,
         save_reconstructs: bool = False,
         modalities: list = [],
-        save_dir: str = '',
+        save_dir: str = "",
     ):
         super().__init__()
         self.save_dir = save_dir
@@ -31,21 +29,21 @@ class NoMetrics(Metric):
             self.saves = {}
             for modality in self.modalities:
                 self.saves[modality] = []
-                self.saves['_'.join(['gt', modality])] = []
+                self.saves["_".join(["gt", modality])] = []
 
     def update(self, pred, gt):
         if self.save_recons:
             recons, _ = pred
             for modality in self.modalities:
-                if modality == 'aerial':
-                    preds = recons['_'.join(['reconstruct', modality])]
+                if modality == "aerial":
+                    preds = recons["_".join(["reconstruct", modality])]
                     target = gt[modality][:, :, :300, :300]
                 else:
-                    preds, mask = recons['_'.join(['reconstruct', modality])]
+                    preds, mask = recons["_".join(["reconstruct", modality])]
                     target = gt[modality][mask[:, 0], mask[:, 1]]
                 indice = torch.randint(0, len(preds), (1,)).item()
                 self.saves[modality].append(preds[indice])
-                self.saves['_'.join(['gt', modality])].append(target[indice])
+                self.saves["_".join(["gt", modality])].append(target[indice])
 
     def compute(self):
         if self.save_recons:
@@ -57,6 +55,7 @@ class NoMetrics(Metric):
     def reset(self):
         """Reset the metric state."""
         super().reset()
+
 
 class MetricsSeg(Metric):
     """
@@ -89,15 +88,19 @@ class MetricsSeg(Metric):
         self.ignore_value = ignore_value
         if ignore_column is not None:
             self.ignore_column = ignore_column
-        self.add_state("confusion_matrix", default=torch.zeros(num_classes, num_classes), dist_reduce_fx="sum")
+        self.add_state(
+            "confusion_matrix",
+            default=torch.zeros(num_classes, num_classes),
+            dist_reduce_fx="sum",
+        )
 
     def update(self, pred, gt):
-        label = gt['label'].flatten(1, 2).long()
+        label = gt["label"].flatten(1, 2).long()
         pred = torch.argmax(pred, dim=1).flatten(1, 2).long()
         valid_mask = label != self.ignore_value
         pred, target = pred[valid_mask], label[valid_mask]
         count = torch.bincount(
-            (pred * self.num_classes + target), minlength=self.num_classes ** 2
+            (pred * self.num_classes + target), minlength=self.num_classes**2
         )
         self.confusion_matrix = self.confusion_matrix.to(pred.device)
         self.confusion_matrix += count.view(self.num_classes, self.num_classes)
@@ -108,8 +111,12 @@ class MetricsSeg(Metric):
             self.confusion_matrix[self.ignore_column, :] = 0
         # Calculate IoU for each class
         intersection = torch.diag(self.confusion_matrix)
-        union = self.confusion_matrix.sum(dim=1) + self.confusion_matrix.sum(dim=0) - intersection
-        iou = (intersection / (union + 1e-6))
+        union = (
+            self.confusion_matrix.sum(dim=1)
+            + self.confusion_matrix.sum(dim=0)
+            - intersection
+        )
+        iou = intersection / (union + 1e-6)
 
         # Calculate precision and recall for each class
         precision = intersection / (self.confusion_matrix.sum(dim=0) + 1e-6)
@@ -150,29 +157,36 @@ class MetricsSeg(Metric):
 class OutDiversity(Metric):
     def __init__(self):
         super().__init__()
-        self.add_state("variance", torch.tensor(0.0, dtype=torch.float64),dist_reduce_fx="sum")
-        self.add_state("count", torch.tensor(0, dtype=torch.int64), dist_reduce_fx="sum")
+        self.add_state(
+            "variance", torch.tensor(0.0, dtype=torch.float64), dist_reduce_fx="sum"
+        )
+        self.add_state(
+            "count", torch.tensor(0, dtype=torch.int64), dist_reduce_fx="sum"
+        )
+
     def update(self, pred, batch):
-        #pred['predicted_tokens'] BLC
-        variance = torch.var(pred['predicted_tokens'], dim=1).mean(dim=-1).sum()
+        # pred['predicted_tokens'] BLC
+        variance = torch.var(pred["predicted_tokens"], dim=1).mean(dim=-1).sum()
         if not torch.isnan(variance):
             self.variance += variance
-            self.count += pred['predicted_tokens'].shape[0]
-
+            self.count += pred["predicted_tokens"].shape[0]
 
     def compute(self):
         variance = self.variance / self.count
-        return {'variance': variance.item()}
+        return {"variance": variance.item()}
+
 
 class ClusterHistogramme(Metric):
     def __init__(self, num_classes=15, prefix=""):
         super().__init__()
         self.num_classes = num_classes
-        self.add_state("histogram", default=torch.zeros(num_classes), dist_reduce_fx="sum")
+        self.add_state(
+            "histogram", default=torch.zeros(num_classes), dist_reduce_fx="sum"
+        )
         self.prefix = prefix
 
     def update(self, pred, gt):
-        key = 'predicted_tokens' if 'predicted_tokens' in pred else 'target_logits'
+        key = "predicted_tokens" if "predicted_tokens" in pred else "target_logits"
         prediction = torch.argmax(pred[key], dim=-1).reshape(-1)
         onehot = torch.nn.functional.one_hot(prediction, num_classes=self.num_classes)
 
@@ -181,25 +195,29 @@ class ClusterHistogramme(Metric):
 
     def compute(self):
         histogram = self.histogram / torch.sum(self.histogram)
-        return {f'{self.prefix}assignment_histogram': histogram}
+        return {f"{self.prefix}assignment_histogram": histogram}
+
 
 class ClusterDensity(Metric):
     def __init__(self, num_classes=15, prefix=""):
         super().__init__()
         self.num_classes = num_classes
-        self.add_state("density", default=torch.zeros(num_classes), dist_reduce_fx="sum")
+        self.add_state(
+            "density", default=torch.zeros(num_classes), dist_reduce_fx="sum"
+        )
         self.prefix = prefix
 
     def update(self, pred, gt):
-        key = 'predicted_tokens' if 'predicted_tokens' in pred else 'target_logits'
+        key = "predicted_tokens" if "predicted_tokens" in pred else "target_logits"
         prediction = torch.softmax(pred[key], dim=-1).flatten(0, 1)
         density = torch.sum(prediction, dim=0)
         self.density += density
-        return {f'{self.prefix}assignment_density': density}
+        return {f"{self.prefix}assignment_density": density}
 
     def compute(self):
         density = self.density / torch.sum(self.density)
-        return {f'{self.prefix}assignment_density': density}
+        return {f"{self.prefix}assignment_density": density}
+
 
 class SSL_metrics(Metric):
     def __init__(self, num_classes=None):
@@ -208,15 +226,26 @@ class SSL_metrics(Metric):
 
         self.Out_diversity = OutDiversity()
 
-        self.add_state("acc", default=torch.tensor(0, dtype=torch.float32), dist_reduce_fx="sum")
-        self.add_state("count", default=torch.tensor(0, dtype=torch.int32), dist_reduce_fx="sum")
+        self.add_state(
+            "acc", default=torch.tensor(0, dtype=torch.float32), dist_reduce_fx="sum"
+        )
+        self.add_state(
+            "count", default=torch.tensor(0, dtype=torch.int32), dist_reduce_fx="sum"
+        )
         if num_classes is not None:
-            self.ClusterHistogrammeStudent = ClusterHistogramme(num_classes=num_classes, prefix="student_")
-            self.ClusterHistogrammeTeatcher = ClusterHistogramme(num_classes=num_classes, prefix="teacher_")
-            self.ClusterDensityStudent = ClusterDensity(num_classes=num_classes, prefix="student_")
-            self.ClusterDensityTeatcher = ClusterDensity(num_classes=num_classes, prefix="teacher_")
+            self.ClusterHistogrammeStudent = ClusterHistogramme(
+                num_classes=num_classes, prefix="student_"
+            )
+            self.ClusterHistogrammeTeatcher = ClusterHistogramme(
+                num_classes=num_classes, prefix="teacher_"
+            )
+            self.ClusterDensityStudent = ClusterDensity(
+                num_classes=num_classes, prefix="student_"
+            )
+            self.ClusterDensityTeatcher = ClusterDensity(
+                num_classes=num_classes, prefix="teacher_"
+            )
             self.Accuracy = Accuracy(task="multiclass", num_classes=num_classes)
-
 
     def update(self, pred, gt):
         self.Out_diversity.update(pred, gt)
@@ -246,7 +275,9 @@ class SSL_metrics(Metric):
             self.ClusterHistogrammeTeatcher.update(gt, pred)
             self.ClusterDensityStudent.update(pred, gt)
             self.ClusterDensityTeatcher.update(gt, pred)
-            self.Accuracy.update(pred['predicted_tokens'].argmax(dim=-1), gt['target'].argmax(dim=-1))
+            self.Accuracy.update(
+                pred["predicted_tokens"].argmax(dim=-1), gt["target"].argmax(dim=-1)
+            )
 
     def compute(self):
         out = self.Out_diversity.compute()
@@ -256,7 +287,7 @@ class SSL_metrics(Metric):
             out.update(self.ClusterHistogrammeTeatcher.compute())
             out.update(self.ClusterDensityStudent.compute())
             out.update(self.ClusterDensityTeatcher.compute())
-            out.update({'assignment_acc':self.Accuracy.compute()})
+            out.update({"assignment_acc": self.Accuracy.compute()})
         return out
 
     def reset(self):

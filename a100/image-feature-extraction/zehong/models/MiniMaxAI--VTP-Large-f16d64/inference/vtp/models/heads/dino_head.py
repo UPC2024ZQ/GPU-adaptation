@@ -45,7 +45,9 @@ class DINOHead(nn.Module):
 
         self.use_weight_norm = use_weight_norm
         if use_weight_norm:
-            self.last_layer = weight_norm(nn.Linear(bottleneck_dim, out_dim, bias=False))
+            self.last_layer = weight_norm(
+                nn.Linear(bottleneck_dim, out_dim, bias=False)
+            )
             self.last_layer.weight_g.data.fill_(1)
         else:
             self.last_layer = nn.Linear(bottleneck_dim, out_dim, bias=False)

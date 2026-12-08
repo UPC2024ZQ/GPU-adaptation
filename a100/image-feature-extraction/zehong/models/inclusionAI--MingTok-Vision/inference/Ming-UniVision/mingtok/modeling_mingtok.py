@@ -1,20 +1,18 @@
-
-from omegaconf import MISSING, OmegaConf
-
-import os
-import math
 import contextlib
+import math
+import os
+from dataclasses import dataclass
 
 import torch
 import torch.nn as nn
 from einops import rearrange
-
-from .vision_transformer import build_low_level_encoder, build_semantic_decoder, build_pixel_decoder
-
-from dataclasses import dataclass
-from typing import Optional
-
 from transformers import PretrainedConfig, PreTrainedModel
+
+from .vision_transformer import (
+    build_low_level_encoder,
+    build_pixel_decoder,
+    build_semantic_decoder,
+)
 
 
 @dataclass
@@ -26,6 +24,7 @@ class LowLevelEncoderConfig:
     ffn_layer: str
     out_dim: int
 
+
 @dataclass
 class SemanticDecoderConfig:
     in_dim: int
@@ -34,6 +33,7 @@ class SemanticDecoderConfig:
     decoder_depth: int
     ffn_layer: str
 
+
 @dataclass
 class PixelDecoderConfig:
     patch_size: int
@@ -41,6 +41,7 @@ class PixelDecoderConfig:
     norm_pix_loss: bool
     embed_dim: int
     loss_type: str
+
 
 @dataclass
 class MingTokConfigPlain:
@@ -52,6 +53,7 @@ class MingTokConfigPlain:
 
     scaling_factor: float = 1.0
     mean: float = 0.0
+
 
 class MingTokConfig(PretrainedConfig):
     model_type = "mingtok"
@@ -65,7 +67,7 @@ class MingTokConfig(PretrainedConfig):
         model_dtype="bf16",
         scaling_factor=1.0,
         mean=0.0,
-        **kwargs
+        **kwargs,
     ):
         super().__init__(**kwargs)
         self.low_level_encoder = low_level_encoder or {}
@@ -88,11 +90,13 @@ class MingTokConfig(PretrainedConfig):
             mean=cfg.get("mean", 0.0),
         )
 
+
 DTYPE_MAP = {
     "bf16": torch.bfloat16,
     "fp16": torch.float16,
     "fp32": torch.float32,
 }
+
 
 class MingTok(PreTrainedModel):
     config_class = MingTokConfig
@@ -117,7 +121,10 @@ class MingTok(PreTrainedModel):
 
         self.sem_to_pix = nn.Linear(
             self.semantic_decoder.num_features,
-            self.pixel_decoder.num_features * ((self.semantic_decoder.patch_size // self.pixel_decoder.patch_size)**2)
+            self.pixel_decoder.num_features
+            * (
+                (self.semantic_decoder.patch_size // self.pixel_decoder.patch_size) ** 2
+            ),
         )
 
         self.scaling_factor = self.config.scaling_factor
@@ -131,7 +138,11 @@ class MingTok(PreTrainedModel):
         if ckpt_path and os.path.exists(ckpt_path):
             print(f"Loading pretrained weights from {ckpt_path}")
             state_dict = torch.load(ckpt_path, map_location="cpu")["model"]
-            filtered_state_dict = {k: v for k, v in state_dict.items() if not k.startswith("target_backbone")}
+            filtered_state_dict = {
+                k: v
+                for k, v in state_dict.items()
+                if not k.startswith("target_backbone")
+            }
             msg = self.load_state_dict(filtered_state_dict, strict=False)
             print(f"Missing: {msg[0]}, Unexpected: {msg[1]}")
         else:
@@ -140,7 +151,7 @@ class MingTok(PreTrainedModel):
     @property
     def num_features(self):
         return self.visual_encoder.num_features
-    
+
     @property
     def device(self):
         # avoid iter all parameters
@@ -149,44 +160,45 @@ class MingTok(PreTrainedModel):
 
     def forward_enc_dec(self, x):
         features = self.forward(x)
-        recon_image = self.forward_pixel_decoder(features['x_norm_patchtokens'])
+        recon_image = self.forward_pixel_decoder(features["x_norm_patchtokens"])
         return recon_image
 
-    
     def forward(self, x):
         with self.maybe_autocast(self.model_dtype):
             latent = self.low_level_encoder(x)
             features = self.semantic_decoder(latent)
             return {
-                "x_norm_patchtokens": features['x_norm_patchtokens'],
-                "latent": (latent - self.mean) / self.scaling_factor
+                "x_norm_patchtokens": features["x_norm_patchtokens"],
+                "latent": (latent - self.mean) / self.scaling_factor,
             }
-    
+
     def forward_feature_decoder(self, hidden_states, past_key_values=None):
         with self.maybe_autocast(self.model_dtype):
             with torch.no_grad():
                 hidden_states = hidden_states * self.scaling_factor + self.mean
                 return self.semantic_decoder(
-                    hidden_states, 
-                    use_cache=True, 
-                    past_key_values=past_key_values, 
-                    cache_position=None
+                    hidden_states,
+                    use_cache=True,
+                    past_key_values=past_key_values,
+                    cache_position=None,
                 )
-            
+
     def forward_feature_decoder_wo_cache(self, hidden_states):
         return self.semantic_decoder(hidden_states, use_cache=False)
-    
+
     def forward_pixel_decoder(self, x):
         with self.maybe_autocast(torch.float32):
-
             if self.sem_to_pix is not None:
                 x_enc_for_recon = self.sem_to_pix(x)
-                x_enc_for_recon = rearrange(x_enc_for_recon, "b (h w) (x y c) -> b (h x w y) c", 
-                h=int(math.sqrt(x_enc_for_recon.shape[1])), 
-                w=int(math.sqrt(x_enc_for_recon.shape[1])), 
-                x=self.semantic_decoder.patch_size // self.pixel_decoder.patch_size, 
-                y=self.semantic_decoder.patch_size // self.pixel_decoder.patch_size)
-            
+                x_enc_for_recon = rearrange(
+                    x_enc_for_recon,
+                    "b (h w) (x y c) -> b (h x w y) c",
+                    h=int(math.sqrt(x_enc_for_recon.shape[1])),
+                    w=int(math.sqrt(x_enc_for_recon.shape[1])),
+                    x=self.semantic_decoder.patch_size // self.pixel_decoder.patch_size,
+                    y=self.semantic_decoder.patch_size // self.pixel_decoder.patch_size,
+                )
+
             x_recon = self.pixel_decoder(x_enc_for_recon)
 
             o = self.pixel_decoder.unpatchify(x_recon)
@@ -198,10 +210,9 @@ class MingTok(PreTrainedModel):
     def maybe_autocast(self, dtype=torch.float16, enable=True):
         # if on cpu, don't use autocast
         # if on gpu, use autocast with dtype if provided, otherwise use torch.float16
-        enable_autocast = (self.device != torch.device("cpu") and enable)
+        enable_autocast = self.device != torch.device("cpu") and enable
 
         if enable_autocast:
             return torch.cuda.amp.autocast(dtype=dtype)
         else:
             return contextlib.nullcontext()
-        

@@ -21,7 +21,9 @@ class MPFourier(nn.Module):
 
     def __init__(self, num_channels, bandwidth=1):
         super().__init__()
-        self.register_buffer("freqs", 2 * np.pi * torch.randn(num_channels // 4) * bandwidth)
+        self.register_buffer(
+            "freqs", 2 * np.pi * torch.randn(num_channels // 4) * bandwidth
+        )
         self.register_buffer("phases", 2 * np.pi * torch.rand(num_channels // 4))
         self.proj = nn.Linear(num_channels // 4, num_channels)
 
@@ -29,6 +31,8 @@ class MPFourier(nn.Module):
         original_dtype = x.dtype
         # x has a trailing singleton dim; broadcast it against the (num_channels // 4,)
         # basis so the encoded features become the new last dimension, then project up.
-        y = x.to(torch.float32) * self.freqs.to(torch.float32) + self.phases.to(torch.float32)
+        y = x.to(torch.float32) * self.freqs.to(torch.float32) + self.phases.to(
+            torch.float32
+        )
         y = y.cos() * np.sqrt(2)
         return self.proj(y.to(original_dtype))

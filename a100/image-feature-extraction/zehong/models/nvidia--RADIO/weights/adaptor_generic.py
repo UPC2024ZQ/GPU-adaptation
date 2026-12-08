@@ -7,10 +7,6 @@
 # license agreement from NVIDIA CORPORATION is strictly prohibited.
 from argparse import Namespace
 
-import torch
-from torch import nn
-import torch.nn.functional as F
-
 from .adaptor_base import AdaptorBase, AdaptorInput, RadioOutput
 from .adaptor_mlp import create_mlp_from_state
 
@@ -19,8 +15,12 @@ class GenericAdaptor(AdaptorBase):
     def __init__(self, main_config: Namespace, adaptor_config, state):
         super().__init__()
 
-        self.head_mlp = create_mlp_from_state(main_config.mlp_version, state, 'summary.')
-        self.feat_mlp = create_mlp_from_state(main_config.mlp_version, state, 'feature.')
+        self.head_mlp = create_mlp_from_state(
+            main_config.mlp_version, state, "summary."
+        )
+        self.feat_mlp = create_mlp_from_state(
+            main_config.mlp_version, state, "feature."
+        )
 
     def forward(self, input: AdaptorInput) -> RadioOutput:
         summary = self.head_mlp(input.summary)

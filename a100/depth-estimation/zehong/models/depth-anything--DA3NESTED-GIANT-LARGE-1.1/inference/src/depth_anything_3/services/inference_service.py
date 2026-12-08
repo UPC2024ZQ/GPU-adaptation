@@ -18,8 +18,8 @@ Provides unified interface for local and remote inference
 """
 
 import os
-
 from typing import Any, Dict, List, Optional, Union
+
 import numpy as np
 import requests
 import typer
@@ -144,9 +144,13 @@ class InferenceService:
 
         # Add pose data (if exists)
         if extrinsics is not None:
-            payload["extrinsics"] = [ext.astype(np.float64).tolist() for ext in extrinsics]
+            payload["extrinsics"] = [
+                ext.astype(np.float64).tolist() for ext in extrinsics
+            ]
         if intrinsics is not None:
-            payload["intrinsics"] = [intr.astype(np.float64).tolist() for intr in intrinsics]
+            payload["intrinsics"] = [
+                intr.astype(np.float64).tolist() for intr in intrinsics
+            ]
 
         # Submit task
         typer.echo("Submitting inference task to backend...")
@@ -166,7 +170,9 @@ class InferenceService:
                 typer.echo("Task submitted successfully!")
                 typer.echo(f"Task ID: {task_id}")
                 typer.echo(f"Results will be saved to: {export_dir}")
-                typer.echo(f"Check backend logs for progress updates with task ID: {task_id}")
+                typer.echo(
+                    f"Check backend logs for progress updates with task ID: {task_id}"
+                )
                 return result
             else:
                 raise typer.BadParameter(

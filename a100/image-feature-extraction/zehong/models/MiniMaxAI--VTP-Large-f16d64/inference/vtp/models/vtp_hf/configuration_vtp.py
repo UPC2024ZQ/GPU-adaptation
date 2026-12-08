@@ -1,6 +1,7 @@
 """VTP model configuration for HuggingFace compatibility."""
 
 from typing import Optional
+
 from transformers import PretrainedConfig
 
 

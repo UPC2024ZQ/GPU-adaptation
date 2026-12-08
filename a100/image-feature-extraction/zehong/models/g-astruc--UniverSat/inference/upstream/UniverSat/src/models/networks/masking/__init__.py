@@ -1,6 +1,10 @@
-from .mask import Mask, MaskSpatial, EmptyMask, merge_Mask, apply_spatial_masks
+from .mask import EmptyMask, Mask, MaskSpatial, apply_spatial_masks, merge_Mask
 from .masker import Masker, RandomMasker
-from .utils import ModalityMaskCollection, ModalityMaskDict, extract_non_empty_spatial_masks
+from .utils import (
+    ModalityMaskCollection,
+    ModalityMaskDict,
+    extract_non_empty_spatial_masks,
+)
 
 __all__ = [
     "Mask",

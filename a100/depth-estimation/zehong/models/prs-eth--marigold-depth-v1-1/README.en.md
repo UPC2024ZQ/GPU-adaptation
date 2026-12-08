@@ -9,6 +9,14 @@ Model source information follows. https://huggingface.co/prs-eth/marigold-depth-
 Prepare the checkpoint and configuration files in this model directory. Required files include `weights/model_index.json`, `weights/scheduler`, `weights/text_encoder`, `weights/tokenizer`, `weights/unet`, `weights/vae`
 Weights, datasets, and run outputs are prepared separately. See [assets.json](assets.json) for the complete asset description.
 
+From this model directory, download the files below at the listed revision using the Hugging Face CLI. [Published files](https://huggingface.co/prs-eth/marigold-depth-v1-1/tree/9571e7123e258cf052b4e54241f17971c290e9a8)
+
+```bash
+hf download prs-eth/marigold-depth-v1-1 model_index.json \
+  --revision 9571e7123e258cf052b4e54241f17971c290e9a8 --local-dir weights
+```
+
+
 | Input option | Default location relative to this model |
 | --- | --- |
 | `--weights` | `weights` |
@@ -20,7 +28,7 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 Use Python 3.11.16 and PyTorch `2.7.1+cu118` with an NVIDIA driver compatible with CUDA 11.8. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.11.16 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.11.16 pip -y
 conda activate model-runtime
 python -m pip install -r requirements.txt
 python -m pip check

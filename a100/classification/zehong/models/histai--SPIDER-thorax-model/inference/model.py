@@ -1,5 +1,5 @@
 from inference.options import ARGS
-from inference.runtime import local_weight
+
 """
 test.py —— 复现 histai/SPIDER-thorax-model 在官方 test 集上的评估结果
 ====================================================================
@@ -25,29 +25,43 @@ test.py —— 复现 histai/SPIDER-thorax-model 在官方 test 集上的评估�
   python test.py
 """
 import os
+
 import torch
-from datetime import datetime
-from pathlib import Path
 from transformers import AutoModel
-from inference.runner import evaluate_model, build_processor
+
+from inference.runner import build_processor, evaluate_model
 from inference.runtime import print_model_and_environment
-MODEL_ID = 'histai/SPIDER-thorax-model'
-DATASET_NAME = 'spider-thorax'
-EVAL_SPLIT = os.environ.get('EVAL_SPLIT', 'test')
-MAX_SAMPLES = int(os.environ.get('EVAL_MAX_SAMPLES', '0') or 0) or None
-BATCH_SIZE = int(os.environ.get('EVAL_BATCH_SIZE', '64'))
-NUM_WORKERS = int(os.environ.get('EVAL_NUM_WORKERS', '8'))
+
+MODEL_ID = "histai/SPIDER-thorax-model"
+DATASET_NAME = "spider-thorax"
+EVAL_SPLIT = os.environ.get("EVAL_SPLIT", "test")
+MAX_SAMPLES = int(os.environ.get("EVAL_MAX_SAMPLES", "0") or 0) or None
+BATCH_SIZE = int(os.environ.get("EVAL_BATCH_SIZE", "64"))
+NUM_WORKERS = int(os.environ.get("EVAL_NUM_WORKERS", "8"))
+
 
 def main():
     device = torch.device(ARGS.device)
-    print(f'计算设备: {device}')
-    print(f'加载模型 {MODEL_ID} ...')
-    model = AutoModel.from_pretrained(str(ARGS.weights), trust_remote_code=True, local_files_only=True).to(device)
+    print(f"计算设备: {device}")
+    print(f"加载模型 {MODEL_ID} ...")
+    model = AutoModel.from_pretrained(
+        str(ARGS.weights), trust_remote_code=True, local_files_only=True
+    ).to(device)
     processor = build_processor(MODEL_ID)
-    exp_name = MODEL_ID.split('/')[-1]
+    exp_name = MODEL_ID.split("/")[-1]
     output_dir = ARGS.output_dir
     None
-    print(f'输出目录: {output_dir.resolve()}')
+    print(f"输出目录: {output_dir.resolve()}")
     print_model_and_environment(model, output_dir)
-    summary = evaluate_model(model, dataset_name=DATASET_NAME, split=EVAL_SPLIT, context_size=5, output_dir=output_dir, batch_size=BATCH_SIZE, num_workers=NUM_WORKERS, max_samples=MAX_SAMPLES, warmup_steps=0, processor=processor)
-
+    summary = evaluate_model(
+        model,
+        dataset_name=DATASET_NAME,
+        split=EVAL_SPLIT,
+        context_size=5,
+        output_dir=output_dir,
+        batch_size=BATCH_SIZE,
+        num_workers=NUM_WORKERS,
+        max_samples=MAX_SAMPLES,
+        warmup_steps=0,
+        processor=processor,
+    )

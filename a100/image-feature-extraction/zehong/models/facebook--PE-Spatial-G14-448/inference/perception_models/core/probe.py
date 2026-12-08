@@ -26,7 +26,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.distributed.algorithms._checkpoint.checkpoint_wrapper import (
-    CheckpointImpl, checkpoint_wrapper)
+    CheckpointImpl,
+    checkpoint_wrapper,
+)
 from torch.fx.operator_schemas import normalize_function
 from torch.nn.attention import SDPBackend, sdpa_kernel
 from torch.utils._python_dispatch import TorchDispatchMode
@@ -685,8 +687,8 @@ def test_toy_model() -> None:
                 # Check we don't have `nans`
                 for key, value in probe.store.items():
                     if "abs.mean" in value:
-                        assert math.isfinite(
-                            value["abs.mean"].item()
-                        ), f"Inf/Nan for {key}"
+                        assert math.isfinite(value["abs.mean"].item()), (
+                            f"Inf/Nan for {key}"
+                        )
             optim.step()
             optim.zero_grad()

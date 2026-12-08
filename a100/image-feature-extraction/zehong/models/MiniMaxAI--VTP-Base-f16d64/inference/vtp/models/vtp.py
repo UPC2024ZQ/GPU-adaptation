@@ -27,26 +27,30 @@ import torch.nn.functional as F
 from omegaconf import DictConfig, OmegaConf
 from torch import nn
 
-from .encoders import DinoVisionTransformerWithBottleneck, TextTransformer, text_global_pool
 from .decoders import DinoV3PixelDecoder
+from .encoders import (
+    DinoVisionTransformerWithBottleneck,
+    TextTransformer,
+    text_global_pool,
+)
 from .heads import DINOHead
-from .layers import LayerNormFp32, LayerNorm, QuickGELU
+from .layers import LayerNorm, LayerNormFp32, QuickGELU
 
 
 def get_cast_dtype(precision: str) -> Optional[torch.dtype]:
     cast_dtype = None
-    if precision == 'bf16':
+    if precision == "bf16":
         cast_dtype = torch.bfloat16
-    elif precision == 'fp16':
+    elif precision == "fp16":
         cast_dtype = torch.float16
     return cast_dtype
 
 
 def get_input_dtype(precision: str) -> Optional[torch.dtype]:
     input_dtype = None
-    if precision in ('bf16', 'pure_bf16'):
+    if precision in ("bf16", "pure_bf16"):
         input_dtype = torch.bfloat16
-    elif precision in ('fp16', 'pure_fp16'):
+    elif precision in ("fp16", "pure_fp16"):
         input_dtype = torch.float16
     return input_dtype
 
@@ -55,7 +59,9 @@ def _build_text_tower_from_config(vtp_config):
     quick_gelu = vtp_config.vtp_model.text_encoder.quick_gelu
     cast_dtype = vtp_config.training.cast_dtype
     act_layer = QuickGELU if quick_gelu else nn.GELU
-    norm_layer = LayerNormFp32 if cast_dtype in (torch.float16, torch.bfloat16) else LayerNorm
+    norm_layer = (
+        LayerNormFp32 if cast_dtype in (torch.float16, torch.bfloat16) else LayerNorm
+    )
     norm_kwargs = vtp_config.vtp_model.text_encoder.norm_kwargs
     act_kwargs = vtp_config.vtp_model.text_encoder.act_kwargs
     if norm_kwargs:
@@ -174,9 +180,11 @@ class VTP(nn.Module):
             self.ln_final = text.ln_final
             self.text_projection = text.text_projection
             self.text_pool_type = text.pool_type
-            self.register_buffer('attn_mask', text.attn_mask, persistent=False)
+            self.register_buffer("attn_mask", text.attn_mask, persistent=False)
 
-            init_logit_scale = self.vtp_config.training.init_logit_scale or np.log(1 / 0.07)
+            init_logit_scale = self.vtp_config.training.init_logit_scale or np.log(
+                1 / 0.07
+            )
             init_logit_bias = self.vtp_config.training.init_logit_bias
             nonscalar_logit_scale = self.vtp_config.training.nonscalar_logit_scale
 
@@ -190,17 +198,16 @@ class VTP(nn.Module):
         else:
             logging.info("Not training clip")
 
-
     def _init_vision_components(self):
 
         vit_kwargs = self.vtp_config.vtp_model.vision_encoder
-        vit_kwargs['img_size'] = self.vtp_config.data.image_size
-        vit_kwargs['use_mask_token'] = self.vtp_config.training.train_dinov2
+        vit_kwargs["img_size"] = self.vtp_config.data.image_size
+        vit_kwargs["use_mask_token"] = self.vtp_config.training.train_dinov2
 
-        if self.vtp_config.vtp_model.vision_encoder.model_type == 'dinov3':
-            vit_kwargs['norm_layer'] = vit_kwargs.pop('norm_type')
-            vit_kwargs['ffn_ratio'] = vit_kwargs.pop('mlp_ratio')
-            vit_kwargs['layerscale_init'] = vit_kwargs.pop('init_values')
+        if self.vtp_config.vtp_model.vision_encoder.model_type == "dinov3":
+            vit_kwargs["norm_layer"] = vit_kwargs.pop("norm_type")
+            vit_kwargs["ffn_ratio"] = vit_kwargs.pop("mlp_ratio")
+            vit_kwargs["layerscale_init"] = vit_kwargs.pop("init_values")
             self.trunk = DinoVisionTransformerWithBottleneck(**vit_kwargs)
             # Allow dropout for DINOv3 runtime forward (clip/ssl/rec)
             self.clip_drop_rate = self.vtp_config.training.clip_drop_rate
@@ -210,17 +217,27 @@ class VTP(nn.Module):
                 f"DINOv3 drop configured - clip: {self.clip_drop_rate}, ssl(student): {self.ssl_drop_rate}, rec: {self.rec_drop_rate}; ssl(teacher): 0.0"
             )
         else:
-            raise ValueError(f"Unsupported vision encoder: {self.vtp_config.vtp_model.vision_encoder.model_type}")
+            raise ValueError(
+                f"Unsupported vision encoder: {self.vtp_config.vtp_model.vision_encoder.model_type}"
+            )
 
         effective_embed_dim = self.trunk.vit_feature_bottleneck
         if self.vtp_config.training.train_clip:
-            self.proj = nn.Linear(effective_embed_dim if not self.vtp_config.vtp_model.vision_encoder.bottleneck_ae_only else self.trunk.embed_dim, self.vtp_config.vtp_model.text_encoder.embed_dim, bias=False)
+            self.proj = nn.Linear(
+                effective_embed_dim
+                if not self.vtp_config.vtp_model.vision_encoder.bottleneck_ae_only
+                else self.trunk.embed_dim,
+                self.vtp_config.vtp_model.text_encoder.embed_dim,
+                bias=False,
+            )
         else:
             self.proj = None
 
         if self.vtp_config.training.train_dinov2:
             self.dino_head = DINOHead(
-                in_dim=effective_embed_dim if not self.vtp_config.vtp_model.vision_encoder.bottleneck_ae_only else self.trunk.embed_dim,
+                in_dim=effective_embed_dim
+                if not self.vtp_config.vtp_model.vision_encoder.bottleneck_ae_only
+                else self.trunk.embed_dim,
                 out_dim=self.vtp_config.vtp_model.dino_head.out_dim,
                 nlayers=self.vtp_config.vtp_model.dino_head.nlayers,
                 hidden_dim=self.vtp_config.vtp_model.dino_head.hidden_dim,
@@ -231,13 +248,13 @@ class VTP(nn.Module):
 
         if self.vtp_config.training.train_reconstruction:
             decoder_kwargs = self.vtp_config.vtp_model.pixel_decoder
-            if self.vtp_config.vtp_model.pixel_decoder.model_type == 'dinov3':
+            if self.vtp_config.vtp_model.pixel_decoder.model_type == "dinov3":
                 decoder_kwargs["in_chans"] = effective_embed_dim
-                self.pixel_decoder = DinoV3PixelDecoder(
-                    **decoder_kwargs
-                )
+                self.pixel_decoder = DinoV3PixelDecoder(**decoder_kwargs)
             else:
-                raise ValueError(f"Unsupported pixel decoder: {self.vtp_config.vtp_model.pixel_decoder.model_type}")
+                raise ValueError(
+                    f"Unsupported pixel decoder: {self.vtp_config.vtp_model.pixel_decoder.model_type}"
+                )
         else:
             self.pixel_decoder = None
 
@@ -247,13 +264,18 @@ class VTP(nn.Module):
                 self.teacher_trunk = copy.deepcopy(self.trunk)
                 if self.vtp_config.training.train_clip:
                     self.teacher_proj = nn.Linear(
-                        effective_embed_dim if not self.vtp_config.vtp_model.vision_encoder.bottleneck_ae_only else self.trunk.embed_dim,
-                        self.vtp_config.vtp_model.text_encoder.embed_dim, bias=False
-                        )
+                        effective_embed_dim
+                        if not self.vtp_config.vtp_model.vision_encoder.bottleneck_ae_only
+                        else self.trunk.embed_dim,
+                        self.vtp_config.vtp_model.text_encoder.embed_dim,
+                        bias=False,
+                    )
                 else:
                     self.teacher_proj = None
                 self.teacher_dino_head = DINOHead(
-                    in_dim=effective_embed_dim if not self.vtp_config.vtp_model.vision_encoder.bottleneck_ae_only else self.trunk.embed_dim,
+                    in_dim=effective_embed_dim
+                    if not self.vtp_config.vtp_model.vision_encoder.bottleneck_ae_only
+                    else self.trunk.embed_dim,
                     out_dim=self.vtp_config.vtp_model.dino_head.out_dim,
                     nlayers=self.vtp_config.vtp_model.dino_head.nlayers,
                     hidden_dim=self.vtp_config.vtp_model.dino_head.hidden_dim,
@@ -272,21 +294,25 @@ class VTP(nn.Module):
             self.teacher_dino_head = None
             self.enable_teacher = False
 
-    def encode_image(self, image: torch.Tensor, normalize: bool = False) -> torch.Tensor:
+    def encode_image(
+        self, image: torch.Tensor, normalize: bool = False
+    ) -> torch.Tensor:
         x_dict = self.trunk(
             image,
             is_training=True,
             use_bottleneck=not self.vtp_config.vtp_model.vision_encoder.bottleneck_ae_only,
             drop_ratio=self.clip_drop_rate,
         )
-        pooled, tokens = x_dict['x_norm_clstoken'], x_dict['x_norm_patchtokens']
+        pooled, tokens = x_dict["x_norm_clstoken"], x_dict["x_norm_patchtokens"]
 
-        if self.vtp_config.vtp_model.vision_encoder.clip_feat == 'cls':
+        if self.vtp_config.vtp_model.vision_encoder.clip_feat == "cls":
             features = pooled
-        elif self.vtp_config.vtp_model.vision_encoder.clip_feat == 'pooled':
+        elif self.vtp_config.vtp_model.vision_encoder.clip_feat == "pooled":
             features = tokens.mean(dim=1)
         else:
-            raise ValueError(f"Invalid clip feat: {self.vtp_config.vtp_model.vision_encoder.clip_feat}")
+            raise ValueError(
+                f"Invalid clip feat: {self.vtp_config.vtp_model.vision_encoder.clip_feat}"
+            )
 
         features = self.proj(features)
 
@@ -311,7 +337,9 @@ class VTP(nn.Module):
 
         return F.normalize(x, dim=-1) if normalize else x
 
-    def get_logits(self, image: torch.Tensor, text: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+    def get_logits(
+        self, image: torch.Tensor, text: torch.Tensor
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
         image_features = self.encode_image(image, normalize=True)
         text_features = self.encode_text(text, normalize=True)
         image_logits = self.logit_scale.exp() * image_features @ text_features.T
@@ -337,26 +365,31 @@ class VTP(nn.Module):
         elif forward_type == "rec":
             return self.forward_reconstruction(reconstruction_image)
 
-    def forward_clip(
-        self,
-        image: Optional[torch.Tensor],
-        text: Optional[torch.Tensor]
-    ):
-        image_features = self.encode_image(image, normalize=True) if image is not None else None
-        text_features = self.encode_text(text, normalize=True) if text is not None else None
+    def forward_clip(self, image: Optional[torch.Tensor], text: Optional[torch.Tensor]):
+        image_features = (
+            self.encode_image(image, normalize=True) if image is not None else None
+        )
+        text_features = (
+            self.encode_text(text, normalize=True) if text is not None else None
+        )
 
         if self.output_dict:
             out_dict = {
                 "image_features": image_features,
                 "text_features": text_features,
-                "logit_scale": self.logit_scale.exp()
+                "logit_scale": self.logit_scale.exp(),
             }
             if self.logit_bias is not None:
-                out_dict['logit_bias'] = self.logit_bias
+                out_dict["logit_bias"] = self.logit_bias
             return out_dict
 
         if self.logit_bias is not None:
-            return image_features, text_features, self.logit_scale.exp(), self.logit_bias
+            return (
+                image_features,
+                text_features,
+                self.logit_scale.exp(),
+                self.logit_bias,
+            )
         return image_features, text_features, self.logit_scale.exp()
 
     def forward_reconstruction(self, reconstruction_image: torch.Tensor):
@@ -370,35 +403,54 @@ class VTP(nn.Module):
         n_masked_patches,
         upperbound,
         local_crops,
-        masks
+        masks,
     ):
         teacher_outputs = self.get_teacher_forward_outputs(
-            global_crops, n_global_crops, mask_indices_list,
-            n_masked_patches, upperbound
+            global_crops,
+            n_global_crops,
+            mask_indices_list,
+            n_masked_patches,
+            upperbound,
         )
 
         student_outputs = self.get_student_ssl_outputs(
-            global_crops, local_crops, masks, mask_indices_list,
-            n_masked_patches, upperbound
+            global_crops,
+            local_crops,
+            masks,
+            mask_indices_list,
+            n_masked_patches,
+            upperbound,
         )
 
         return teacher_outputs, student_outputs
-
 
     def update_teacher(self, momentum: float):
         if not self.enable_teacher:
             return
 
         with torch.no_grad():
-            for student_param, teacher_param in zip(self.trunk.parameters(), self.teacher_trunk.parameters()):
-                teacher_param.data = momentum * teacher_param.data + (1 - momentum) * student_param.data
+            for student_param, teacher_param in zip(
+                self.trunk.parameters(), self.teacher_trunk.parameters()
+            ):
+                teacher_param.data = (
+                    momentum * teacher_param.data + (1 - momentum) * student_param.data
+                )
 
             if self.vtp_config.training.train_clip:
-                for student_param, teacher_param in zip(self.proj.parameters(), self.teacher_proj.parameters()):
-                    teacher_param.data = momentum * teacher_param.data + (1 - momentum) * student_param.data
+                for student_param, teacher_param in zip(
+                    self.proj.parameters(), self.teacher_proj.parameters()
+                ):
+                    teacher_param.data = (
+                        momentum * teacher_param.data
+                        + (1 - momentum) * student_param.data
+                    )
 
-            for student_param, teacher_param in zip(self.dino_head.parameters(), self.teacher_dino_head.parameters()):
-                teacher_param.data = momentum * teacher_param.data + (1 - momentum) * student_param.data
+            for student_param, teacher_param in zip(
+                self.dino_head.parameters(), self.teacher_dino_head.parameters()
+            ):
+                teacher_param.data = (
+                    momentum * teacher_param.data + (1 - momentum) * student_param.data
+                )
 
     def get_ssl_params(self):
         ssl_params = []
@@ -406,9 +458,14 @@ class VTP(nn.Module):
             ssl_params.extend(list(self.dino_head.parameters()))
         return ssl_params
 
-
-    def get_teacher_forward_outputs(self, global_crops, n_global_crops, mask_indices_list,
-                                  n_masked_patches, upperbound):
+    def get_teacher_forward_outputs(
+        self,
+        global_crops,
+        n_global_crops,
+        mask_indices_list,
+        n_masked_patches,
+        upperbound,
+    ):
         if not self.enable_teacher:
             return {}
 
@@ -419,23 +476,31 @@ class VTP(nn.Module):
                 global_crops,
                 is_training=True,
                 use_bottleneck=not self.vtp_config.vtp_model.vision_encoder.bottleneck_ae_only,
-                drop_ratio=0.0
+                drop_ratio=0.0,
             )
             teacher_cls_tokens = teacher_backbone_output_dict["x_norm_clstoken"]
             teacher_cls_tokens = teacher_cls_tokens.chunk(n_global_crops)
-            teacher_cls_tokens = torch.cat((teacher_cls_tokens[1], teacher_cls_tokens[0]))
+            teacher_cls_tokens = torch.cat(
+                (teacher_cls_tokens[1], teacher_cls_tokens[0])
+            )
 
-            ibot_teacher_patch_tokens = teacher_backbone_output_dict["x_norm_patchtokens"]
+            ibot_teacher_patch_tokens = teacher_backbone_output_dict[
+                "x_norm_patchtokens"
+            ]
             _dim = ibot_teacher_patch_tokens.shape[-1]
             n_cls_tokens = teacher_cls_tokens.shape[0]
 
-            buffer_tensor_teacher = ibot_teacher_patch_tokens.new_zeros(upperbound + n_cls_tokens, _dim)
+            buffer_tensor_teacher = ibot_teacher_patch_tokens.new_zeros(
+                upperbound + n_cls_tokens, _dim
+            )
             buffer_tensor_teacher[:n_cls_tokens].copy_(teacher_cls_tokens)
             torch.index_select(
                 ibot_teacher_patch_tokens.flatten(0, 1),
                 dim=0,
                 index=mask_indices_list,
-                out=buffer_tensor_teacher[n_cls_tokens : n_cls_tokens + n_masked_patches],
+                out=buffer_tensor_teacher[
+                    n_cls_tokens : n_cls_tokens + n_masked_patches
+                ],
             )
             tokens_after_head = self.teacher_dino_head(buffer_tensor_teacher)
             teacher_cls_tokens_after_head = tokens_after_head[:n_cls_tokens]
@@ -443,14 +508,25 @@ class VTP(nn.Module):
                 n_cls_tokens : n_cls_tokens + n_masked_patches
             ]
 
-            teacher_outputs['teacher_cls_tokens_after_head'] = teacher_cls_tokens_after_head
-            teacher_outputs['n_masked_patches'] = n_masked_patches
-            teacher_outputs['masked_teacher_patch_tokens_after_head'] = masked_teacher_patch_tokens_after_head
+            teacher_outputs["teacher_cls_tokens_after_head"] = (
+                teacher_cls_tokens_after_head
+            )
+            teacher_outputs["n_masked_patches"] = n_masked_patches
+            teacher_outputs["masked_teacher_patch_tokens_after_head"] = (
+                masked_teacher_patch_tokens_after_head
+            )
 
         return teacher_outputs
 
-    def get_student_ssl_outputs(self, global_crops, local_crops, masks, mask_indices_list,
-                               n_masked_patches, upperbound):
+    def get_student_ssl_outputs(
+        self,
+        global_crops,
+        local_crops,
+        masks,
+        mask_indices_list,
+        n_masked_patches,
+        upperbound,
+    ):
         if not self.enable_teacher:
             return {}
 
@@ -467,22 +543,27 @@ class VTP(nn.Module):
 
         ibot_student_patch_tokens = student_global_output["x_norm_patchtokens"]
         _dim = ibot_student_patch_tokens.shape[-1]
-        buffer_tensor_patch_tokens = ibot_student_patch_tokens.new_zeros(upperbound, _dim)
+        buffer_tensor_patch_tokens = ibot_student_patch_tokens.new_zeros(
+            upperbound, _dim
+        )
         buffer_tensor_patch_tokens[:n_masked_patches].copy_(
-            torch.index_select(ibot_student_patch_tokens.flatten(0, 1), dim=0, index=mask_indices_list)
+            torch.index_select(
+                ibot_student_patch_tokens.flatten(0, 1), dim=0, index=mask_indices_list
+            )
         )
 
         student_local_cls_tokens_after_head = self.dino_head(student_local_cls_tokens)
         student_global_cls_tokens_after_head = self.dino_head(student_global_cls_tokens)
-        student_global_masked_patch_tokens_after_head = self.dino_head(buffer_tensor_patch_tokens)[:n_masked_patches]
+        student_global_masked_patch_tokens_after_head = self.dino_head(
+            buffer_tensor_patch_tokens
+        )[:n_masked_patches]
 
         return {
-            'student_local_cls_tokens_after_head': student_local_cls_tokens_after_head,
-            'student_global_cls_tokens_after_head': student_global_cls_tokens_after_head,
-            'student_global_cls_tokens': student_global_cls_tokens,
-            'student_global_masked_patch_tokens_after_head': student_global_masked_patch_tokens_after_head,
+            "student_local_cls_tokens_after_head": student_local_cls_tokens_after_head,
+            "student_global_cls_tokens_after_head": student_global_cls_tokens_after_head,
+            "student_global_cls_tokens": student_global_cls_tokens,
+            "student_global_masked_patch_tokens_after_head": student_global_masked_patch_tokens_after_head,
         }
-
 
     def get_reconstruction_outputs(self, reconstruction_image):
         if not self.vtp_config.training.train_reconstruction:
@@ -501,15 +582,12 @@ class VTP(nn.Module):
         )
 
         # Convert 3D patch tokens (B, N, C) to 4D format (B, C, H, W)
-        patch_tokens = student_output['x_norm_patchtokens']  # (B, N, C)
+        patch_tokens = student_output["x_norm_patchtokens"]  # (B, N, C)
         patch_tokens_4d = self._convert_patch_tokens_to_4d(patch_tokens)
 
         pixel_rec = self.pixel_decoder(patch_tokens_4d)
 
-        return {
-            'reconstructed_image': pixel_rec,
-            'target_image': reconstruction_image
-        }
+        return {"reconstructed_image": pixel_rec, "target_image": reconstruction_image}
 
     def _convert_patch_tokens_to_4d(self, patch_tokens: torch.Tensor) -> torch.Tensor:
         """
@@ -527,11 +605,13 @@ class VTP(nn.Module):
         patch_size = self.vtp_config.vtp_model.vision_encoder.patch_size
 
         # Get actual image dimensions from recorded values
-        if hasattr(self, '_current_img_h') and hasattr(self, '_current_img_w'):
+        if hasattr(self, "_current_img_h") and hasattr(self, "_current_img_w"):
             img_h, img_w = self._current_img_h, self._current_img_w
         else:
             # Fallback to config values if not recorded
-            logging.warning("No recorded image dimensions found, falling back to config values")
+            logging.warning(
+                "No recorded image dimensions found, falling back to config values"
+            )
             img_h = img_w = self.vtp_config.data.image_size
 
         # Calculate feature map dimensions based on actual image size

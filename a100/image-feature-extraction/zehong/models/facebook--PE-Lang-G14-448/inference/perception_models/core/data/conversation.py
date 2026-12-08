@@ -95,9 +95,9 @@ class Conversation:
                 )
         # Add bos and eos token at the start and end of the conversation (TODO (Maaz): Is there a better way to do it?)
         conv_dict_list[0]["user"] = f"{self.bos_token}{conv_dict_list[0]['user']}"
-        conv_dict_list[-1][
-            "assistant"
-        ] = f"{conv_dict_list[-1]['assistant']}{self.eos_token}"
+        conv_dict_list[-1]["assistant"] = (
+            f"{conv_dict_list[-1]['assistant']}{self.eos_token}"
+        )
 
         return conv_dict_list
 
@@ -154,8 +154,9 @@ class Conversation:
 conv_warmup = Conversation(
     system="",
     conversations=[],
-    place_image_token=lambda text, image_token, num_image_tokens: image_token
-    * num_image_tokens,  # [warmup] ignores question entirely
+    place_image_token=lambda text, image_token, num_image_tokens: (
+        image_token * num_image_tokens
+    ),  # [warmup] ignores question entirely
     bos_token="",
     pre_system="",
     pre_question="",
@@ -173,9 +174,8 @@ conv_plm_sft = Conversation(
     "and assist the user with a variety of tasks using natural language.",
     conversations=[],
     place_image_token=lambda text, image_token, num_image_tokens: (
-        image_token * num_image_tokens
-    )
-    + text,
+        (image_token * num_image_tokens) + text
+    ),
     bos_token="<|begin_of_text|>",
     pre_system="<|start_header_id|>system<|end_header_id|>\n\n",
     pre_question="<|start_header_id|>user<|end_header_id|>\n\n",

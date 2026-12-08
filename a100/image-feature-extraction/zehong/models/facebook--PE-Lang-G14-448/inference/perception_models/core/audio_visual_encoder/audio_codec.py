@@ -1,6 +1,7 @@
 import torch
-from .config import DacConfig
 from transformers.models.dac.modeling_dac import DacEncoder
+
+from .config import DacConfig
 
 
 class VAEBottleneck(torch.nn.Module):

@@ -45,9 +45,9 @@ data:
       init_args:
         p: 0.5
     - class_path: ToTensorV2
-    # Specify all bands which are in the input data. 
+    # Specify all bands which are in the input data.
     # -1 are placeholders for bands that are in the data but that we will discard
-    dataset_bands: 
+    dataset_bands:
       - -1
       - BLUE
       - GREEN
@@ -91,14 +91,14 @@ data:
     - 816.528381
     - 1120.049438
     - 1072.057861
-    # Nodata value in label data 
-    no_label_replace: -1 
+    # Nodata value in label data
+    no_label_replace: -1
     # Nodata value in the input data
     no_data_replace: 0
 
 ### Model configuration
 model:
-  class_path: terratorch.tasks.PixelwiseRegressionTask 
+  class_path: terratorch.tasks.PixelwiseRegressionTask
   init_args:
     model_args:
       decoder: UperNetDecoder

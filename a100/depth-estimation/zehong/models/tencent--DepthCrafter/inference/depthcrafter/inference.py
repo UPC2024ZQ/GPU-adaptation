@@ -5,11 +5,10 @@ from typing import List, Optional
 
 import numpy as np
 import torch
-from diffusers.training_utils import set_seed
-
 from depthcrafter.depth_crafter_ppl import DepthCrafterPipeline
 from depthcrafter.unet import DiffusersUNetSpatioTemporalConditionModelDepthCrafter
 from depthcrafter.utils import read_video_frames, save_video, vis_sequence_depth
+from diffusers.training_utils import set_seed
 
 logger = logging.getLogger(__name__)
 
@@ -159,8 +158,8 @@ class DepthCrafterInference:
         Save results as EXR files.
         """
         try:
-            import OpenEXR
             import Imath
+            import OpenEXR
         except ImportError:
             logger.error("OpenEXR or Imath not installed. Skipping EXR saving.")
             return
