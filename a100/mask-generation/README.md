@@ -39,36 +39,34 @@ mask-generation/                     # 本 README 所在目录
 
 结果文件按运行阶段生成；尚未结束或失败的运行可能只有日志、状态或部分产物。保留整个 `result/`，不要仅凭目录存在或旧指标文件判断本次运行成功。
 
-## 依赖与环境
+## 1. 激活分类环境
 
-已配置环境使用 Python 3.10、PyTorch 2.12.0+cu126、torchvision 0.27.0+cu126 和 NumPy 1.26.4。完整 Python 包版本见 `lirongfu/environment/mask-eval.txt`，模型对应关系见 `lirongfu/environment/model_environment.csv`。该文件记录项目环境。服务器环境恢复与 Docker 构建方式见 [环境说明](lirongfu/environment/README.md)。
-
-从项目根目录激活服务器上的掩码环境：
+使用 Python 3.10，在同一个 Bash 终端依次执行以下步骤。
 
 ```bash
-source /opt/venvs/mask-eval/bin/activate
-source mask-generation/lirongfu/environment/activate.sh
+cd '/data/model inference for GPU adaptation'
+
+# 第一步：准备环境
+python mask-generation/lirongfu/environment/activate_venv.py
+
+# 第二步：第一步成功后，激活环境。
+source /mask-eval/bin/activate
 ```
 
-新机器需先准备 Python 3.10 环境，再安装依赖。以下命令从本 README 所在目录执行：
+脚本检查根目录下的 `/mask-eval`。环境不存在时，从脚本所在目录的 `mask-eval.tar.gz` 解压恢复；存在时复用。首次恢复需要根目录写入权限。准备过程成功时没有提示文本，失败时输出错误并返回非零状态。第一步报错时，应先处理错误，再执行第二步。新终端可直接执行第二步。
 
-```bash
-python -m pip install -r lirongfu/environment/mask-eval.txt \
-  --extra-index-url https://download.pytorch.org/whl/cu126
-python -m pip check
-```
+`source` 激活当前终端的 Python 环境。后续推理、评测命令在该终端内执行。
 
-两个 ONNX 模型还需要 Node.js 20 或更新版本；Node.js 不由上述 pip 文件安装。使用 nvm 时执行 `nvm use 20`，然后用 `node --version` 确认。GPU 推理需要可用的 NVIDIA 驱动及 CUDA 运行环境；OpenCV 所需系统共享库也需由主机提供。
 
-代码不会自动安装依赖或下载数据。仅下载本任务目录且排除权重时，得到的是代码与结果副本；实际推理还需提供权重和外层 `dataset/`。公共评测需要完整的评测包。
 
-## 推理与评测流程
+
+## 2.推理与评测流程
 
 单模型入口依次执行：加载权重及配置 → 读取数据与预处理 → 推理并记录前向时延 → 导出 COCO 风格评测包 → 调用公共 `evaluate.py` → 保存指标、日志和运行状态。
 
 所有示例均使用相对项目路径。除特别说明外，下面命令从外层项目根目录执行；从本 README 所在目录执行一次 `cd ..` 即可到达该目录。
 
-### 运行一个模型
+### 2.1运行一个模型
 
 以 `facebook__sam-vit-base` 为例：
 
@@ -91,7 +89,7 @@ python -u mask-generation/lirongfu/models/facebook__sam-vit-base/inference.py --
 
 
 
-### 只重新评测
+### 2.2只重新评测
 
 下面的命令不加载模型、不重新推理，读取已保存的最近一次成功完整 COCO 评测包：
 
@@ -102,7 +100,7 @@ python mask-generation/evaluate.py \
 
 评测指定历史运行时，将路径改为该评测包的 `runs/<RUN_ID>/`。旧布局可继续使用 `--run-dir dataset/COCO-2017_facebook__sam-vit-base_coco`。`--bundle` 是 `--run-dir` 的别名。评测会保存包内 `metrics.json` 和对应运行的指标，完整运行默认也写回模型的 `result/results.json`。
 
-## 指标和推理时延
+## 3.指标和推理时延
 
 `result/results.json` 保存 mIoU，例如 `{"miou": 0.85}` 表示 85%。IoU 为预测掩码与真实掩码的交集除以并集。公共评测保留各任务的评测单元和聚合规则：单掩码计算 IoU；实例集合按一对一匹配并对未匹配项记零分；视频按对象与帧分组；医学体积按原协议处理。COCO 风格是数据组织方式，这里计算的不是 COCO AP，也不是 J&F。
 
@@ -116,7 +114,7 @@ python mask-generation/evaluate.py \
 
 计时不包含数据读取、预处理、评测包封装和指标计算。样本单位随模型流程而定，可能是图片、视频帧、提示实例或切片查询，不能将所有模型的计数一律视为独立图片数。
 
-## 日志、结果与未完成运行
+## 4.日志、结果与未完成运行
 
 - 模型 `result/runs/<RUN_ID>/stdout.log` 保存该模型的终端输出与报错。
 - `status.json` 记录运行状态、命令、环境、起止时间及退出码；应结合该文件判断是否完成。
@@ -126,10 +124,3 @@ python mask-generation/evaluate.py \
 
 运行期间复制下来的日志和状态是下载当时的副本，可能仍显示 `running`，也可能尚未生成最终指标。下载不改变服务器上的运行状态；后续结果需要再次同步。
 
-## 数据与路径配置
-
-原始数据共享一份。新评测包保存在模型的 `result/<原始数据集名>_<模型名>_coco/`，包内记录图像尺寸和掩码。评测入口也支持共享数据目录中的旧评测包及其相对图片引用。
-
-默认路径基于脚本位置解析；可以通过 `MASK_DATASET_ROOT`、`MASK_WEIGHTS_ROOT`、`MASK_RESULT_ROOT` 指定数据、权重、结果根目录，相对值按外层项目根目录解析。`MASK_NODE_BINARY` 可指定 Node.js 程序。
-
-`environment/deployment_ready.json` 是部署检查记录，不是模型测试完成记录。其状态与当前部署资产对应；更换机器或只取得无权重代码副本后，仍需检查实际文件和环境。不要用改动该标记来替代数据及权重检查。
