@@ -1,14 +1,18 @@
-# GPU-adaptation
 
-按 GPU 平台选择模型和运行环境。
+# 国产 GPU 统一推理框架
 
-| 平台 | 任务 | 模型环境对照 |
-| --- | --- | --- |
-| A100 | [分类](a100/classification/) | [分类模型与环境](a100/classification/gaoyonghan/environment/README.md) |
-| A100 | [检测](a100/detection/) | [检测模型与环境](a100/detection/gaoyonghan/environment/README.md) |
+## 项目概述
 
-使用 A100 时，从仓库根目录进入 `a100/`。根据环境对照表激活环境，在模型目录运行 `python inference.py`，再按模型 README 的命令运行任务目录的 `evaluate.py`。
+本项目为不同视觉任务在国产GPU生态上提供统一的推理框架和评测框架的前系列工作。
+通过运行各任务的原生流程，达成推理复现的目的，为后续搭建统一推理框架奠定基础。
+| 类别 | 已适配范围 |
+| --- | --- |
+| GPU 型号 | 沐曦 C500、昇腾 910B、S5000、MLU590 |
+| 任务类型 | 分类、检测、零样本分类、零样本检测、分割、特征提取、深度估计、关键点检测、掩码生成 |
 
-运行时将共享数据集挂载到 `a100/dataset/`，模型权重放在对应模型的 `weights/` 下。仓库仅提供代码和说明。
 
-贡献者请参阅[项目结构规范](PROJECT_STRUCTURE.md)。
+
+
+
+
+
