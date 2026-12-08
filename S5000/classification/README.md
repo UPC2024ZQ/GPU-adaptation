@@ -4,9 +4,10 @@
 
 ## 1. 导入镜像
 
-使用 `classification/zhangqiao/environment/` 里的离线镜像包，切换到其他机器时需同时保留s5000-classification-unified-1.0.tar.gz和s5000-classification-unified-1.0.tar.gz.sha256。所有的分类模型都适用该镜像包。在同一终端依次执行以下步骤。镜像已导入时可跳过第一步。
+使用 `classification/zhangqiao/environment/` 里的离线镜像包，切换到其他机器时需同时保留s5000-classification-unified-1.0.tar.gz和s5000-classification-unified-1.0.tar.gz.sha256。所有的分类模型都适用该镜像包。在同一终端依次执行以下步骤。先进入包含 classification/ 和 dataset/ 的项目根目录。项目迁移后，将下面的 cd 路径换成新项目根目录。镜像已导入时，仍需执行 cd 和 PROJECT 赋值，随后可直接进入小样本推理。
 
 ```bash
+cd "/mnt/data/model inference for GPU adaptation" || return 2 2>/dev/null || exit 2
 PROJECT="$(pwd -P)"
 IMAGE_DIR="$PROJECT/classification/zhangqiao/environment"
 IMAGE_ARCHIVE=s5000-classification-unified-1.0.tar.gz
