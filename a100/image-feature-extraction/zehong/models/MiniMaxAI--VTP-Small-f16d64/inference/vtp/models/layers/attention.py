@@ -31,10 +31,16 @@ class LinearKMaskedBias(nn.Linear):
         o = self.out_features
         assert o % 3 == 0
         if self.bias is not None:
-            self.register_buffer("bias_mask", torch.full_like(self.bias, fill_value=math.nan))
+            self.register_buffer(
+                "bias_mask", torch.full_like(self.bias, fill_value=math.nan)
+            )
 
     def forward(self, input: Tensor) -> Tensor:
-        masked_bias = self.bias * self.bias_mask.to(self.bias.dtype) if self.bias is not None else None
+        masked_bias = (
+            self.bias * self.bias_mask.to(self.bias.dtype)
+            if self.bias is not None
+            else None
+        )
         return F.linear(input, self.weight, masked_bias)
 
 
@@ -67,7 +73,9 @@ class SelfAttention(nn.Module):
         self.q_norm = RMSNorm(head_dim) if use_qk_norm else nn.Identity()
         self.k_norm = RMSNorm(head_dim) if use_qk_norm else nn.Identity()
 
-    def apply_rope(self, q: Tensor, k: Tensor, rope: Union[Tensor, Tuple[Tensor, Tensor]]) -> Tuple[Tensor, Tensor]:
+    def apply_rope(
+        self, q: Tensor, k: Tensor, rope: Union[Tensor, Tuple[Tensor, Tensor]]
+    ) -> Tuple[Tensor, Tensor]:
         # All operations will use the dtype of rope, the output is cast back to the dtype of q and k
         q_dtype = q.dtype
         k_dtype = k.dtype
@@ -150,7 +158,10 @@ class CausalSelfAttention(nn.Module):
         self.proj_drop = nn.Dropout(proj_drop)
 
     def init_weights(
-        self, init_attn_std: Optional[float] = None, init_proj_std: Optional[float] = None, factor: float = 1.0
+        self,
+        init_attn_std: Optional[float] = None,
+        init_proj_std: Optional[float] = None,
+        factor: float = 1.0,
     ) -> None:
         init_attn_std = init_attn_std or (self.dim**-0.5)
         init_proj_std = init_proj_std or init_attn_std * factor
@@ -167,7 +178,12 @@ class CausalSelfAttention(nn.Module):
         q, k, v = torch.unbind(qkv, 2)
         q, k, v = [t.transpose(1, 2) for t in [q, k, v]]
         x = torch.nn.functional.scaled_dot_product_attention(
-            q, k, v, attn_mask=None, dropout_p=self.attn_drop if self.training else 0, is_causal=is_causal
+            q,
+            k,
+            v,
+            attn_mask=None,
+            dropout_p=self.attn_drop if self.training else 0,
+            is_causal=is_causal,
         )
         x = x.transpose(1, 2).contiguous().view(B, N, C)
         x = self.proj_drop(self.proj(x))
@@ -178,27 +194,27 @@ class Attention(nn.Module):
     """Multi-head attention module for CLIP-style transformers."""
 
     def __init__(
-            self,
-            dim: int,
-            num_heads: int = 8,
-            qkv_bias: bool = True,
-            scaled_cosine: bool = False,
-            scale_heads: bool = False,
-            logit_scale_max: float = math.log(1. / 0.01),
-            batch_first: bool = True,
-            attn_drop: float = 0.,
-            proj_drop: float = 0.
+        self,
+        dim: int,
+        num_heads: int = 8,
+        qkv_bias: bool = True,
+        scaled_cosine: bool = False,
+        scale_heads: bool = False,
+        logit_scale_max: float = math.log(1.0 / 0.01),
+        batch_first: bool = True,
+        attn_drop: float = 0.0,
+        proj_drop: float = 0.0,
     ):
         super().__init__()
         self.scaled_cosine = scaled_cosine
         self.scale_heads = scale_heads
-        assert dim % num_heads == 0, 'dim should be divisible by num_heads'
+        assert dim % num_heads == 0, "dim should be divisible by num_heads"
         self.num_heads = num_heads
         self.head_dim = dim // num_heads
-        self.scale = self.head_dim ** -0.5
+        self.scale = self.head_dim**-0.5
         self.logit_scale_max = logit_scale_max
         self.batch_first = batch_first
-        self.use_fsdpa = hasattr(nn.functional, 'scaled_dot_product_attention')
+        self.use_fsdpa = hasattr(nn.functional, "scaled_dot_product_attention")
 
         self.in_proj_weight = nn.Parameter(torch.randn((dim * 3, dim)) * self.scale)
         if qkv_bias:
@@ -207,7 +223,9 @@ class Attention(nn.Module):
             self.in_proj_bias = None
 
         if self.scaled_cosine:
-            self.logit_scale = nn.Parameter(torch.log(10 * torch.ones((num_heads, 1, 1))))
+            self.logit_scale = nn.Parameter(
+                torch.log(10 * torch.ones((num_heads, 1, 1)))
+            )
         else:
             self.logit_scale = None
         self.attn_drop = nn.Dropout(attn_drop)
@@ -234,7 +252,9 @@ class Attention(nn.Module):
             attn_mask = new_attn_mask
 
         if self.logit_scale is not None:
-            attn = torch.bmm(F.normalize(q, dim=-1), F.normalize(k, dim=-1).transpose(-1, -2))
+            attn = torch.bmm(
+                F.normalize(q, dim=-1), F.normalize(k, dim=-1).transpose(-1, -2)
+            )
             logit_scale = torch.clamp(self.logit_scale, max=self.logit_scale_max).exp()
             attn = attn.view(N, self.num_heads, L, L) * logit_scale
             attn = attn.view(-1, L, L)
@@ -246,9 +266,11 @@ class Attention(nn.Module):
         else:
             if self.use_fsdpa:
                 x = F.scaled_dot_product_attention(
-                    q, k, v,
+                    q,
+                    k,
+                    v,
                     attn_mask=attn_mask,
-                    dropout_p=self.attn_drop.p if self.training else 0.,
+                    dropout_p=self.attn_drop.p if self.training else 0.0,
                 )
             else:
                 q = q * self.scale
@@ -277,19 +299,22 @@ class AttentionalPooler(nn.Module):
     """Attentional pooling for multi-head attention."""
 
     def __init__(
-            self,
-            d_model: int,
-            context_dim: int,
-            n_head: int = 8,
-            n_queries: int = 256,
-            norm_layer: Callable = None,
+        self,
+        d_model: int,
+        context_dim: int,
+        n_head: int = 8,
+        n_queries: int = 256,
+        norm_layer: Callable = None,
     ):
         super().__init__()
         from .normalization import LayerNorm
+
         if norm_layer is None:
             norm_layer = LayerNorm
         self.query = nn.Parameter(torch.randn(n_queries, d_model))
-        self.attn = nn.MultiheadAttention(d_model, n_head, kdim=context_dim, vdim=context_dim, batch_first=True)
+        self.attn = nn.MultiheadAttention(
+            d_model, n_head, kdim=context_dim, vdim=context_dim, batch_first=True
+        )
         self.ln_q = norm_layer(d_model)
         self.ln_k = norm_layer(context_dim)
 

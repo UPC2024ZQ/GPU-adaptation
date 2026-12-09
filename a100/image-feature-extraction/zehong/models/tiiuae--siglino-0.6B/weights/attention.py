@@ -1,18 +1,19 @@
 # Attention module for Falcon Vision
 # Modified for compatibility with PyTorch 2.6 & Ascend NPU (SDPA + Sink Attention fallback)
 
+import einops as E
 import torch
 import torch.nn.functional as F
 from torch import nn
-import einops as E
 
 try:
     from torch.nn.attention.flex_attention import (
-        BlockMask,
         AuxRequest,
+        BlockMask,
         create_block_mask,
         flex_attention,
     )
+
     HAS_FLEX_ATTN = True
 except (ImportError, AttributeError):
     BlockMask = None
@@ -21,7 +22,7 @@ except (ImportError, AttributeError):
     AuxRequest = None
     HAS_FLEX_ATTN = False
 
-from .rope import apply_rotary_emb, apply_3d_rotary_emb
+from .rope import apply_3d_rotary_emb
 
 
 def repeat_kv(x: torch.Tensor, n_rep: int) -> torch.Tensor:
@@ -41,6 +42,7 @@ class StandardSinkAttention(nn.Module):
     标准兼容型 Attention：同时计算注意力输出与 LogSumExp (用于 Sink Attention)。
     支持任意 PyTorch 版本，且原生兼容 NVIDIA CUDA 与华为昇腾 NPU。
     """
+
     def forward(
         self,
         q: torch.Tensor,
@@ -49,7 +51,7 @@ class StandardSinkAttention(nn.Module):
         attn_mask: torch.Tensor | None = None,
     ):
         head_dim = q.size(-1)
-        scale = 1.0 / (head_dim ** 0.5)
+        scale = 1.0 / (head_dim**0.5)
         scores = torch.matmul(q, k.transpose(-1, -2)) * scale
         if attn_mask is not None:
             scores = scores + attn_mask
@@ -116,7 +118,9 @@ class Attention(nn.Module):
         self.use_qk_norm = use_qk_norm
         self.enable_3d_rope = enable_3d_rope
 
-        self.use_flex_attn = use_flex_attn and HAS_FLEX_ATTN and (AuxRequest is not None)
+        self.use_flex_attn = (
+            use_flex_attn and HAS_FLEX_ATTN and (AuxRequest is not None)
+        )
 
         self.sink_attn = use_sink_attn
         if self.sink_attn:
@@ -178,7 +182,9 @@ class Attention(nn.Module):
                 xq,
                 xk,
                 xv,
-                attn_mask=attention_masks if isinstance(attention_masks, torch.Tensor) else None,
+                attn_mask=attention_masks
+                if isinstance(attention_masks, torch.Tensor)
+                else None,
             )
 
         if self.sink_attn:

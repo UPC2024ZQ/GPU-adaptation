@@ -1,10 +1,28 @@
-[中文](README.md) | [English](README.en.md)
+# apple/DepthPro-hf
 
-# DepthPro-hf
+[模型索引](../../README.md) · [环境解包](../../environment/README.md) · [任务页](../../../README.md)
 
-## 资产与环境
+## 1. 填写路径
 
-模型来源为 来源与必要文件见 assets.json，未固定的版本需在准备资产时确认。
+将 PROJECT_ROOT 改为实例中的项目挂载目录。数据和权重单独挂载时，改 DATA_ROOT 或 WEIGHTS。环境解包到可写且可执行的 ENV_ROOT，结果默认存放在本模型的 result/。
+
+```bash
+PROJECT_ROOT="/your/mount/model inference for GPU adaptation"
+DATA_ROOT="$PROJECT_ROOT/dataset"
+ENV_ROOT="$HOME/a100-envs"
+
+TASK="depth-estimation"
+MODEL="apple--DepthPro-hf"
+MODEL_DIR="$PROJECT_ROOT/$TASK/zehong/models/$MODEL"
+RESULT_ROOT="$MODEL_DIR/result"
+WEIGHTS="$MODEL_DIR/weights"
+DATASET_PATH="$DATA_ROOT"
+ENV_NAME="a100-g02-depth"
+ENV_DIR="$ENV_ROOT/$ENV_NAME"
+ARCHIVE="$PROJECT_ROOT/$TASK/zehong/environment/shared/g02-depth/a100-g02-depth.tar.gz"
+```
+
+## 权重与数据
 
 在本模型目录准备权重与配置。必要文件包括 `weights/config.json`, `weights/model.safetensors`, `weights/preprocessor_config.json`
 权重、数据与运行结果单独准备，完整资产信息见 [assets.json](assets.json)。
@@ -14,47 +32,52 @@
 | `--weights` | `weights` |
 | `--dataset-root` | `../../../../dataset` |
 
+## 2. 部署并激活环境
 
-## 创建并激活环境
-
-使用 Python 3.11.16、PyTorch `2.7.1+cu118` 及支持 CUDA 11.8 的 NVIDIA 驱动。在模型目录执行以下命令。
+首次解包使用空目录。
 
 ```bash
-conda create -n model-runtime python=3.11.16 pip -y
-conda activate model-runtime
-python -m pip install -r requirements.txt
-python -m pip check
+mkdir -p "$ENV_DIR" &&
+  tar -xzf "$ARCHIVE" -C "$ENV_DIR" &&
+  "$ENV_DIR/bin/python" "$ENV_DIR/bin/conda-unpack"
 ```
 
-## 使用 wheel 安装
-
-在平台及 Python 版本相同的机器预下载锁定的 wheel，将 wheelhouse 复制到目标机，再在已激活的环境中安装。
+后续会话填好路径后直接激活。
 
 ```bash
-python -m pip download --only-binary=:all: --dest ./wheelhouse -r requirements.txt
-python -m pip install --no-index --find-links ./wheelhouse -r requirements.txt
+source "$ENV_DIR/bin/activate" &&
+  python -c 'import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))'
 ```
 
-## 推理
+## 3. 推理
 
-激活对应环境后，从本模型目录运行。
+默认以 `--max-samples 1` 检查一个样本。全量评测时删除 `--max-samples 1`。
 
 ```bash
-python -B inference.py --output-root result/run_001
+mkdir -p "$RESULT_ROOT" &&
+  RUN_BASE="$(mktemp -d "$RESULT_ROOT/run_XXXXXX")" &&
+  RUN_DIR="$RUN_BASE/inference" &&
+  cd "$MODEL_DIR" &&
+  python -B inference.py --weights "$WEIGHTS" --dataset-root "$DATASET_PATH" --dataset NYUv2 \
+    --output-root "$RUN_DIR" --max-samples 1
 ```
 
-默认结果为 result/run_001，已有目录不会覆盖。可用 --output-root result/run_002 选择新目录。完整参数见 python inference.py --help。
-
-完整数据推理省略 --max-samples，功能检查可加 --max-samples 1。
-
-## 评分
-
-在本模型目录执行。
+## 4. 评分
 
 ```bash
-python ../../../evaluate.py --run-dir "$PWD/result/run_001"
+python -B "$PROJECT_ROOT/$TASK/evaluate.py" --run-dir "$RUN_DIR"
 ```
 
 评分读取保存的深度预测、数据协议与真实深度，输出 AbsRel、RMSE、Log10 和 delta 指标。尺度对齐、裁剪和深度范围按 prediction_type 与数据协议处理，详见任务 README。
 
 NYUv2 使用 654 图测试列表，预测为米制深度，焦距由模型估计。前向计时采用设备事件包围 model.forward，默认预热 3 次，每批 1 图。
+
+## 5. 验收结果
+
+评分完成后，在本次 `--output-root` 指定的目录中读取结果。按登记表选定的全量测试集取值，将下表中的 `<数据集>` 替换为实际名称（如 `NYUv2`）。
+
+| 登记指标 | 结果文件与 JSON 字段 | 含义 |
+| --- | --- | --- |
+| AbsRel | `summary.json` → `datasets.<数据集>.metrics.abs_rel` | 平均绝对相对误差，越低越好 |
+| δ1 | `summary.json` → `datasets.<数据集>.metrics.delta1` | 预测深度与真实深度的比值及其倒数均小于 1.25 的有效像素比例，越高越好 |
+| 平均前向推理耗时（ms/图） | `inference_summary.json` → `datasets.<数据集>.mean_forward_ms`；评分后也可读 `summary.json` → `datasets.<数据集>.evaluation.forward_ms_per_image` | 推理阶段记录的每图平均前向时间 |

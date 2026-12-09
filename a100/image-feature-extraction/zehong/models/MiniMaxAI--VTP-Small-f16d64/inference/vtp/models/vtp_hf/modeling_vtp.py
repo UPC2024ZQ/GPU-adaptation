@@ -20,10 +20,14 @@ import torch.nn.functional as F
 from torch import nn
 from transformers import PreTrainedModel
 
-from .configuration_vtp import VTPConfig
-from ..encoders import DinoVisionTransformerWithBottleneck, TextTransformer, text_global_pool
 from ..decoders import DinoV3PixelDecoder
+from ..encoders import (
+    DinoVisionTransformerWithBottleneck,
+    TextTransformer,
+    text_global_pool,
+)
 from ..layers import LayerNorm, QuickGELU
+from .configuration_vtp import VTPConfig
 
 logger = logging.getLogger(__name__)
 
@@ -112,7 +116,11 @@ class VTPModel(VTPPreTrainedModel):
 
         # CLIP projection
         if config.train_clip:
-            proj_in_dim = effective_embed_dim if not config.vision_bottleneck_ae_only else self.trunk.embed_dim
+            proj_in_dim = (
+                effective_embed_dim
+                if not config.vision_bottleneck_ae_only
+                else self.trunk.embed_dim
+            )
             self.visual_proj = nn.Linear(proj_in_dim, config.text_embed_dim, bias=False)
         else:
             self.visual_proj = None
@@ -167,7 +175,7 @@ class VTPModel(VTPPreTrainedModel):
         self.ln_final = text.ln_final
         self.text_projection = text.text_projection
         self.text_pool_type = text.pool_type
-        self.register_buffer('attn_mask', text.attn_mask, persistent=False)
+        self.register_buffer("attn_mask", text.attn_mask, persistent=False)
 
         # Logit scale
         init_logit_scale = config.init_logit_scale or np.log(1 / 0.07)
@@ -207,8 +215,8 @@ class VTPModel(VTPPreTrainedModel):
             use_bottleneck=use_bottleneck,
         )
         return {
-            'cls_token': output['x_norm_clstoken'],
-            'patch_tokens': output['x_norm_patchtokens'],
+            "cls_token": output["x_norm_clstoken"],
+            "patch_tokens": output["x_norm_patchtokens"],
         }
 
     def get_intermediate_layers_feature(
@@ -264,12 +272,14 @@ class VTPModel(VTPPreTrainedModel):
             use_bottleneck=not self.config.vision_bottleneck_ae_only,
         )
 
-        if self.config.vision_clip_feat == 'cls':
-            features = output['x_norm_clstoken']
-        elif self.config.vision_clip_feat == 'pooled':
-            features = output['x_norm_patchtokens'].mean(dim=1)
+        if self.config.vision_clip_feat == "cls":
+            features = output["x_norm_clstoken"]
+        elif self.config.vision_clip_feat == "pooled":
+            features = output["x_norm_patchtokens"].mean(dim=1)
         else:
-            raise ValueError(f"Invalid vision_clip_feat: {self.config.vision_clip_feat}")
+            raise ValueError(
+                f"Invalid vision_clip_feat: {self.config.vision_clip_feat}"
+            )
 
         features = self.visual_proj(features)
 
@@ -354,7 +364,7 @@ class VTPModel(VTPPreTrainedModel):
             use_bottleneck=True,
         )
 
-        patch_tokens = output['x_norm_patchtokens']  # (B, N, C)
+        patch_tokens = output["x_norm_patchtokens"]  # (B, N, C)
         latents = self._patch_tokens_to_4d(patch_tokens, H, W)
 
         return latents
@@ -372,7 +382,9 @@ class VTPModel(VTPPreTrainedModel):
             Reconstructed images, shape (B, 3, H, W).
         """
         if self.pixel_decoder is None:
-            raise RuntimeError("Reconstruction not enabled. Set train_reconstruction=True in config.")
+            raise RuntimeError(
+                "Reconstruction not enabled. Set train_reconstruction=True in config."
+            )
 
         return self.pixel_decoder(latents)
 
@@ -433,14 +445,16 @@ class VTPModel(VTPPreTrainedModel):
         result = {}
 
         if image is not None:
-            result['image_features'] = self.get_clip_image_feature(image, normalize=True)
+            result["image_features"] = self.get_clip_image_feature(
+                image, normalize=True
+            )
 
         if text is not None:
-            result['text_features'] = self.get_clip_text_feature(text, normalize=True)
+            result["text_features"] = self.get_clip_text_feature(text, normalize=True)
 
-        result['logit_scale'] = self.logit_scale.exp()
+        result["logit_scale"] = self.logit_scale.exp()
         if self.logit_bias is not None:
-            result['logit_bias'] = self.logit_bias
+            result["logit_bias"] = self.logit_bias
 
         return result
 
@@ -456,9 +470,9 @@ class VTPModel(VTPPreTrainedModel):
         reconstructed = self.get_latents_decoded_images(latents)
 
         return {
-            'latents': latents,
-            'reconstructed_image': reconstructed,
-            'target_image': image,
+            "latents": latents,
+            "reconstructed_image": reconstructed,
+            "target_image": image,
         }
 
     def _forward_feature(

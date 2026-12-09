@@ -9,6 +9,14 @@ Model source information follows. https://huggingface.co/OpenGVLab/InternViT-6B-
 Prepare the checkpoint and configuration files in this model directory. Required files include `weights/config.json`, `weights/configuration_intern_vit.py`, `weights/flash_attention.py`, `weights/model-00001-of-00003.safetensors`, `weights/model-00002-of-00003.safetensors`, `weights/model-00003-of-00003.safetensors`, `weights/model.safetensors.index.json`, `weights/modeling_intern_vit.py`, `weights/preprocessor_config.json`
 Weights, datasets, and run outputs are prepared separately. See [assets.json](assets.json) for the complete asset description.
 
+From this model directory, download the files below at the listed revision using the Hugging Face CLI. [Published files](https://huggingface.co/OpenGVLab/InternViT-6B-448px-V1-5/tree/03e138c81d3fd538c77439fd43a42c067d827427)
+
+```bash
+hf download OpenGVLab/InternViT-6B-448px-V1-5 config.json configuration_intern_vit.py flash_attention.py model-00001-of-00003.safetensors model-00002-of-00003.safetensors model-00003-of-00003.safetensors model.safetensors.index.json modeling_intern_vit.py preprocessor_config.json \
+  --revision 03e138c81d3fd538c77439fd43a42c067d827427 --local-dir weights
+```
+
+
 | Input option | Default location relative to this model |
 | --- | --- |
 | `--weights` | `weights` |
@@ -20,7 +28,7 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 Use Python 3.10.22 and PyTorch `2.6.0+cu124` with an NVIDIA driver compatible with CUDA 12.4. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.10.22 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.10.22 pip -y
 conda activate model-runtime
 python -m pip install -r requirements.txt
 python -m pip check

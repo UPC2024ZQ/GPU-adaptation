@@ -212,9 +212,13 @@ class AudioVisualEncoder(torch.nn.Module):
         padding_mask_videos: Optional[torch.Tensor] = None,
         input_features: Optional[torch.Tensor] = None,  # codec_features
     ) -> AudioVisualOutput:
-        audio_output = self.audio_model(input_values, padding_mask=padding_mask, input_features=input_features)
+        audio_output = self.audio_model(
+            input_values, padding_mask=padding_mask, input_features=input_features
+        )
         video_output = self.visual_model(
-            pixel_values_videos, padding_mask_videos=padding_mask_videos, pe_features=pe_features
+            pixel_values_videos,
+            padding_mask_videos=padding_mask_videos,
+            pe_features=pe_features,
         )
         av_output = self.audio_visual_transformer(
             audio_output.last_hidden_state,
@@ -325,9 +329,13 @@ class PEAudioVisual(BasePEAudio):
         )
         return self.audio_head(audio_outputs.pooler_output)
 
-    def encode_video(self, pixel_values_videos, padding_mask_videos=None, pe_features=None):
+    def encode_video(
+        self, pixel_values_videos, padding_mask_videos=None, pe_features=None
+    ):
         video_outputs = self.audio_visual_model.visual_model(
-            pixel_values_videos, padding_mask_videos=padding_mask_videos, pe_features=pe_features
+            pixel_values_videos,
+            padding_mask_videos=padding_mask_videos,
+            pe_features=pe_features,
         )
         return self.visual_head(video_outputs.pooler_output)
 
@@ -351,7 +359,12 @@ class PEAudioVisual(BasePEAudio):
         return self.audio_visual_head(audio_video_outputs.pooler_output)
 
     def encode_audio_plus_text(
-        self, input_ids, input_values, attention_mask=None, padding_mask=None, input_features=None
+        self,
+        input_ids,
+        input_values,
+        attention_mask=None,
+        padding_mask=None,
+        input_features=None,
     ):
         text_outputs = self._get_text_output(input_ids, attention_mask)
         audio_outputs = self.audio_visual_model.audio_model(
@@ -374,7 +387,9 @@ class PEAudioVisual(BasePEAudio):
     ):
         text_outputs = self._get_text_output(input_ids, attention_mask)
         video_outputs = self.audio_visual_model.visual_model(
-            pixel_values_videos, padding_mask_videos=padding_mask_videos, pe_features=pe_features
+            pixel_values_videos,
+            padding_mask_videos=padding_mask_videos,
+            pe_features=pe_features,
         )
         return self.visual_plus_text_head(
             torch.cat(
@@ -448,7 +463,9 @@ class PEAudioVisual(BasePEAudio):
         else:
             if pixel_values_videos is not None:
                 video_outputs = self.audio_visual_model.visual_model(
-                    pixel_values_videos, padding_mask_videos=padding_mask_videos, pe_features=pe_features
+                    pixel_values_videos,
+                    padding_mask_videos=padding_mask_videos,
+                    pe_features=pe_features,
                 )
                 audio_visual_outputs = AudioVisualOutput(visual_output=video_outputs)
                 visual_embeds = self.visual_head(video_outputs.pooler_output)
@@ -464,7 +481,9 @@ class PEAudioVisual(BasePEAudio):
                     )
             elif input_values is not None:
                 audio_outputs = self.audio_visual_model.audio_model(
-                    input_values, padding_mask=padding_mask, input_features=input_features
+                    input_values,
+                    padding_mask=padding_mask,
+                    input_features=input_features,
                 )
                 audio_visual_outputs = AudioVisualOutput(audio_output=audio_outputs)
                 audio_embeds = self.audio_head(audio_outputs.pooler_output)
@@ -532,14 +551,20 @@ class PEAudioFrame(BasePEAudio):
     def forward(
         self,
         input_ids: torch.Tensor,  # tokenized text
-        input_values: Optional[torch.Tensor] = None,  # audio waveform (may be None if input_features is provided)
-        input_features: Optional[torch.Tensor] = None,  # codec_features (if already computed)
+        input_values: Optional[
+            torch.Tensor
+        ] = None,  # audio waveform (may be None if input_features is provided)
+        input_features: Optional[
+            torch.Tensor
+        ] = None,  # codec_features (if already computed)
         attention_mask: Optional[torch.Tensor] = None,  # text attention mask
         padding_mask: Optional[torch.Tensor] = None,  # audio padding mask
         threshold: float = 0.3,
         return_spans: bool = True,
     ) -> PEAudioFrameOutput:
-        audio_output = self.audio_model(input_values, padding_mask, input_features=input_features)
+        audio_output = self.audio_model(
+            input_values, padding_mask, input_features=input_features
+        )
         text_model_output = self._get_text_output(input_ids, attention_mask)
 
         text_embeds = self.text_head(text_model_output.pooler_output)

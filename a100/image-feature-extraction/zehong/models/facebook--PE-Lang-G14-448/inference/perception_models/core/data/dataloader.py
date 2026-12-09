@@ -17,9 +17,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class DataloadArgs:
-    datamix: str = (
-        "dummy_image:1,dummy_multi_image:1,dummy_image_region:1,dummy_video:1,dummy_text:1,dummy_stc_RDCap:1,dummy_stc_RCap:1,dummy_stc_RTLoc:1"
-    )
+    datamix: str = "dummy_image:1,dummy_multi_image:1,dummy_image_region:1,dummy_video:1,dummy_text:1,dummy_stc_RDCap:1,dummy_stc_RCap:1,dummy_stc_RTLoc:1"
     batch_size: int = 2
     seed: int = 42
     image_res: Optional[int] = None

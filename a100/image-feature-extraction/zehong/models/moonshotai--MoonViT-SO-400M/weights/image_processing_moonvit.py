@@ -1,16 +1,15 @@
 """Image processor class for KimiVL."""
 
 import math
-import numpy as np
-from PIL import Image
 from typing import Optional, Union
 
+import numpy as np
 import torch
+from PIL import Image
 from torchvision.transforms import functional as TF
-from transformers.image_utils import ImageInput, make_list_of_images, valid_images
 from transformers.image_processing_utils import BaseImageProcessor, BatchFeature
+from transformers.image_utils import ImageInput, make_list_of_images, valid_images
 from transformers.utils import TensorType
-
 
 OPENAI_DATASET_MEAN = (0.48145466, 0.4578275, 0.40821073)
 OPENAI_DATASET_STD = (0.26862954, 0.26130258, 0.27577711)
@@ -44,7 +43,9 @@ class MoonViTImageProcessor(BaseImageProcessor):
         patch_size = self.patch_size
 
         if (w // patch_size) * (h // patch_size) > self.in_token_limit:
-            scale = math.sqrt(self.in_token_limit / ((w // patch_size) * (h // patch_size)))
+            scale = math.sqrt(
+                self.in_token_limit / ((w // patch_size) * (h // patch_size))
+            )
             new_w, new_h = int(w * scale), int(h * scale)
             image = image.resize((new_w, new_h), Image.Resampling.BICUBIC)
         if self.pad_input:
@@ -77,7 +78,9 @@ class MoonViTImageProcessor(BaseImageProcessor):
     def patchify(self, image: torch.Tensor) -> tuple[torch.Tensor, list[int, int]]:
         patch_size = self.patch_size
         C, H, W = image.shape
-        patches = image.reshape(C, H // patch_size, patch_size, W // patch_size, patch_size)
+        patches = image.reshape(
+            C, H // patch_size, patch_size, W // patch_size, patch_size
+        )
         patches = patches.permute(1, 3, 0, 2, 4)
         patches = patches.contiguous().view(-1, C, patch_size, patch_size)
         grid_hw = (H // patch_size, W // patch_size)

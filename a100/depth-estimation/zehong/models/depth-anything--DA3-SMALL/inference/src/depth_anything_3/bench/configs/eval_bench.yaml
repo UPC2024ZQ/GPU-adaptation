@@ -1,5 +1,5 @@
 # DepthAnything3 Benchmark Evaluation Configuration
-# 
+#
 # This config can be loaded and overridden via command line.
 # Example: python -m depth_anything_3.bench.evaluator --model /path/to/model --work_dir /path/to/workspace
 #
@@ -95,4 +95,3 @@ presets:
     datasets: [eth3d]
     modes: [pose, recon_unposed]
     scenes: [courtyard]
-

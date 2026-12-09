@@ -1,31 +1,38 @@
-from typing import Dict, List, Any
-from PIL import Image
-
-import os
 import json
+import os
+from typing import Any, Dict, List
+
 import torch
 import torchvision
+from midjourney5M import Model5M
+from PIL import Image
 from torch.nn import functional as F
 
-from midjourney5M import Model5M
 
-class PreTrainedPipeline():
+class PreTrainedPipeline:
     def __init__(self, path=""):
         self.model = Model5M()
-        ckpt = torch.load(os.path.join(path, "midjourney5M.pt"), map_location=torch.device('cpu'), weights_only=False)
+        ckpt = torch.load(
+            os.path.join(path, "midjourney5M.pt"),
+            map_location=torch.device("cpu"),
+            weights_only=False,
+        )
         self.model.load_state_dict(ckpt)
         self.model.eval()
 
         with open(os.path.join(path, "config.json")) as config:
             config = json.load(config)
         self.id2label = config["id2label"]
-        
-        self.tfm = torchvision.transforms.Compose([
-                    torchvision.transforms.Resize((224, 224)),
-                    torchvision.transforms.ToTensor(),
-                    torchvision.transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                                                     std=[0.229, 0.224, 0.225]),
-                ])
+
+        self.tfm = torchvision.transforms.Compose(
+            [
+                torchvision.transforms.Resize((224, 224)),
+                torchvision.transforms.ToTensor(),
+                torchvision.transforms.Normalize(
+                    mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]
+                ),
+            ]
+        )
 
     def __call__(self, inputs: "Image.Image") -> List[Dict[str, Any]]:
         """

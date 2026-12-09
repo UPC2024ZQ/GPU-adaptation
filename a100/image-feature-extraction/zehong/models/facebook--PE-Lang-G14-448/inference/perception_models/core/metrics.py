@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
 import torch
-import torch.distributed as dist
 import torch.nn as nn
 import wandb
 
@@ -216,7 +215,7 @@ def upload_train_to_wandb(
                 m = json.loads(l)
                 wandb.log(
                     {
-                        f"evals/{name.replace('/','.')}": value
+                        f"evals/{name.replace('/', '.')}": value
                         for name, value in m.items()
                         if "/" in name
                     },
@@ -258,7 +257,7 @@ def log_model_params(model):
     else:
         num_frozen_params, num_unfrozen_params = _fn(model)
 
-    logger.info(f"Logging Trainable Parameters after first step.")
+    logger.info("Logging Trainable Parameters after first step.")
     logger.debug(f"Frozen params: {frozen_params}")
     logger.debug(f"Trainable params: {unfrozen_params}")
     logger.info(

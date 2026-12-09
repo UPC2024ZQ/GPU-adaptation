@@ -2,13 +2,13 @@ from functools import partial
 from typing import List
 
 import torch
-from torch import nn
-
 from models.networks.encoder.utils.patch_embeddings import MPFourier
 from models.networks.encoder.utils.pos_embed import get_coords
 from models.networks.encoder.utils.utils import RMSNorm
 from models.networks.encoder.utils.utils_ViT import ACABlock
 from models.networks.masking import Mask
+from torch import nn
+
 
 class UniversalPatchEncoder(nn.Module):
     """Per-modality patch encoder used inside :class:`UniverSat`.
@@ -67,14 +67,31 @@ class UniversalPatchEncoder(nn.Module):
         gating=False,
     ):
         super().__init__()
-        assert len(n_queries) == len(order), "n_queries and order must have the same length"
-        assert len(n_queries) == len(expand_dim), "n_queries and expand_dim must have the same length"
+        assert len(n_queries) == len(order), (
+            "n_queries and order must have the same length"
+        )
+        assert len(n_queries) == len(expand_dim), (
+            "n_queries and expand_dim must have the same length"
+        )
 
         self.spectral_embed = MPFourier(embed_dim)
         self.embed = MPFourier(embed_dim, bandwidth=2.5)
 
-        for modality in ['VV', 'VH', 'Ratio_VV_VH', 'HH', 'HV', 'Ratio_HH_HV', 'nDEM', 'DSM']:
-            setattr(self, '_'.join(['Encoding', modality]), nn.Parameter(torch.randn(embed_dim), requires_grad=True))
+        for modality in [
+            "VV",
+            "VH",
+            "Ratio_VV_VH",
+            "HH",
+            "HV",
+            "Ratio_HH_HV",
+            "nDEM",
+            "DSM",
+        ]:
+            setattr(
+                self,
+                "_".join(["Encoding", modality]),
+                nn.Parameter(torch.randn(embed_dim), requires_grad=True),
+            )
 
         blocks = []
 
@@ -82,33 +99,45 @@ class UniversalPatchEncoder(nn.Module):
         max_seq_len = 12
         for i in range(len(order)):
             num_heads_i = num_heads
-            if order[i] == 'C' and spectral:
+            if order[i] == "C" and spectral:
                 RoPe = None
                 max_seq_len = 250
                 spectral = False
                 num_heads_i = num_heads_i // 4
-            elif order[i] == 'T' and temporal:
-                RoPe = '1D'
+            elif order[i] == "T" and temporal:
+                RoPe = "1D"
                 max_seq_len = 750
                 temporal = False
                 self.registers_temporal = nn.Parameter(torch.empty(1, 2, embed_dim))
                 nn.init.normal_(self.registers_temporal, std=0.02)
                 num_heads_i = num_heads_i // 2
-            elif order[i] == 'S1':
-                RoPe = '2D'
-                num_heads_i = 1 if num_heads_i < 3 else num_heads_i//6
-            elif order[i] == 'S' and spatial:
-                RoPe = '2D'
+            elif order[i] == "S1":
+                RoPe = "2D"
+                num_heads_i = 1 if num_heads_i < 3 else num_heads_i // 6
+            elif order[i] == "S" and spatial:
+                RoPe = "2D"
                 spatial = False
                 self.registers_spatial = nn.Parameter(torch.empty(1, 4, embed_dim))
                 self.spatial_proj = nn.Linear(embed_dim, final_dim, bias=True)
                 nn.init.normal_(self.registers_spatial, std=0.02)
             else:
-                RoPe = '1D'
+                RoPe = "1D"
                 max_seq_len = max(n_queries)
-            blocks.append(ACABlock(dim=embed_dim, num_heads=num_heads_i, mlp_ratio=mlp_ratio, qkv_bias=qkv_bias, norm_layer=norm_layer,
-                               attn_drop=attn_drop_rate, n_queries=n_queries[i], expand_dim=expand_dim[i], max_seq_len=max_seq_len,
-                               RoPe=RoPe, gating=gating))
+            blocks.append(
+                ACABlock(
+                    dim=embed_dim,
+                    num_heads=num_heads_i,
+                    mlp_ratio=mlp_ratio,
+                    qkv_bias=qkv_bias,
+                    norm_layer=norm_layer,
+                    attn_drop=attn_drop_rate,
+                    n_queries=n_queries[i],
+                    expand_dim=expand_dim[i],
+                    max_seq_len=max_seq_len,
+                    RoPe=RoPe,
+                    gating=gating,
+                )
+            )
             embed_dim = embed_dim * expand_dim[i]
 
         self.predictor_blocks = nn.ModuleList(blocks)
@@ -119,7 +148,17 @@ class UniversalPatchEncoder(nn.Module):
         self.predictor_norm = norm_layer(embed_dim)
         self.final_proj = nn.Linear(embed_dim, final_dim, bias=True)
 
-    def forward(self, x, modality, wavelengths, scale, dates, subpatch=1, res=1, masks:List[Mask]=None):
+    def forward(
+        self,
+        x,
+        modality,
+        wavelengths,
+        scale,
+        dates,
+        subpatch=1,
+        res=1,
+        masks: List[Mask] = None,
+    ):
         B_o = x.shape[0]
         x = x.unsqueeze(-1)
 
@@ -128,9 +167,15 @@ class UniversalPatchEncoder(nn.Module):
             if type(wv) == str:
                 # Named channels (VV/VH/HH/.../DSM): a learned unit-variance code,
                 # matching the scale of the MPFourier wavelength embedding below.
-                coords_spectral_tensors.append(getattr(self, f'Encoding_{wv}').view(1, 1, -1))
+                coords_spectral_tensors.append(
+                    getattr(self, f"Encoding_{wv}").view(1, 1, -1)
+                )
             else:
-                coords_spectral_tensors.append(self.spectral_embed(torch.tensor(wv, device=x.device, dtype=x.dtype).view(1, 1, 1)))
+                coords_spectral_tensors.append(
+                    self.spectral_embed(
+                        torch.tensor(wv, device=x.device, dtype=x.dtype).view(1, 1, 1)
+                    )
+                )
 
         coords_spectral = torch.cat(coords_spectral_tensors, dim=1)
         coords_spectral = coords_spectral.repeat(x.shape[0], 1, 1)
@@ -142,37 +187,66 @@ class UniversalPatchEncoder(nn.Module):
         P = B // B_o
 
         coords_spectral = coords_spectral.repeat_interleave(P, dim=0)
-        coords_spatial = get_coords(x, int(S ** 0.5), 1, 4, res=1) * (scale*int(S ** 0.5)/100) #in km
-        coords_sub_spatial = get_coords(x, int(s ** 0.5), 1, 0, res=1) * (subpatch * res)/10
-
+        coords_spatial = get_coords(x, int(S**0.5), 1, 4, res=1) * (
+            scale * int(S**0.5) / 100
+        )  # in km
+        coords_sub_spatial = (
+            get_coords(x, int(s**0.5), 1, 0, res=1) * (subpatch * res) / 10
+        )
 
         if masks is not None:
-            x = [mask.apply(x.view(B_o, P, T, C, S, s, D), axis='SCT', current_shape="BSTCXXD").flatten(0,1) for mask in masks]
-            x = torch.cat(x, dim=0) #len(masks) * B, T, C, S, s, D
-            coords_spectral = [mask.apply(coords_spectral.view(B_o, P, C, D), axis='SC', current_shape="BSCD").flatten(0,1) for mask in masks]
-            coords_spectral = torch.cat(coords_spectral, dim=0) #len(masks) * B, C, D
-            coords_spatial = coords_spatial[:x.shape[0]] #it is the same for all masks
-            coords_sub_spatial = coords_sub_spatial[:x.shape[0]] #it is the same for all masks
-            dates = [mask.apply(dates, axis='T', current_shape="BT") for mask in masks]
-            dates = torch.cat(dates, dim=0) #len(masks) * B, T
+            x = [
+                mask.apply(
+                    x.view(B_o, P, T, C, S, s, D), axis="SCT", current_shape="BSTCXXD"
+                ).flatten(0, 1)
+                for mask in masks
+            ]
+            x = torch.cat(x, dim=0)  # len(masks) * B, T, C, S, s, D
+            coords_spectral = [
+                mask.apply(
+                    coords_spectral.view(B_o, P, C, D), axis="SC", current_shape="BSCD"
+                ).flatten(0, 1)
+                for mask in masks
+            ]
+            coords_spectral = torch.cat(coords_spectral, dim=0)  # len(masks) * B, C, D
+            coords_spatial = coords_spatial[
+                : x.shape[0]
+            ]  # it is the same for all masks
+            coords_sub_spatial = coords_sub_spatial[
+                : x.shape[0]
+            ]  # it is the same for all masks
+            dates = [mask.apply(dates, axis="T", current_shape="BT") for mask in masks]
+            dates = torch.cat(dates, dim=0)  # len(masks) * B, T
 
-        B, T, C, S, s, D = x.shape #now masked
+        B, T, C, S, s, D = x.shape  # now masked
 
-        coords_temporal = torch.cat([torch.zeros(x.shape[0], self.registers_temporal.shape[1], device=x.device), dates.repeat_interleave(x.shape[0]//dates.shape[0], dim=0)], dim=1).int()
+        coords_temporal = torch.cat(
+            [
+                torch.zeros(
+                    x.shape[0], self.registers_temporal.shape[1], device=x.device
+                ),
+                dates.repeat_interleave(x.shape[0] // dates.shape[0], dim=0),
+            ],
+            dim=1,
+        ).int()
 
-        out = {"coords_spatial": coords_spatial, "N_masked": B//B_o}
+        out = {"coords_spatial": coords_spatial, "N_masked": B // B_o}
         if B == 0:
             return out
 
         D_orig = D
         for i in range(len(self.order)):
             blk = self.predictor_blocks[i]
-            if self.order[i] == 'C':
+            if self.order[i] == "C":
                 # Attention on Spectral Axis
                 if coords_spectral is not None:
                     D_expand = D // D_orig
-                    cs = coords_spectral.repeat(1, 1, D_expand) if D_expand > 1 else coords_spectral
-                    x = x + cs.unsqueeze(1).unsqueeze(3) #len(masks) * B, T, C, S, D
+                    cs = (
+                        coords_spectral.repeat(1, 1, D_expand)
+                        if D_expand > 1
+                        else coords_spectral
+                    )
+                    x = x + cs.unsqueeze(1).unsqueeze(3)  # len(masks) * B, T, C, S, D
                 x = x.permute(0, 1, 3, 2, 4)
                 x = x.flatten(0, 2)
                 x = blk(x)
@@ -181,15 +255,19 @@ class UniversalPatchEncoder(nn.Module):
                 D = D * self.expand_dim[i]
                 x = x.view(B, T, S, C, D).permute(0, 1, 3, 2, 4)
 
-            elif self.order[i] == 'T':
+            elif self.order[i] == "T":
                 # Attention on Temporal Axis
-                out['temporal'] = x
+                out["temporal"] = x
                 x = x.permute(0, 2, 3, 1, 4)
                 x = x.flatten(0, 2)
                 if T > 1:
-                    x = torch.cat([self.registers_temporal.repeat(B * C * S, 1, 1), x], dim=1)
+                    x = torch.cat(
+                        [self.registers_temporal.repeat(B * C * S, 1, 1), x], dim=1
+                    )
                 else:
-                    coords_temporal = coords_temporal[:, self.registers_temporal.shape[1]:]
+                    coords_temporal = coords_temporal[
+                        :, self.registers_temporal.shape[1] :
+                    ]
                 if coords_temporal is not None:
                     x = blk(x, coords=coords_temporal.repeat_interleave(C * S, dim=0))
                 else:
@@ -199,11 +277,13 @@ class UniversalPatchEncoder(nn.Module):
                 D = D * self.expand_dim[i]
                 x = x.view(B, C, S, T, D).permute(0, 3, 1, 2, 4)
 
-            elif self.order[i] == 'S':
+            elif self.order[i] == "S":
                 # Attention on Spatial Axis
-                out['spatial'] = self.spatial_proj(x.flatten(1, 3))
+                out["spatial"] = self.spatial_proj(x.flatten(1, 3))
                 x = x.flatten(0, 2)
-                x = torch.cat([self.registers_spatial.repeat(B * T * C, 1, 1), x], dim=1)
+                x = torch.cat(
+                    [self.registers_spatial.repeat(B * T * C, 1, 1), x], dim=1
+                )
                 if coords_spatial is not None:
                     x = blk(x, coords=coords_spatial.repeat_interleave(T * C, dim=0))
                 else:
@@ -213,16 +293,19 @@ class UniversalPatchEncoder(nn.Module):
                 D = D * self.expand_dim[i]
                 x = x.view(B, T, C, S, D)
 
-            elif self.order[i] == 'S1':
+            elif self.order[i] == "S1":
                 x = x.flatten(0, 3)
-                x = blk(x, coords=coords_sub_spatial.repeat_interleave(S * T * C, dim=0))
+                x = blk(
+                    x, coords=coords_sub_spatial.repeat_interleave(S * T * C, dim=0)
+                )
                 D = D * self.expand_dim[i]
                 x = x.view(B, T, C, S, 1, D).squeeze(4)
 
         x = self.predictor_norm(x)
         x = self.final_proj(x)
-        out['tokens'] = x
+        out["tokens"] = x
         return out
+
 
 def to_scale_reference(x, scale, res, subpatch=1):
     """Tile a per-pixel feature map into (patch, sub-patch) grids.
@@ -258,6 +341,7 @@ def to_scale_reference(x, scale, res, subpatch=1):
     x = x.permute(0, 4, 1, 2, 5, 6, 3).flatten(0, 1)
     return x
 
+
 def to_scale(x, scale, res, subpatch=1):
     """保持官方元素排列，中间张量维数不超过 8。"""
     grid_size = max(int(scale * 10 / res), 1)
@@ -290,6 +374,7 @@ def to_scale(x, scale, res, subpatch=1):
         D,
     )
 
+
 def repeat_interleave_batch(x, B, repeat):
     """Repeat each of the ``N`` groups (size B) ``repeat`` times along dim 0.
 
@@ -303,5 +388,9 @@ def repeat_interleave_batch(x, B, repeat):
     N = len(x) // B
     x = x.reshape(N, B, *x.shape[1:])
     # n b ... -> n r b ... -> (n r b) ...
-    x = x.unsqueeze(1).expand(N, repeat, B, *x.shape[2:]).reshape(N * repeat * B, *x.shape[2:])
+    x = (
+        x.unsqueeze(1)
+        .expand(N, repeat, B, *x.shape[2:])
+        .reshape(N * repeat * B, *x.shape[2:])
+    )
     return x

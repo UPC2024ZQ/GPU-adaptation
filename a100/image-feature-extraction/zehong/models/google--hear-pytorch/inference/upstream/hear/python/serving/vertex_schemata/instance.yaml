@@ -18,18 +18,21 @@ additionalProperties: false
 oneOf:
   - required: [gcs_uri]
     not:
-      required: [input_bytes]
-      required: [input_array]
+      anyOf:
+        - required: [input_bytes]
+        - required: [input_array]
   - required: [input_bytes]
     not:
-      required: [gcs_uri]
-      required: [input_array]
-      required: [bearer_token]
+      anyOf:
+        - required: [gcs_uri]
+        - required: [input_array]
+        - required: [bearer_token]
   - required: [input_array]
     not:
-      required: [input_bytes]
-      required: [gcs_uri]
-      required: [bearer_token]
+      anyOf:
+        - required: [input_bytes]
+        - required: [gcs_uri]
+        - required: [bearer_token]
 properties:
   gcs_uri:
     type: string

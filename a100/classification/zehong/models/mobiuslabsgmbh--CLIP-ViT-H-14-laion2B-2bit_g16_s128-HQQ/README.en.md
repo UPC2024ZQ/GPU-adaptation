@@ -12,7 +12,10 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 | Input option | Default location relative to this model |
 | --- | --- |
 | `--weights` | `weights` |
-| `--dataset-root` | `../../../../dataset/imagenet-1k` |
+| `--dataset-root` | `../../../../dataset/imagenet-1k-parquet` |
+
+The evaluator uses all 50,000 ImageNet-1K validation images. Put the 14 original `data/validation-*.parquet` shards under `--dataset-root`. See the [ImageNet preparation guide](../../../imagenet.md).
+
 
 
 ## Build and activate the environment
@@ -20,7 +23,7 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 Use Python 3.11.16 and PyTorch `2.7.1+cu118` with an NVIDIA driver compatible with CUDA 11.8. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.11.16 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.11.16 pip -y
 conda activate model-runtime
 python -m pip install -r requirements.txt
 python -m pip check

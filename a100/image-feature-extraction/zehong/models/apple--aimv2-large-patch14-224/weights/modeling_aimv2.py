@@ -1,11 +1,12 @@
 from typing import Optional, Tuple, Union
 
 import torch
-from .configuration_aimv2 import AIMv2Config
 from torch import nn
 from torch.nn import functional as F
 from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 from transformers.modeling_utils import PreTrainedModel
+
+from .configuration_aimv2 import AIMv2Config
 
 __all__ = ["AIMv2Model"]
 
@@ -189,4 +190,3 @@ class AIMv2Model(AIMv2PretrainedModel):
             last_hidden_state=x,
             hidden_states=hidden_states,
         )
-

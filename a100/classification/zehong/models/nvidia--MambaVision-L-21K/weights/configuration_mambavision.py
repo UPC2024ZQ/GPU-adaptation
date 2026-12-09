@@ -1,5 +1,6 @@
 from transformers import PretrainedConfig
 
+
 class MambaVisionConfig(PretrainedConfig):
     model_type = "mambavision"
 
@@ -23,6 +24,6 @@ class MambaVisionConfig(PretrainedConfig):
         self.in_dim = in_dim
         self.mlp_ratio = mlp_ratio
         self.drop_path_rate = drop_path_rate
-        self.layer_scale=layer_scale
-        self.layer_scale_conv=layer_scale_conv
+        self.layer_scale = layer_scale
+        self.layer_scale_conv = layer_scale_conv
         super().__init__(**kwargs)

@@ -9,6 +9,14 @@ Model source information follows. https://huggingface.co/bioptimus/H0-mini
 Prepare the checkpoint and configuration files in this model directory. Required files include `weights/config.json`, `weights/model.safetensors`, `weights/pytorch_model.bin`
 Weights, datasets, and run outputs are prepared separately. See [assets.json](assets.json) for the complete asset description.
 
+From this model directory, download the files below at the listed revision using the Hugging Face CLI. Request access to the model first and run `hf auth login`. [Published files](https://huggingface.co/bioptimus/H0-mini/tree/85523298496bd0ec1dc6289563422102f0fbbe15)
+
+```bash
+hf download bioptimus/H0-mini config.json model.safetensors pytorch_model.bin \
+  --revision 85523298496bd0ec1dc6289563422102f0fbbe15 --local-dir weights
+```
+
+
 | Input option | Default location relative to this model |
 | --- | --- |
 | `--weights` | `weights` |
@@ -20,7 +28,7 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 Use Python 3.10.22 and PyTorch `2.6.0+cu124` with an NVIDIA driver compatible with CUDA 12.4. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.10.22 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.10.22 pip -y
 conda activate model-runtime
 python -m pip install -r requirements.txt
 python -m pip check

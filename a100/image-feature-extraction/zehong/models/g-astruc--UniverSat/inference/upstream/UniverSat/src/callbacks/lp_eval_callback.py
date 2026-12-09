@@ -7,10 +7,12 @@ import PIL
 import torch
 import wandb
 from lightning import Callback, LightningModule, Trainer
-
 from src import utils
-from src.models.metrics.LP_SSL import (eval_model_FT, get_dataset_config,
-                                       resolve_lp_eval_model)
+from src.models.metrics.LP_SSL import (
+    eval_model_FT,
+    get_dataset_config,
+    resolve_lp_eval_model,
+)
 from src.utils.slurm_submit import create_and_run_script
 
 log = utils.get_pylogger(__name__)
@@ -46,8 +48,12 @@ class LinearProbeEvalCallback(Callback):
         self._dataset_config_cache: dict[str, list[dict[str, Any]]] = {}
         self._last_trigger_epoch: int | None = None
 
-    def on_validation_epoch_end(self, trainer: Trainer, pl_module: LightningModule) -> None:
-        log.info("Finnished validation epoch, checking if we should run LP evaluation...")
+    def on_validation_epoch_end(
+        self, trainer: Trainer, pl_module: LightningModule
+    ) -> None:
+        log.info(
+            "Finnished validation epoch, checking if we should run LP evaluation..."
+        )
         if not self.enabled or trainer.sanity_checking:
             return
 
@@ -78,11 +84,19 @@ class LinearProbeEvalCallback(Callback):
         world_size = trainer.world_size if trainer.world_size is not None else 1
         global_rank = trainer.global_rank if trainer.global_rank is not None else 0
         rank_dataset_config = [
-            config for i, config in enumerate(dataset_configs) if i % world_size == global_rank
+            config
+            for i, config in enumerate(dataset_configs)
+            if i % world_size == global_rank
         ]
 
         eval_model = resolve_lp_eval_model(pl_module)
-        metrics = eval_model_FT(rank_dataset_config, eval_model, centroid=None, device=pl_module.device, verbose=False)
+        metrics = eval_model_FT(
+            rank_dataset_config,
+            eval_model,
+            centroid=None,
+            device=pl_module.device,
+            verbose=False,
+        )
 
         if torch.distributed.is_available() and torch.distributed.is_initialized():
             metrics_all = [None] * world_size
@@ -116,12 +130,22 @@ class LinearProbeEvalCallback(Callback):
         run_name = self._get_wandb_name(trainer)
         run_id = self._get_wandb_run_id(trainer)
 
-        current_name = (run_name or Path(output_dir).name).replace("/", "_").replace(" ", "_")
+        current_name = (
+            (run_name or Path(output_dir).name).replace("/", "_").replace(" ", "_")
+        )
         job_name = f"{current_name}_eval_e{trainer.current_epoch:03d}"[:120]
         sbatch_dir = Path(output_dir) / "lp_eval" / "sbatch"
         cache_dir = Path(output_dir) / "lp_eval" / "logs"
-        result_path = Path(output_dir) / "lp_eval" / f"epoch_{trainer.current_epoch:03d}_step_{trainer.global_step}_metrics.json"
-        artifact_dir = Path(output_dir) / "lp_eval" / f"epoch_{trainer.current_epoch:03d}_step_{trainer.global_step}_artifacts"
+        result_path = (
+            Path(output_dir)
+            / "lp_eval"
+            / f"epoch_{trainer.current_epoch:03d}_step_{trainer.global_step}_metrics.json"
+        )
+        artifact_dir = (
+            Path(output_dir)
+            / "lp_eval"
+            / f"epoch_{trainer.current_epoch:03d}_step_{trainer.global_step}_artifacts"
+        )
 
         _, submit_output = create_and_run_script(
             sbatch_file_save_dir=str(sbatch_dir),
@@ -130,7 +154,13 @@ class LinearProbeEvalCallback(Callback):
             job_name=job_name,
             run_file=str(run_file),
             account=self.slurm_account or os.getenv("ACCOUNT_NAME"),
-            gpu=(self.slurm_gpu or os.getenv("GPU_TYPE") or os.getenv("SLURM_JOB_GRES", "h100")).split(":")[-1].lower(),
+            gpu=(
+                self.slurm_gpu
+                or os.getenv("GPU_TYPE")
+                or os.getenv("SLURM_JOB_GRES", "h100")
+            )
+            .split(":")[-1]
+            .lower(),
             qos=self.slurm_qos,
             nodes=self.slurm_nodes,
             num_gpus=self.slurm_num_gpus,
@@ -162,15 +192,41 @@ class LinearProbeEvalCallback(Callback):
         scalar_metrics = {}
         for metric_name, metric_value in metrics.items():
             if isinstance(metric_value, torch.Tensor) and metric_value.numel() > 1:
-                if "assignment" in metric_name and self._get_wandb_run(trainer) is not None:
+                if (
+                    "assignment" in metric_name
+                    and self._get_wandb_run(trainer) is not None
+                ):
                     value = metric_value.detach().cpu().numpy()
-                    epoch_column = torch.full((value.shape[0],), trainer.current_epoch).numpy()
+                    epoch_column = torch.full(
+                        (value.shape[0],), trainer.current_epoch
+                    ).numpy()
                     table_value = torch.tensor(value).cpu().numpy()
-                    stacked = list(zip(epoch_column.tolist(), list(range(len(table_value))), table_value.tolist()))
-                    wandb.log({f"val/{metric_name}": wandb.Table(data=stacked, columns=["epoch", "cluster_id", "cluster_assignment"]), "epoch": trainer.current_epoch}, step=trainer.global_step)
+                    stacked = list(
+                        zip(
+                            epoch_column.tolist(),
+                            list(range(len(table_value))),
+                            table_value.tolist(),
+                        )
+                    )
+                    wandb.log(
+                        {
+                            f"val/{metric_name}": wandb.Table(
+                                data=stacked,
+                                columns=["epoch", "cluster_id", "cluster_assignment"],
+                            ),
+                            "epoch": trainer.current_epoch,
+                        },
+                        step=trainer.global_step,
+                    )
             elif isinstance(metric_value, PIL.Image.Image):
                 if self._get_wandb_run(trainer) is not None:
-                    wandb.log({f"val/{metric_name}": wandb.Image(metric_value), "epoch": trainer.current_epoch}, step=trainer.global_step)
+                    wandb.log(
+                        {
+                            f"val/{metric_name}": wandb.Image(metric_value),
+                            "epoch": trainer.current_epoch,
+                        },
+                        step=trainer.global_step,
+                    )
             else:
                 scalar_metrics[f"val/{metric_name}"] = float(metric_value)
 
@@ -187,7 +243,11 @@ class LinearProbeEvalCallback(Callback):
 
     def _build_eval_paths(self, trainer: Trainer) -> tuple[Path, Path, Path]:
         output_dir = Path(trainer.default_root_dir)
-        checkpoint_path = output_dir / "lp_eval" / f"epoch_{trainer.current_epoch:03d}_step_{trainer.global_step}_weights.ckpt"
+        checkpoint_path = (
+            output_dir
+            / "lp_eval"
+            / f"epoch_{trainer.current_epoch:03d}_step_{trainer.global_step}_weights.ckpt"
+        )
         config_path = output_dir / ".hydra" / "config.yaml"
         if not config_path.exists():
             config_path = Path.cwd() / ".hydra" / "config.yaml"
@@ -196,7 +256,10 @@ class LinearProbeEvalCallback(Callback):
     def _should_submit_on_cluster(self) -> bool:
         if not self.submit_on_cluster:
             return False
-        return bool(os.getenv("SLURM_JOB_ID")) or os.getenv("IS_CLUSTER", "").lower() == "true"
+        return (
+            bool(os.getenv("SLURM_JOB_ID"))
+            or os.getenv("IS_CLUSTER", "").lower() == "true"
+        )
 
     def _get_wandb_logger(self, trainer: Trainer):
         for logger in trainer.loggers or []:

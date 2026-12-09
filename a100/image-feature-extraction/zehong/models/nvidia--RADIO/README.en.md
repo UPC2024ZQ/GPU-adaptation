@@ -9,6 +9,14 @@ Model source information follows. https://huggingface.co/nvidia/RADIO
 Prepare the checkpoint and configuration files in this model directory. Required files include `weights/adaptor_base.py`, `weights/adaptor_generic.py`, `weights/adaptor_mlp.py`, `weights/adaptor_registry.py`, `weights/cls_token.py`, `weights/common.py`, `weights/config.json`, `weights/enable_cpe_support.py`, `weights/enable_spectral_reparam.py`, `weights/eradio_model.py`, `weights/extra_timm_models.py`, `weights/hf_model.py`, `weights/input_conditioner.py`, `weights/model.py`, `weights/model.safetensors`, `weights/open_clip_adaptor.py` See assets.json for the remaining files.
 Weights, datasets, and run outputs are prepared separately. See [assets.json](assets.json) for the complete asset description.
 
+From this model directory, download the files below at the listed revision using the Hugging Face CLI. [Published files](https://huggingface.co/nvidia/RADIO/tree/10f0448935988a74dd59b4969ac520dbcd7db293)
+
+```bash
+hf download nvidia/RADIO adaptor_base.py adaptor_generic.py adaptor_mlp.py adaptor_registry.py cls_token.py common.py config.json enable_cpe_support.py enable_spectral_reparam.py eradio_model.py extra_timm_models.py hf_model.py input_conditioner.py model.py model.safetensors open_clip_adaptor.py preprocessor_config.json pytorch_model.bin radio_model.py vit_patch_generator.py vitdet.py \
+  --revision 10f0448935988a74dd59b4969ac520dbcd7db293 --local-dir weights
+```
+
+
 | Input option | Default location relative to this model |
 | --- | --- |
 | `--weights` | `weights` |
@@ -20,7 +28,7 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 Use Python 3.10.22 and PyTorch `2.6.0+cu124` with an NVIDIA driver compatible with CUDA 12.4. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.10.22 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.10.22 pip -y
 conda activate model-runtime
 python -m pip install -r requirements.txt
 python -m pip check

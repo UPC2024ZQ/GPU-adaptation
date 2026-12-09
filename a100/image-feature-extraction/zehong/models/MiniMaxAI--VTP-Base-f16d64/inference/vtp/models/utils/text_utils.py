@@ -2,10 +2,10 @@ import collections.abc
 from itertools import repeat
 from typing import List, Optional, Tuple, Union
 
-import torch
 import numpy as np
-from torch import nn as nn
+import torch
 from torch import _assert
+from torch import nn as nn
 from torchvision.ops.misc import FrozenBatchNorm2d
 
 # useful constants
@@ -19,15 +19,17 @@ INCEPTION_STD = (0.5, 0.5, 0.5)
 # Default name for a weights file hosted on the Huggingface Hub.
 HF_WEIGHTS_NAME = "open_clip_pytorch_model.bin"  # default pytorch pkl
 HF_SAFE_WEIGHTS_NAME = "open_clip_model.safetensors"  # safetensors version
-HF_CONFIG_NAME = 'open_clip_config.json'
+HF_CONFIG_NAME = "open_clip_config.json"
+
 
 def unwrap_model(model):
     """
     Unwraps a model from its DataParallel wrapper if it is wrapped.
     """
-    return model.module if hasattr(model, 'module') else model
+    return model.module if hasattr(model, "module") else model
 
-def freeze_batch_norm_2d(module, module_match={}, name=''):
+
+def freeze_batch_norm_2d(module, module_match={}, name=""):
     """
     Converts all `BatchNorm2d` and `SyncBatchNorm` layers of provided module into `FrozenBatchNorm2d`. If `module` is
     itself an instance of either `BatchNorm2d` or `SyncBatchNorm`, it is converted into `FrozenBatchNorm2d` and
@@ -47,7 +49,9 @@ def freeze_batch_norm_2d(module, module_match={}, name=''):
     is_match = True
     if module_match:
         is_match = name in module_match
-    if is_match and isinstance(module, (nn.modules.batchnorm.BatchNorm2d, nn.modules.batchnorm.SyncBatchNorm)):
+    if is_match and isinstance(
+        module, (nn.modules.batchnorm.BatchNorm2d, nn.modules.batchnorm.SyncBatchNorm)
+    ):
         res = FrozenBatchNorm2d(module.num_features)
         res.num_features = module.num_features
         res.affine = module.affine
@@ -59,7 +63,7 @@ def freeze_batch_norm_2d(module, module_match={}, name=''):
         res.eps = module.eps
     else:
         for child_name, child in module.named_children():
-            full_child_name = '.'.join([name, child_name]) if name else child_name
+            full_child_name = ".".join([name, child_name]) if name else child_name
             new_child = freeze_batch_norm_2d(child, module_match, full_child_name)
             if new_child is not child:
                 res.add_module(child_name, new_child)
@@ -72,6 +76,7 @@ def _ntuple(n):
         if isinstance(x, collections.abc.Iterable):
             return x
         return tuple(repeat(x, n))
+
     return parse
 
 
@@ -81,9 +86,12 @@ to_3tuple = _ntuple(3)
 to_4tuple = _ntuple(4)
 to_ntuple = lambda n, x: _ntuple(n)(x)
 
+
 # Replaces all linear layers with linear_replacement
 # TODO: add int8 support for other linear layers including attn and convnets
-def replace_linear(model, linear_replacement, include_modules=['c_fc', 'c_proj'], copy_weights=True):
+def replace_linear(
+    model, linear_replacement, include_modules=["c_fc", "c_proj"], copy_weights=True
+):
     for name, module in model.named_children():
         if len(list(module.children())) > 0:
             replace_linear(module, linear_replacement, include_modules, copy_weights)
@@ -102,20 +110,21 @@ def replace_linear(model, linear_replacement, include_modules=['c_fc', 'c_proj']
 
     return model
 
+
 def convert_int8_model_to_inference_mode(model):
     for m in model.modules():
-        if hasattr(m, 'prepare_for_eval'):
+        if hasattr(m, "prepare_for_eval"):
             int8_original_dtype = m.weight.dtype
             m.prepare_for_eval()
             m.int8_original_dtype = int8_original_dtype
 
 
 def feature_take_indices(
-        num_features: int,
-        indices: Optional[Union[int, List[int]]] = None,
-        as_set: bool = False,
+    num_features: int,
+    indices: Optional[Union[int, List[int]]] = None,
+    as_set: bool = False,
 ) -> Tuple[List[int], int]:
-    """ Determine the absolute feature indices to 'take' from.
+    """Determine the absolute feature indices to 'take' from.
 
     Note: This function can be called in forward() so must be torchscript compatible,
     which requires some incomplete typing and workaround hacks.
@@ -136,13 +145,19 @@ def feature_take_indices(
 
     if isinstance(indices, int):
         # convert int -> last n indices
-        _assert(0 < indices <= num_features, f'last-n ({indices}) is out of range (1 to {num_features})')
+        _assert(
+            0 < indices <= num_features,
+            f"last-n ({indices}) is out of range (1 to {num_features})",
+        )
         take_indices = [num_features - indices + i for i in range(indices)]
     else:
         take_indices: List[int] = []
         for i in indices:
             idx = num_features + i if i < 0 else i
-            _assert(0 <= idx < num_features, f'feature index {idx} is out of range (0 to {num_features - 1})')
+            _assert(
+                0 <= idx < num_features,
+                f"feature index {idx} is out of range (0 to {num_features - 1})",
+            )
             take_indices.append(idx)
 
     if not torch.jit.is_scripting() and as_set:
@@ -157,6 +172,7 @@ def _out_indices_as_tuple(x: Union[int, Tuple[int, ...]]) -> Tuple[int, ...]:
         return tuple(range(-x, 0))
     return tuple(x)
 
+
 class CosineScheduler(object):
     """
     Cosine annealing scheduler with optional warmup and freeze periods.
@@ -165,7 +181,15 @@ class CosineScheduler(object):
     initial freeze period for stable training.
     """
 
-    def __init__(self, base_value, final_value, total_iters, warmup_iters=0, start_warmup_value=0, freeze_iters=0):
+    def __init__(
+        self,
+        base_value,
+        final_value,
+        total_iters,
+        warmup_iters=0,
+        start_warmup_value=0,
+        freeze_iters=0,
+    ):
         """
         Initialize cosine scheduler.
 
@@ -186,7 +210,9 @@ class CosineScheduler(object):
         warmup_schedule = np.linspace(start_warmup_value, base_value, warmup_iters)
 
         iters = np.arange(total_iters - warmup_iters - freeze_iters)
-        schedule = final_value + 0.5 * (base_value - final_value) * (1 + np.cos(np.pi * iters / len(iters)))
+        schedule = final_value + 0.5 * (base_value - final_value) * (
+            1 + np.cos(np.pi * iters / len(iters))
+        )
         self.schedule = np.concatenate((freeze_schedule, warmup_schedule, schedule))
 
         assert len(self.schedule) == self.total_iters

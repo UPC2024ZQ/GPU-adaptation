@@ -109,9 +109,7 @@ class ImageCollator:
         inputs = self.prepare_batch(list(images))
         tensors = named_inputs(inputs)
         if any(
-            v.device.type != "cpu"
-            or v.ndim < 1
-            or v.shape[0] != len(ids)
+            v.device.type != "cpu" or v.ndim < 1 or v.shape[0] != len(ids)
             for v in tensors.values()
         ):
             raise ValueError(
@@ -156,12 +154,7 @@ def evaluate_model(
     allow_dynamic_shapes=False,
 ):
     """生产使用CUDA/NPU；动态尺寸需显式开启并使用batch_size=1。"""
-    if (
-        batch_size <= 0
-        or num_workers < 0
-        or warmup_steps < 0
-        or prefetch_factor <= 0
-    ):
+    if batch_size <= 0 or num_workers < 0 or warmup_steps < 0 or prefetch_factor <= 0:
         raise ValueError("Invalid batch/workers/warmup/prefetch")
     if allow_dynamic_shapes and batch_size != 1:
         raise ValueError("allow_dynamic_shapes=True requires batch_size=1")
@@ -174,9 +167,7 @@ def evaluate_model(
     if any(p.device != device for p in model.parameters()) or any(
         b.device != device for b in model.buffers()
     ):
-        raise ValueError(
-            "Mixed parameter/buffer devices; no implicit CPU offload"
-        )
+        raise ValueError("Mixed parameter/buffer devices; no implicit CPU offload")
 
     output_dir, bundle_dir = Path(output_dir), Path(bundle_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -189,9 +180,7 @@ def evaluate_model(
         "batch_timings.csv",
     ):
         if (output_dir / name).exists():
-            raise FileExistsError(
-                f"Refusing to overwrite {output_dir / name}"
-            )
+            raise FileExistsError(f"Refusing to overwrite {output_dir / name}")
 
     records = read_manifest(bundle_dir / "input_manifest.jsonl")
     shutil.copyfile(
@@ -225,12 +214,8 @@ def evaluate_model(
     # 记录真实后端开关，不覆盖官方加载/前向的默认策略。
     if device.type == "cuda":
         math = {
-            "matmul_reduced_precision": bool(
-                torch.backends.cuda.matmul.allow_tf32
-            ),
-            "conv_reduced_precision": bool(
-                torch.backends.cudnn.allow_tf32
-            ),
+            "matmul_reduced_precision": bool(torch.backends.cuda.matmul.allow_tf32),
+            "conv_reduced_precision": bool(torch.backends.cudnn.allow_tf32),
         }
     elif device.type == "npu":
         math = {
@@ -246,7 +231,9 @@ def evaluate_model(
     api = (
         torch.cuda
         if device.type == "cuda"
-        else torch.npu if device.type == "npu" else None
+        else torch.npu
+        if device.type == "npu"
+        else None
     )
 
     config = {
@@ -259,16 +246,12 @@ def evaluate_model(
         },
         "dataset": {
             "num_images": len(records),
-            "manifest_sha256": sha256_file(
-                output_dir / "input_manifest.jsonl"
-            ),
+            "manifest_sha256": sha256_file(output_dir / "input_manifest.jsonl"),
         },
         "execution": {
             "device": str(device),
             "precision": precision,
-            "parameter_dtypes": sorted(
-                {str(p.dtype) for p in model.parameters()}
-            ),
+            "parameter_dtypes": sorted({str(p.dtype) for p in model.parameters()}),
             "seed": seed,
             "batch_size": batch_size,
             "warmup_steps": warmup_steps,
@@ -301,10 +284,7 @@ def evaluate_model(
             # 动态尺寸模式仍按原逻辑，仅用首张图片进行预热。
             if warmup_steps:
                 warm, _, _, _ = collator(
-                    [
-                        dataset[i]
-                        for i in range(min(batch_size, len(dataset)))
-                    ]
+                    [dataset[i] for i in range(min(batch_size, len(dataset)))]
                 )
                 warm = _move_inputs(warm, device)
                 for _ in range(warmup_steps):
@@ -345,14 +325,10 @@ def evaluate_model(
                     metadata,
                     shapes,
                     dtypes,
-                ) in enumerate(
-                    tqdm(loader, desc="Extract features", unit="batch")
-                ):
+                ) in enumerate(tqdm(loader, desc="Extract features", unit="batch")):
                     if "input" not in config:
                         config["input"] = {
-                            "shapes": (
-                                None if allow_dynamic_shapes else shapes
-                            ),
+                            "shapes": (None if allow_dynamic_shapes else shapes),
                             "dtypes": dtypes,
                         }
                         if allow_dynamic_shapes:
@@ -365,8 +341,7 @@ def evaluate_model(
                                 }
                             )
                         config["loader"]["observed_input_pinned"] = {
-                            k: v.is_pinned()
-                            for k, v in named_inputs(inputs).items()
+                            k: v.is_pinned() for k, v in named_inputs(inputs).items()
                         }
                     else:
                         # 允许尺寸变化，但仍要求输入名称和dtype一致。
@@ -384,21 +359,14 @@ def evaluate_model(
                             )
 
                     inputs = _move_inputs(inputs, device, non_blocking)
-                    if any(
-                        v.device != device
-                        for v in named_inputs(inputs).values()
-                    ):
-                        raise RuntimeError(
-                            "Model inputs are not on selected device"
-                        )
+                    if any(v.device != device for v in named_inputs(inputs).values()):
+                        raise RuntimeError("Model inputs are not on selected device")
 
                     outputs, seconds = _time_forward(
                         model, inputs, forward_fn, device, precision
                     )
                     raw = select_output(outputs)
-                    description = describe_output(
-                        raw, len(metadata), device
-                    )
+                    description = describe_output(raw, len(metadata), device)
 
                     if "shape" not in config["output"]:
                         config["output"].update(description)
@@ -415,9 +383,7 @@ def evaluate_model(
                     elif any(
                         config["output"][k] != v
                         for k, v in description.items()
-                        if not (
-                            allow_dynamic_shapes and k == "shape"
-                        )
+                        if not (allow_dynamic_shapes and k == "shape")
                     ):
                         raise ValueError(
                             "Dynamic output shape/dtype: "
@@ -444,11 +410,7 @@ def evaluate_model(
                         finite = bool(np.isfinite(array).all())
                         zero = bool(np.all(array == 0))
                         invalid += int(not finite or zero)
-                        path = (
-                            output_dir
-                            / "features"
-                            / f"{row['sample_id']}.npy"
-                        )
+                        path = output_dir / "features" / f"{row['sample_id']}.npy"
                         with path.open("xb") as handle:
                             np.save(
                                 handle,
@@ -461,9 +423,7 @@ def evaluate_model(
 
                         record = {
                             **row,
-                            "feature_file": path.relative_to(
-                                output_dir
-                            ).as_posix(),
+                            "feature_file": path.relative_to(output_dir).as_posix(),
                             "feature_sha256": sha256_file(path),
                             "finite": finite,
                             "zero_output": zero,
@@ -515,12 +475,8 @@ def evaluate_model(
             "performance": {
                 "forward_seconds": forward_seconds,
                 "forward_images_per_second": count / forward_seconds,
-                "forward_mean_ms_per_image": (
-                    forward_seconds * 1000 / count
-                ),
-                "forward_batch_median_ms": float(
-                    np.median(elapsed_batches) * 1000
-                ),
+                "forward_mean_ms_per_image": (forward_seconds * 1000 / count),
+                "forward_batch_median_ms": float(np.median(elapsed_batches) * 1000),
                 "forward_batch_p95_ms": float(
                     np.percentile(elapsed_batches, 95) * 1000
                 ),

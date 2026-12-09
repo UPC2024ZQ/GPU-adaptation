@@ -4,12 +4,11 @@ from typing import Dict, List
 
 import torch
 import torch.nn as nn
-
 from models.networks.encoder.utils.pos_embed import get_coords
 from models.networks.encoder.utils.utils import RMSNorm
 from models.networks.encoder.utils.utils_ViT import (
-    Block,
     ACABlock,
+    Block,
     CrossBlock,
     CrossBlockLearned,
 )
@@ -333,10 +332,7 @@ class UniverSat(nn.Module):
                 else:
                     intermediate_tokens[f"tokens_{modality}"] = token
 
-                if (
-                    drop_modalities
-                    and proba_drop[count] < self.proba_drop_modalities
-                ):
+                if drop_modalities and proba_drop[count] < self.proba_drop_modalities:
                     continue
 
                 tokens.append(token)

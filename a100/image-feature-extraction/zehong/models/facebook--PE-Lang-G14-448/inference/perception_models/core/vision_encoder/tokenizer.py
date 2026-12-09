@@ -1,4 +1,4 @@
-""" CLIP tokenizer
+"""CLIP tokenizer
 
 Copied from https://github.com/openai/CLIP. Originally MIT License, Copyright (c) 2021 OpenAI.
 """
@@ -326,7 +326,6 @@ def simple_mask_tokenize(
         result[i, : len(tokens)] = torch.tensor(tokens)
 
     return result
-
 
 
 def get_reduction_mask_fn(type: str):

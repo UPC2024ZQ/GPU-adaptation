@@ -1,8 +1,11 @@
-from transformers import PretrainedConfig, AutoConfig
 from typing import List, Optional
+
+from transformers import PretrainedConfig
+
 
 class SPIDERPatchConfig(PretrainedConfig):
     model_type = "SPIDERPatchClassifier"
+
     def __init__(
         self,
         vocab_size: int = 1,
@@ -22,7 +25,7 @@ class SPIDERPatchConfig(PretrainedConfig):
     ):
         """
         Custom configuration for SPIDERPatchClassifier.
-        
+
         Args:
             vocab_size (int): Dummy vocab size since token embeddings are unused.
             hidden_size (int): Hidden size for the transformer encoder.
@@ -38,9 +41,7 @@ class SPIDERPatchConfig(PretrainedConfig):
             image_size (int): Patch size for the input images.
             class_names (Optional[List[str]]): List of class names mapping label indices to strings.
         """
-        super().__init__(
-            **kwargs
-            )
+        super().__init__(**kwargs)
         self.vocab_size = vocab_size
         self.hidden_size = hidden_size
         self.num_hidden_layers = num_hidden_layers

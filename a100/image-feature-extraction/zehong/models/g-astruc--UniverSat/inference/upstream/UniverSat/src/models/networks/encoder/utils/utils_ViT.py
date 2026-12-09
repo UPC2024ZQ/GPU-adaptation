@@ -6,11 +6,9 @@ import torch
 import torch._dynamo
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.jit import Final
-
 from models.networks.encoder.utils.pos_embed import get_coords
 from models.networks.encoder.utils.utils import DropPath, matching_grids
-
+from torch.jit import Final
 
 # Maximum batch size per scaled_dot_product_attention call. The fused
 # (flash / memory-efficient) kernels have a grid limit on the batch dimension;
@@ -32,9 +30,15 @@ def fused_sdpa(q, k, v, attn_mask=None):
         return F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
     out = []
     for i in range(0, B, _SDPA_MAX_BATCH):
-        m = attn_mask[i:i + _SDPA_MAX_BATCH] if attn_mask is not None else None
-        out.append(F.scaled_dot_product_attention(
-            q[i:i + _SDPA_MAX_BATCH], k[i:i + _SDPA_MAX_BATCH], v[i:i + _SDPA_MAX_BATCH], attn_mask=m))
+        m = attn_mask[i : i + _SDPA_MAX_BATCH] if attn_mask is not None else None
+        out.append(
+            F.scaled_dot_product_attention(
+                q[i : i + _SDPA_MAX_BATCH],
+                k[i : i + _SDPA_MAX_BATCH],
+                v[i : i + _SDPA_MAX_BATCH],
+                attn_mask=m,
+            )
+        )
     return torch.cat(out, dim=0)
 
 
@@ -42,25 +46,25 @@ class Attention(nn.Module):
     fused_attn: Final[bool]
 
     def __init__(
-            self,
-            dim,
-            num_heads=8,
-            qkv_bias=False,
-            qk_norm=False,
-            attn_drop=0.,
-            proj_drop=0.,
-            norm_layer=nn.LayerNorm,
-            n_modalities=1,
-            n_registers=1,
-            RoPe_2D=False,
-            gating=False,
-        ):
+        self,
+        dim,
+        num_heads=8,
+        qkv_bias=False,
+        qk_norm=False,
+        attn_drop=0.0,
+        proj_drop=0.0,
+        norm_layer=nn.LayerNorm,
+        n_modalities=1,
+        n_registers=1,
+        RoPe_2D=False,
+        gating=False,
+    ):
         super().__init__()
-        assert dim % num_heads == 0, 'dim should be divisible by num_heads'
+        assert dim % num_heads == 0, "dim should be divisible by num_heads"
         self.num_heads = num_heads
         self.gating = gating
         self.head_dim = dim // num_heads
-        self.scale = self.head_dim ** -0.5
+        self.scale = self.head_dim**-0.5
         self.n_modalities = n_modalities
         self.n_registers = n_registers
         self.q_norm = norm_layer(dim // num_heads)
@@ -84,25 +88,31 @@ class Attention(nn.Module):
         self._device_weight_init()
 
     def _device_weight_init(self):
-        nn.init.kaiming_normal_(self.wq.weight, nonlinearity='relu')
-        nn.init.kaiming_normal_(self.wk.weight, nonlinearity='relu')
-        nn.init.kaiming_normal_(self.wv.weight, nonlinearity='relu')
+        nn.init.kaiming_normal_(self.wq.weight, nonlinearity="relu")
+        nn.init.kaiming_normal_(self.wk.weight, nonlinearity="relu")
+        nn.init.kaiming_normal_(self.wv.weight, nonlinearity="relu")
 
     def forward(self, x, coords):
         B, N, C = x.shape
 
         if self.gating:
             q = self.wq(x).view(B, N, self.num_heads, -1)
-            q, gate_score = torch.split(q, [C // self.num_heads, C // self.num_heads], dim=-1)
+            q, gate_score = torch.split(
+                q, [C // self.num_heads, C // self.num_heads], dim=-1
+            )
             gate_score = gate_score.reshape(B, N, -1, C // self.num_heads)
             q = q.reshape(B, N, -1, C // self.num_heads)
         else:
             q = self.wq(x).reshape(B, N, self.num_heads, C // self.num_heads)
-        
+
         q = self.q_norm(q)
-        
+
         k = self.k_norm(self.wk(x).reshape(B, N, self.num_heads, C // self.num_heads))
-        v = self.wv(x).reshape(B, N, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3)
+        v = (
+            self.wv(x)
+            .reshape(B, N, self.num_heads, C // self.num_heads)
+            .permute(0, 2, 1, 3)
+        )
 
         if coords is not None:
             if self.RoPe_2D:
@@ -126,23 +136,24 @@ class Attention(nn.Module):
         x = self.proj_drop(x)
         return x
 
+
 class Block(nn.Module):
     def __init__(
-            self,
-            dim,
-            num_heads,
-            mlp_ratio=4.,
-            qkv_bias=False,
-            qk_norm=False,
-            proj_drop=0.,
-            attn_drop=0.,
-            drop_path=0.,
-            act_layer=nn.GELU,
-            norm_layer=nn.LayerNorm,
-            n_modalities=1,
-            n_registers=1,
-            RoPe_2D=True,
-            gating=False
+        self,
+        dim,
+        num_heads,
+        mlp_ratio=4.0,
+        qkv_bias=False,
+        qk_norm=False,
+        proj_drop=0.0,
+        attn_drop=0.0,
+        drop_path=0.0,
+        act_layer=nn.GELU,
+        norm_layer=nn.LayerNorm,
+        n_modalities=1,
+        n_registers=1,
+        RoPe_2D=True,
+        gating=False,
     ):
         super().__init__()
         self.norm1 = norm_layer(dim)
@@ -157,9 +168,9 @@ class Block(nn.Module):
             n_modalities=n_modalities,
             n_registers=n_registers,
             RoPe_2D=RoPe_2D,
-            gating=gating
+            gating=gating,
         )
-        self.drop_path1 = DropPath(drop_path) if drop_path > 0. else nn.Identity()
+        self.drop_path1 = DropPath(drop_path) if drop_path > 0.0 else nn.Identity()
 
         self.norm2 = norm_layer(dim)
         self.mlp = Mlp(
@@ -168,35 +179,38 @@ class Block(nn.Module):
             act_layer=act_layer,
             drop=proj_drop,
         )
-        self.drop_path2 = DropPath(drop_path) if drop_path > 0. else nn.Identity()
-        self.gamma_1 = nn.Parameter(1e-6 * torch.ones(dim)) # On commence très petit
-        self.gamma_2 = nn.Parameter(1e-6 * torch.ones(dim)) # On commence très petit
+        self.drop_path2 = DropPath(drop_path) if drop_path > 0.0 else nn.Identity()
+        self.gamma_1 = nn.Parameter(1e-6 * torch.ones(dim))  # On commence très petit
+        self.gamma_2 = nn.Parameter(1e-6 * torch.ones(dim))  # On commence très petit
 
     def forward(self, x, coords=None):
         x = x + self.drop_path1(self.gamma_1 * self.attn(self.norm1(x), coords))
         x = x + self.drop_path2(self.gamma_2 * self.mlp(self.norm2(x)))
         return x
 
+
 class ACAttention(nn.Module):
     fused_attn: Final[bool]
 
     def __init__(
-            self,
-            dim,
-            num_heads=8,
-            qkv_bias=False,
-            qk_norm=False,
-            attn_drop=0.,
-            proj_drop=0.,
-            norm_layer=nn.LayerNorm,
-            n_queries=1,
-            expand_dim=1,
-            max_seq_len=750,
-            RoPe=None,
-            gating=False
-        ):
+        self,
+        dim,
+        num_heads=8,
+        qkv_bias=False,
+        qk_norm=False,
+        attn_drop=0.0,
+        proj_drop=0.0,
+        norm_layer=nn.LayerNorm,
+        n_queries=1,
+        expand_dim=1,
+        max_seq_len=750,
+        RoPe=None,
+        gating=False,
+    ):
         super().__init__()
-        assert dim % num_heads == 0, f'dim({dim}) should be divisible by num_heads({num_heads})'
+        assert dim % num_heads == 0, (
+            f"dim({dim}) should be divisible by num_heads({num_heads})"
+        )
         self.num_heads = num_heads
         self.head_dim = dim // num_heads
         self.expand_dim = expand_dim
@@ -226,22 +240,32 @@ class ACAttention(nn.Module):
         self._device_weight_init()
 
     def _device_weight_init(self):
-        nn.init.kaiming_normal_(self.wq.weight, nonlinearity='relu')
-        nn.init.kaiming_normal_(self.wk.weight, nonlinearity='relu')
-        nn.init.kaiming_normal_(self.wv.weight, nonlinearity='relu')
+        nn.init.kaiming_normal_(self.wq.weight, nonlinearity="relu")
+        nn.init.kaiming_normal_(self.wk.weight, nonlinearity="relu")
+        nn.init.kaiming_normal_(self.wv.weight, nonlinearity="relu")
 
     def get_qkv(self, x):
         B, N, C = x.shape
         C = C * self.expand_dim
-        if N == 1: # if there is only one patch, we don't need to attend
+        if N == 1:  # if there is only one patch, we don't need to attend
             return self.wv(x)
-        
-        q = torch.cat([torch.mean(x, dim=1).unsqueeze(1), torch.max(x, dim=1).values.unsqueeze(1)], dim=2)
-        
+
+        q = torch.cat(
+            [
+                torch.mean(x, dim=1).unsqueeze(1),
+                torch.max(x, dim=1).values.unsqueeze(1),
+            ],
+            dim=2,
+        )
+
         if self.gating:
             q = self.wq(q).view(B, self.n_queries, self.num_heads, -1)
-            q, gate_score = torch.split(q, [C // self.num_heads, C // self.num_heads], dim=-1)
-            gate_score = gate_score.reshape(B, self.n_queries, self.num_heads, C // self.num_heads)
+            q, gate_score = torch.split(
+                q, [C // self.num_heads, C // self.num_heads], dim=-1
+            )
+            gate_score = gate_score.reshape(
+                B, self.n_queries, self.num_heads, C // self.num_heads
+            )
             q = q.reshape(B, self.n_queries, self.num_heads, C // self.num_heads)
         else:
             q = self.wq(q).view(B, self.n_queries, self.num_heads, C // self.num_heads)
@@ -249,12 +273,15 @@ class ACAttention(nn.Module):
         q = self.q_norm(q)
 
         k = self.k_norm(self.wk(x).reshape(B, N, self.num_heads, C // self.num_heads))
-        v = self.wv(x).reshape(B, N, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3)
-        
+        v = (
+            self.wv(x)
+            .reshape(B, N, self.num_heads, C // self.num_heads)
+            .permute(0, 2, 1, 3)
+        )
+
         if self.gating:
             return q, k, v, gate_score
         return q, k, v
-
 
     def apply_rope(self, q, k, coords):
         if self.RoPe == "2D":
@@ -272,23 +299,20 @@ class ACAttention(nn.Module):
         B, N, C = x.shape
         C = C * self.expand_dim
 
-        if N == 1: # if there is only one patch, we don't need to attend
+        if N == 1:  # if there is only one patch, we don't need to attend
             return self.wv(x)
 
         if self.gating:
             q, k, v, gate_score = self.get_qkv(x)
         else:
-            q,k,v = self.get_qkv(x)
+            q, k, v = self.get_qkv(x)
 
-        q,k = self.apply_rope(q, k, coords)
+        q, k = self.apply_rope(q, k, coords)
 
         use_single_query_reduction = (
             q.shape[-2] == 1
             and not return_attn
-            and (
-                torch._dynamo.is_compiling()
-                or not self.training
-            )
+            and (torch._dynamo.is_compiling() or not self.training)
         )
         if use_single_query_reduction:
             # UPE creates very large batches of independent, single-query
@@ -297,18 +321,16 @@ class ACAttention(nn.Module):
             attn = (q * k).sum(dim=-1).unsqueeze(-2) * self.scale
             attn = attn.softmax(dim=-1)
             attn = self.attn_drop(attn)
-            x = (
-                attn.transpose(-2, -1) * v
-            ).sum(dim=-2, keepdim=True)
+            x = (attn.transpose(-2, -1) * v).sum(dim=-2, keepdim=True)
         elif not return_attn:
             x = fused_sdpa(q, k, v)
         else:
             attn = (q @ k.transpose(-2, -1)) * self.scale
             attn = attn.softmax(dim=-1)
             attn = self.attn_drop(attn)
-            x = (attn @ v)
-            
-        x = x.transpose(1, 2).contiguous() 
+            x = attn @ v
+
+        x = x.transpose(1, 2).contiguous()
         if self.gating:
             x = x * torch.sigmoid(gate_score)
 
@@ -317,24 +339,25 @@ class ACAttention(nn.Module):
             return x, attn
         return x
 
+
 class ACABlock(nn.Module):
     def __init__(
-            self,
-            dim,
-            num_heads,
-            mlp_ratio=4.,
-            qkv_bias=False,
-            qk_norm=False,
-            proj_drop=0.,
-            attn_drop=0.,
-            drop_path=0.,
-            act_layer=nn.GELU,
-            norm_layer=nn.LayerNorm,
-            n_queries=1,
-            expand_dim=1,
-            RoPe=None,
-            max_seq_len=750,
-            gating=False
+        self,
+        dim,
+        num_heads,
+        mlp_ratio=4.0,
+        qkv_bias=False,
+        qk_norm=False,
+        proj_drop=0.0,
+        attn_drop=0.0,
+        drop_path=0.0,
+        act_layer=nn.GELU,
+        norm_layer=nn.LayerNorm,
+        n_queries=1,
+        expand_dim=1,
+        RoPe=None,
+        max_seq_len=750,
+        gating=False,
     ):
         super().__init__()
         self.norm1 = norm_layer(dim)
@@ -350,9 +373,9 @@ class ACABlock(nn.Module):
             expand_dim=expand_dim,
             RoPe=RoPe,
             max_seq_len=max_seq_len,
-            gating=gating
+            gating=gating,
         )
-        self.drop_path1 = DropPath(drop_path) if drop_path > 0. else nn.Identity()
+        self.drop_path1 = DropPath(drop_path) if drop_path > 0.0 else nn.Identity()
 
         self.expand_dim = expand_dim
 
@@ -365,18 +388,35 @@ class ACABlock(nn.Module):
             act_layer=act_layer,
             drop=proj_drop,
         )
-        self.drop_path2 = DropPath(drop_path) if drop_path > 0. else nn.Identity()
+        self.drop_path2 = DropPath(drop_path) if drop_path > 0.0 else nn.Identity()
 
-        self.gamma_1 = nn.Parameter(1e-6 * torch.ones(dim)) # On commence très petit
-        self.gamma_2 = nn.Parameter(1e-6 * torch.ones(dim)) # On commence très petit
+        self.gamma_1 = nn.Parameter(1e-6 * torch.ones(dim))  # On commence très petit
+        self.gamma_2 = nn.Parameter(1e-6 * torch.ones(dim))  # On commence très petit
 
     def forward(self, x, coords=None):
         if self.expand_dim == 2:
-            res = torch.cat([x.mean(dim=1).unsqueeze(1), x.max(dim=1).values.unsqueeze(1)], dim=2)
+            res = torch.cat(
+                [x.mean(dim=1).unsqueeze(1), x.max(dim=1).values.unsqueeze(1)], dim=2
+            )
         elif self.expand_dim == 4:
-            res = torch.cat([x.mean(dim=1).unsqueeze(1), x.min(dim=1).values.unsqueeze(1), x.max(dim=1).values.unsqueeze(1), x.std(dim=1).unsqueeze(1)], dim=2)
+            res = torch.cat(
+                [
+                    x.mean(dim=1).unsqueeze(1),
+                    x.min(dim=1).values.unsqueeze(1),
+                    x.max(dim=1).values.unsqueeze(1),
+                    x.std(dim=1).unsqueeze(1),
+                ],
+                dim=2,
+            )
         elif self.expand_dim == 3:
-            res = torch.cat([x.mean(dim=1).unsqueeze(1), x.min(dim=1).values.unsqueeze(1), x.max(dim=1).values.unsqueeze(1)], dim=2)
+            res = torch.cat(
+                [
+                    x.mean(dim=1).unsqueeze(1),
+                    x.min(dim=1).values.unsqueeze(1),
+                    x.max(dim=1).values.unsqueeze(1),
+                ],
+                dim=2,
+            )
         else:
             res = x.max(dim=1).values.unsqueeze(1)
 
@@ -386,13 +426,23 @@ class ACABlock(nn.Module):
 
 
 class CrossAttention(nn.Module):
-    def __init__(self, dim, num_heads=8, qkv_bias=None, qk_scale=None, attn_drop=0., proj_drop=0., norm_layer=nn.LayerNorm, gating=False):
+    def __init__(
+        self,
+        dim,
+        num_heads=8,
+        qkv_bias=None,
+        qk_scale=None,
+        attn_drop=0.0,
+        proj_drop=0.0,
+        norm_layer=nn.LayerNorm,
+        gating=False,
+    ):
         super().__init__()
         self.num_heads = num_heads
         self.gating = gating
         head_dim = dim // num_heads
         self.scale = qk_scale or (head_dim) ** -0.5
-        
+
         self.q_norm = norm_layer(dim // num_heads)
         self.k_norm = norm_layer(dim // num_heads)
 
@@ -411,53 +461,82 @@ class CrossAttention(nn.Module):
         self._device_weight_init()
 
     def _device_weight_init(self):
-        nn.init.kaiming_normal_(self.wq.weight, nonlinearity='relu')
+        nn.init.kaiming_normal_(self.wq.weight, nonlinearity="relu")
         self.wq.weight.data.mul_(0.1)
         if self.wq.bias is not None:
             self.wq.bias.data.fill_(1)
-        nn.init.kaiming_normal_(self.wk.weight, nonlinearity='relu')
+        nn.init.kaiming_normal_(self.wk.weight, nonlinearity="relu")
         self.wk.weight.data.mul_(0.1)
         if self.wk.bias is not None:
             self.wk.bias.data.fill_(1)
-        nn.init.kaiming_normal_(self.wv.weight, nonlinearity='relu')
-        self.wv.weight.data.copy_(torch.eye(self.wv.weight.shape[0], self.wv.weight.shape[1]))
+        nn.init.kaiming_normal_(self.wv.weight, nonlinearity="relu")
+        self.wv.weight.data.copy_(
+            torch.eye(self.wv.weight.shape[0], self.wv.weight.shape[1])
+        )
         if self.wv.bias is not None:
             self.wv.bias.data.zero_()
         nn.init.eye_(self.proj.weight)
         self.proj.bias.data.zero_()
 
-
-    def forward(self, q, coords_q, kv, coords_kv, n_registers, n_registers_q, n_modalities, masking=False):
+    def forward(
+        self,
+        q,
+        coords_q,
+        kv,
+        coords_kv,
+        n_registers,
+        n_registers_q,
+        n_modalities,
+        masking=False,
+    ):
         B, Nkv, C = kv.shape
         B, Nq, C = q.shape
-        size_q = int((Nq - n_registers_q) ** .5)
-        size_kv = int((Nkv // n_modalities - n_registers) ** .5)
+        size_q = int((Nq - n_registers_q) ** 0.5)
+        size_kv = int((Nkv // n_modalities - n_registers) ** 0.5)
 
         if self.gating:
             q = self.wq(q).view(B, Nq, self.num_heads, -1)
-            q, gate_score = torch.split(q, [C // self.num_heads, C // self.num_heads], dim=-1)
+            q, gate_score = torch.split(
+                q, [C // self.num_heads, C // self.num_heads], dim=-1
+            )
             gate_score = gate_score.reshape(B, Nq, self.num_heads, C // self.num_heads)
-            q = q.reshape(B, Nq, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3)
+            q = q.reshape(B, Nq, self.num_heads, C // self.num_heads).permute(
+                0, 2, 1, 3
+            )
         else:
-            q = self.wq(q).reshape(B, Nq, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3)
-        
+            q = (
+                self.wq(q)
+                .reshape(B, Nq, self.num_heads, C // self.num_heads)
+                .permute(0, 2, 1, 3)
+            )
+
         q = self.q_norm(q)
-        k = self.k_norm(self.wk(kv).reshape(B, Nkv, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3))
-        v = self.wv(kv).reshape(B, Nkv, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3)
+        k = self.k_norm(
+            self.wk(kv)
+            .reshape(B, Nkv, self.num_heads, C // self.num_heads)
+            .permute(0, 2, 1, 3)
+        )
+        v = (
+            self.wv(kv)
+            .reshape(B, Nkv, self.num_heads, C // self.num_heads)
+            .permute(0, 2, 1, 3)
+        )
 
         q = self.rope(q, coords_q[:, None, :, :])
         k = self.rope(k, coords_kv[:, None, :, :])
 
         if masking:
-            attn_mask = matching_grids(size_q, size_kv, n_registers=n_registers, n_registers_q=n_registers_q).to(q.device)
+            attn_mask = matching_grids(
+                size_q, size_kv, n_registers=n_registers, n_registers_q=n_registers_q
+            ).to(q.device)
             attn_mask = attn_mask.repeat(1, n_modalities).repeat(B, 1, 1)
         else:
             attn_mask = None
 
         x = fused_sdpa(q, k, v, attn_mask=attn_mask)
-            
+
         x = x.transpose(1, 2).contiguous()
-        
+
         if self.gating:
             x = x * torch.sigmoid(gate_score)
 
@@ -466,14 +545,36 @@ class CrossAttention(nn.Module):
         x = self.proj_drop(x)
         return x
 
+
 class CrossBlockLearned(nn.Module):
-    def __init__(self, dim, num_heads, mlp_ratio=4., qkv_bias=None, qk_scale=None, drop=0., attn_drop=0.,
-                 drop_path=0., act_layer=nn.GELU, norm_layer=nn.LayerNorm, n_registers=4, gating=False):
+    def __init__(
+        self,
+        dim,
+        num_heads,
+        mlp_ratio=4.0,
+        qkv_bias=None,
+        qk_scale=None,
+        drop=0.0,
+        attn_drop=0.0,
+        drop_path=0.0,
+        act_layer=nn.GELU,
+        norm_layer=nn.LayerNorm,
+        n_registers=4,
+        gating=False,
+    ):
         super().__init__()
         self.norm_kv = norm_layer(dim)
         self.norm_q = norm_layer(dim)
-        self.attn = CrossAttention(dim, num_heads=num_heads, qkv_bias=qkv_bias, qk_scale=qk_scale,
-                                         attn_drop=attn_drop, proj_drop=drop, norm_layer=norm_layer, gating=gating)
+        self.attn = CrossAttention(
+            dim,
+            num_heads=num_heads,
+            qkv_bias=qkv_bias,
+            qk_scale=qk_scale,
+            attn_drop=attn_drop,
+            proj_drop=drop,
+            norm_layer=norm_layer,
+            gating=gating,
+        )
         self.q_learned = nn.Parameter(torch.empty(1, 1, dim))
 
         self.n_registers = n_registers
@@ -482,55 +583,107 @@ class CrossBlockLearned(nn.Module):
 
         self.dim = dim
 
-        self.drop_path = DropPath(drop_path) if drop_path > 0. else nn.Identity()
+        self.drop_path = DropPath(drop_path) if drop_path > 0.0 else nn.Identity()
         self.norm2 = norm_layer(dim)
-        self.mlp = Mlp(in_features=dim, hidden_features=int(dim * mlp_ratio), act_layer=act_layer, drop=drop)
+        self.mlp = Mlp(
+            in_features=dim,
+            hidden_features=int(dim * mlp_ratio),
+            act_layer=act_layer,
+            drop=drop,
+        )
 
-    def forward(self, kv, coords_kv, n_registers, n_modalities, grid_size, mask_out=None):
+    def forward(
+        self, kv, coords_kv, n_registers, n_modalities, grid_size, mask_out=None
+    ):
         q_ = torch.max(kv, dim=1).values.unsqueeze(1)
         q = q_.expand(-1, grid_size, -1)
 
         if self.n_registers > 0:
-            q = torch.cat((self.registers.repeat(kv.shape[0],1,1), q), dim=1)
-        coords_q = get_coords(q, int(grid_size ** 0.5), 1, self.n_registers, res=1)
-        x = self.drop_path(self.attn(self.norm_q(q), coords_q, self.norm_kv(kv), coords_kv, n_registers,
-                                          self.n_registers, n_modalities))
+            q = torch.cat((self.registers.repeat(kv.shape[0], 1, 1), q), dim=1)
+        coords_q = get_coords(q, int(grid_size**0.5), 1, self.n_registers, res=1)
+        x = self.drop_path(
+            self.attn(
+                self.norm_q(q),
+                coords_q,
+                self.norm_kv(kv),
+                coords_kv,
+                n_registers,
+                self.n_registers,
+                n_modalities,
+            )
+        )
         x = x + self.drop_path(self.mlp(self.norm2(x)))
         return x
 
+
 class CrossBlock(nn.Module):
-    def __init__(self, dim, num_heads, mlp_ratio=4., qkv_bias=None, qk_scale=None, drop=0., attn_drop=0.,
-                 drop_path=0., act_layer=nn.GELU, norm_layer=nn.LayerNorm, gating=False):
+    def __init__(
+        self,
+        dim,
+        num_heads,
+        mlp_ratio=4.0,
+        qkv_bias=None,
+        qk_scale=None,
+        drop=0.0,
+        attn_drop=0.0,
+        drop_path=0.0,
+        act_layer=nn.GELU,
+        norm_layer=nn.LayerNorm,
+        gating=False,
+    ):
         super().__init__()
         self.norm_q = norm_layer(dim)
         self.norm_kv = norm_layer(dim)
-        self.attn = CrossAttention(dim, num_heads=num_heads, qkv_bias=qkv_bias, qk_scale=qk_scale,
-                                         attn_drop=attn_drop, proj_drop=drop, gating=gating)
+        self.attn = CrossAttention(
+            dim,
+            num_heads=num_heads,
+            qkv_bias=qkv_bias,
+            qk_scale=qk_scale,
+            attn_drop=attn_drop,
+            proj_drop=drop,
+            gating=gating,
+        )
 
-        self.drop_path = DropPath(drop_path) if drop_path > 0. else nn.Identity()
+        self.drop_path = DropPath(drop_path) if drop_path > 0.0 else nn.Identity()
         self.norm2 = norm_layer(dim)
-        self.mlp = Mlp(in_features=dim, hidden_features=int(dim * mlp_ratio), act_layer=act_layer, drop=drop)
+        self.mlp = Mlp(
+            in_features=dim,
+            hidden_features=int(dim * mlp_ratio),
+            act_layer=act_layer,
+            drop=drop,
+        )
 
-    def forward(self, q, coords_q, kv, coords_kv, n_registers, n_registers_q, n_modalities):
-        x = q + self.drop_path(self.attn(self.norm_q(q), coords_q, self.norm_kv(kv), coords_kv,
-                                     n_registers, n_registers_q, n_modalities))
+    def forward(
+        self, q, coords_q, kv, coords_kv, n_registers, n_registers_q, n_modalities
+    ):
+        x = q + self.drop_path(
+            self.attn(
+                self.norm_q(q),
+                coords_q,
+                self.norm_kv(kv),
+                coords_kv,
+                n_registers,
+                n_registers_q,
+                n_modalities,
+            )
+        )
         x = x + self.drop_path(self.mlp(self.norm2(x)))
         return x
 
 
 class Mlp(nn.Module):
-    """ MLP as used in Vision Transformer, MLP-Mixer and related networks
-    """
+    """MLP as used in Vision Transformer, MLP-Mixer and related networks"""
+
     def __init__(
-            self,
-            in_features,
-            hidden_features=None,
-            out_features=None,
-            act_layer=nn.GELU,
-            norm_layer=None,
-            bias=True,
-            drop=0.,
-            use_conv=False,
+        self,
+        in_features,
+        hidden_features=None,
+        out_features=None,
+        act_layer=nn.GELU,
+        norm_layer=None,
+        bias=True,
+        drop=0.0,
+        use_conv=False,
     ):
         super().__init__()
         out_features = out_features or in_features
@@ -542,18 +695,22 @@ class Mlp(nn.Module):
         self.fc1 = nn.Linear(in_features, hidden_features, bias=bias[0])
         self.act = act_layer()
         self.drop1 = nn.Dropout(drop_probs[0])
-        self.norm = norm_layer(hidden_features) if norm_layer is not None else nn.Identity()
+        self.norm = (
+            norm_layer(hidden_features) if norm_layer is not None else nn.Identity()
+        )
         self.fc2 = nn.Linear(hidden_features, out_features, bias=bias[1])
         self.drop2 = nn.Dropout(drop_probs[1])
 
     def forward(self, x):
         # if x to big and not training, do in chunks to save memory
         if x.numel() > 2**24 and not torch.is_grad_enabled:
-            chunk_size = 2**24 // (x.numel() // x.shape[0]) # keep approx 1G elements per chunk
+            chunk_size = 2**24 // (
+                x.numel() // x.shape[0]
+            )  # keep approx 1G elements per chunk
             x_chunks = []
             print(f"MLP chunking with {x.shape=} and {chunk_size=}")
             for i in range(0, len(x), chunk_size):
-                x_chunk = x[i:i+chunk_size]
+                x_chunk = x[i : i + chunk_size]
                 x_chunk = self.fc1(x_chunk)
                 x_chunk = self.act(x_chunk)
                 x_chunk = self.drop1(x_chunk)
@@ -572,13 +729,16 @@ class Mlp(nn.Module):
         x = self.drop2(x)
         return x
 
+
 # From PyTorch internals
 def _ntuple(n):
     def parse(x):
         if isinstance(x, collections.abc.Iterable) and not isinstance(x, str):
             return tuple(x)
         return tuple(repeat(x, n))
+
     return parse
+
 
 class Rope1D(nn.Module):
     """
@@ -641,7 +801,9 @@ class Rope1D(nn.Module):
         cache = torch.stack([torch.cos(idx_theta), torch.sin(idx_theta)], dim=-1)
         self.register_buffer("cache", cache, persistent=False)
 
-    def forward(self, x: torch.Tensor, *, input_pos: Optional[torch.Tensor] = None) -> torch.Tensor:
+    def forward(
+        self, x: torch.Tensor, *, input_pos: Optional[torch.Tensor] = None
+    ) -> torch.Tensor:
         """
         Args:
             x (Tensor): input tensor with shape
@@ -696,10 +858,12 @@ class Rope1D(nn.Module):
         # tensor has shape [b, s, n_h, h_d]
         x_out = x_out.flatten(3)
         return x_out.type_as(x)
-    
+
+
 def rotate_half_2d(x):
     x1, x2, x3, x4 = x.chunk(4, dim=-1)
     return torch.cat((-x2, x1, -x4, x3), dim=-1)
+
 
 class Rope2D(nn.Module):
     def __init__(
@@ -717,7 +881,9 @@ class Rope2D(nn.Module):
 
     def _device_weight_init(self):
         # Create freqs in 1d
-        freqs_1d = self.max_freq * (self.max_freq / self.min_freq) ** torch.linspace(0, -1, self.dim // 4)
+        freqs_1d = self.max_freq * (self.max_freq / self.min_freq) ** torch.linspace(
+            0, -1, self.dim // 4
+        )
         # duplicate freqs for rotation pairs of channels
         freqs_1d = torch.cat([freqs_1d, freqs_1d])
         # First half of channels do x, second half do y
@@ -729,6 +895,9 @@ class Rope2D(nn.Module):
 
     def forward(self, x, coords, norm_coords=False):
         if norm_coords:
-            coords = (coords - coords.amin(dim=(1,2), keepdim=True)) / (coords.amax(dim=(1,2), keepdim=True) - coords.amin(dim=(1,2), keepdim=True))
+            coords = (coords - coords.amin(dim=(1, 2), keepdim=True)) / (
+                coords.amax(dim=(1, 2), keepdim=True)
+                - coords.amin(dim=(1, 2), keepdim=True)
+            )
         angle = coords @ self.freqs
         return x * angle.cos() + rotate_half_2d(x) * angle.sin()

@@ -9,6 +9,14 @@ Model source information follows. https://huggingface.co/histai/SPIDER-thorax-mo
 Prepare the checkpoint and configuration files in this model directory. Required files include `weights/config.json`, `weights/configuration_spider.py`, `weights/model.safetensors`, `weights/modeling_spider.py`, `weights/preprocessor_config.json`
 Weights, datasets, and run outputs are prepared separately. See [assets.json](assets.json) for the complete asset description.
 
+From this model directory, download the files below at the listed revision using the Hugging Face CLI. Request access to the model first and run `hf auth login`. [Published files](https://huggingface.co/histai/SPIDER-thorax-model/tree/00521ebe3c1972e983b0c47f9920dd011d67ee82)
+
+```bash
+hf download histai/SPIDER-thorax-model config.json configuration_spider.py model.safetensors modeling_spider.py preprocessor_config.json \
+  --revision 00521ebe3c1972e983b0c47f9920dd011d67ee82 --local-dir weights
+```
+
+
 | Input option | Default location relative to this model |
 | --- | --- |
 | `--weights` | `weights` |
@@ -23,7 +31,7 @@ Prepare the matching dataset and the histai/hibou-L snapshot under weights/.runt
 Use Python 3.10.21 and PyTorch `2.6.0+cu124` with an NVIDIA driver compatible with CUDA 12.4. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.10.21 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.10.21 pip -y
 conda activate model-runtime
 python -m pip install -r requirements.txt
 python -m pip check

@@ -1,10 +1,9 @@
 from typing import List
 
 import hydra
-from omegaconf import DictConfig
 from lightning.pytorch import Callback
 from lightning.pytorch.loggers import Logger
-
+from omegaconf import DictConfig
 from src.utils import pylogger
 
 log = pylogger.get_pylogger(__name__)

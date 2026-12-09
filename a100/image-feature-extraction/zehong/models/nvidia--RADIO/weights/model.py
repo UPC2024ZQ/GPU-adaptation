@@ -7,9 +7,8 @@
 # license agreement from NVIDIA CORPORATION is strictly prohibited.
 
 import torch
+from timm.models import VisionTransformer, create_model
 from torch import nn
-
-from timm.models import create_model, VisionTransformer
 
 from .enable_cpe_support import enable_cpe
 from .input_conditioner import InputConditioner
@@ -85,9 +84,9 @@ def create_model_from_args(args) -> nn.Module:
         **args.model_kwargs,
     )
 
-    assert (
-        not args.cls_token_per_teacher or args.cpe_max_size is not None
-    ), "CPE must be enabled for multiple CLS tokens!"
+    assert not args.cls_token_per_teacher or args.cpe_max_size is not None, (
+        "CPE must be enabled for multiple CLS tokens!"
+    )
 
     if args.cpe_max_size is not None:
         enable_cpe(

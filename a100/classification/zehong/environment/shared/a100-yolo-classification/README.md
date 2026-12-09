@@ -1,3 +1,3 @@
-# A100 YOLO 分类环境
+# a100-yolo-classification
 
-使用模型目录的 requirements.txt 创建环境。安装命令见模型 README。该清单固定 CUDA 版 PyTorch、Ultralytics 和 headless OpenCV。
+环境包的解压、激活与镜像要求见[分类环境部署说明](../../README.md)。本目录提供压缩包、安装清单与依赖快照。

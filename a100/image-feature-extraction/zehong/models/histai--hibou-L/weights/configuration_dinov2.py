@@ -12,13 +12,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-""" DINOv2 model configuration"""
+"""DINOv2 model configuration"""
 
 from collections import OrderedDict
 from typing import Mapping
 
 from packaging import version
-
 from transformers.configuration_utils import PretrainedConfig
 from transformers.onnx import OnnxConfig
 from transformers.utils import logging
@@ -26,7 +25,6 @@ from transformers.utils.backbone_utils import (
     BackboneConfigMixin,
     get_aligned_output_features_output_indices,
 )
-
 
 logger = logging.get_logger(__name__)
 

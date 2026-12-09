@@ -13,13 +13,15 @@
 注意：可选的 --count 只按文件哈希排序后取前 N 张，不做类别均衡。它不能
 重建本项目按 ImageNet 类别选出的 1000 张验收图片包。
 """
+
 import argparse
 import hashlib
 import json
 import shutil
 from pathlib import Path
-from PIL import Image
+
 from inference.protocol import sha256_file
+from PIL import Image
 
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 
@@ -46,28 +48,45 @@ def prepare_inputs(source, output, count=None):
     (output / "images").mkdir(parents=True)
     with (output / "input_manifest.jsonl").open("x", encoding="utf-8") as handle:
         for digest, relative in candidates:
-            sid = "img_" + hashlib.sha256((relative + "\n" + digest).encode()).hexdigest()[:32]
+            sid = (
+                "img_"
+                + hashlib.sha256((relative + "\n" + digest).encode()).hexdigest()[:32]
+            )
             target = f"images/{sid}.image"
             shutil.copyfile(source / relative, output / target)  # 保留原始编码字节。
             if sha256_file(output / target) != digest:
                 raise ValueError(f"Source changed while copying: {relative}")
-            handle.write(json.dumps({"sample_id": sid, "relative_path": target,
-                                     "image_sha256": digest, "source_relative_path": relative}) + "\n")
+            handle.write(
+                json.dumps(
+                    {
+                        "sample_id": sid,
+                        "relative_path": target,
+                        "image_sha256": digest,
+                        "source_relative_path": relative,
+                    }
+                )
+                + "\n"
+            )
     return output
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--source", type=Path, required=True,
+        "--source",
+        type=Path,
+        required=True,
         help="原始图片根目录（新环境需改成当前服务器上的实际路径）",
     )
     parser.add_argument(
-        "--output", type=Path, required=True,
+        "--output",
+        type=Path,
+        required=True,
         help="新图片包绝对路径；目录必须不存在且在source目录之外",
     )
     parser.add_argument(
-        "--count", type=int,
+        "--count",
+        type=int,
         help="可选图片数；按内容哈希排序取前N张，不做类别均衡，默认处理全部图片",
     )
     args = parser.parse_args()

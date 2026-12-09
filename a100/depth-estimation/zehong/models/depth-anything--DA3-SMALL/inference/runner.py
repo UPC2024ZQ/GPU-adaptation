@@ -1,4 +1,3 @@
-TIMER=None
 # 文件路径: /data/lijianxu/ascend/JinPeng/depth-estimation/depth-anything/DA3-SMALL/utils/inference_model.py
 import csv
 import json
@@ -13,6 +12,8 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import Compose
+
+TIMER = None
 
 # 尝试导入 torch_npu 注册昇腾后端
 try:
@@ -48,7 +49,6 @@ DATASET_PROTOCOLS = {
 }
 
 
-
 def _readable_timing_fields(value):
     """Add readable aliases; preserve measured timing boundaries and legacy keys."""
     if not isinstance(value, dict):
@@ -56,26 +56,38 @@ def _readable_timing_fields(value):
     for child in value.values():
         if isinstance(child, dict):
             _readable_timing_fields(child)
-    if 'mean_forward_ms' in value:
-        value['forward_ms_per_image'] = value['mean_forward_ms']
-    if 'forward_fps' in value:
-        value['forward_images_per_second'] = value['forward_fps']
-    if 'total_forward_seconds' in value:
-        value['forward_seconds'] = value['total_forward_seconds']
-    datasets = value.get('datasets')
+    if "mean_forward_ms" in value:
+        value["forward_ms_per_image"] = value["mean_forward_ms"]
+    if "forward_fps" in value:
+        value["forward_images_per_second"] = value["forward_fps"]
+    if "total_forward_seconds" in value:
+        value["forward_seconds"] = value["total_forward_seconds"]
+    datasets = value.get("datasets")
     if isinstance(datasets, dict) and datasets:
         rows = list(datasets.values())
-        rows = [r.get('evaluation', r) for r in rows]
-        counts = [r.get('forward_recorded_images', r.get('stage1_completed_images', r.get('num_samples', r.get('sample_count')))) for r in rows]
-        seconds = [r.get('total_forward_seconds', r.get('forward_seconds')) for r in rows]
+        rows = [r.get("evaluation", r) for r in rows]
+        counts = [
+            r.get(
+                "forward_recorded_images",
+                r.get(
+                    "stage1_completed_images",
+                    r.get("num_samples", r.get("sample_count")),
+                ),
+            )
+            for r in rows
+        ]
+        seconds = [
+            r.get("total_forward_seconds", r.get("forward_seconds")) for r in rows
+        ]
         if all(n is not None for n in counts) and all(s is not None for s in seconds):
             n, total = sum(counts), sum(seconds)
-            overall = value.setdefault('overall', {})
-            info = overall.get('evaluation', overall)
-            info['forward_seconds'] = total
-            info['forward_ms_per_image'] = total * 1000 / n if n else None
-            info['forward_images_per_second'] = n / total if total > 0 else None
+            overall = value.setdefault("overall", {})
+            info = overall.get("evaluation", overall)
+            info["forward_seconds"] = total
+            info["forward_ms_per_image"] = total * 1000 / n if n else None
+            info["forward_images_per_second"] = n / total if total > 0 else None
     return value
+
 
 def _device_synchronize(device):
     """统一同步逻辑，确保异步硬件指令执行完毕"""
@@ -94,8 +106,12 @@ class _Resize:
         image = sample["image"]
         h, w = image.shape[:2]
         scale = self.input_size / min(h, w)
-        new_h = int(round(h * scale / self.ensure_multiple_of)) * self.ensure_multiple_of
-        new_w = int(round(w * scale / self.ensure_multiple_of)) * self.ensure_multiple_of
+        new_h = (
+            int(round(h * scale / self.ensure_multiple_of)) * self.ensure_multiple_of
+        )
+        new_w = (
+            int(round(w * scale / self.ensure_multiple_of)) * self.ensure_multiple_of
+        )
         image = cv2.resize(image, (new_w, new_h), interpolation=cv2.INTER_CUBIC)
         sample["image"] = image
         return sample
@@ -121,7 +137,9 @@ class _PrepareForNet:
 def _discover_samples(name, root):
     if name == "KITTI":
         samples = []
-        for depth_path in sorted(root.glob("*_drive_*_sync/proj_depth/groundtruth/image_02/*.png")):
+        for depth_path in sorted(
+            root.glob("*_drive_*_sync/proj_depth/groundtruth/image_02/*.png")
+        ):
             drive = depth_path.parents[3].name
             date = drive.split("_drive_", 1)[0]
             image_path = root / date / drive / "image_02" / "data" / depth_path.name
@@ -148,7 +166,9 @@ def _discover_samples(name, root):
             image_path = root / image_rel
             depth_path = root / depth_rel
             if not image_path.is_file() or not depth_path.is_file():
-                raise FileNotFoundError(f"Missing NYUv2 pair: {image_path}, {depth_path}")
+                raise FileNotFoundError(
+                    f"Missing NYUv2 pair: {image_path}, {depth_path}"
+                )
             samples.append(
                 {
                     "id": str(Path(image_rel).with_suffix("")),
@@ -210,6 +230,7 @@ def _kitti_benchmark_crop(array):
 
 class _DepthInferenceDataset(Dataset):
     """纯推理数据集：只负责读取 RGB 图像并做 DA3 专属预处理（14倍数缩放），只获取 output_shape，不加载真值掩码"""
+
     def __init__(self, name, root, input_size, max_samples=None):
         self.name = name
         self.root = Path(root)
@@ -219,7 +240,9 @@ class _DepthInferenceDataset(Dataset):
         if max_samples is not None:
             self.samples = self.samples[:max_samples]
         if not self.samples:
-            raise RuntimeError(f"No evaluation samples found for {name} under {self.root}")
+            raise RuntimeError(
+                f"No evaluation samples found for {name} under {self.root}"
+            )
         self.transform = Compose(
             [
                 _Resize(input_size=input_size, ensure_multiple_of=14),
@@ -321,7 +344,7 @@ def run_inference(
     datasets=("KITTI", "NYUv2", "DIODE", "Sintel"),
     # dataset_root="/data/lijianxu/datasets",
     # 修改点
-    dataset_root=str(Path(__file__).resolve().parents[5] / 'dataset'),
+    dataset_root=str(Path(__file__).resolve().parents[5] / "dataset"),
     output_dir="results",
     batch_size=1,
     num_workers=4,
@@ -345,7 +368,7 @@ def run_inference(
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     dataset_root = Path(dataset_root)
-    
+
     device = next(model.parameters()).device
     is_accelerator = device.type in {"cuda", "npu"}
     model.eval()
@@ -399,7 +422,8 @@ def run_inference(
             "torch_version": torch.__version__,
             "torch_npu_version": (
                 getattr(torch_npu, "__version__", "unknown")
-                if device.type == "npu" else None
+                if device.type == "npu"
+                else None
             ),
             "synchronization_verification": "pending_on_target_runtime",
         },
@@ -407,7 +431,9 @@ def run_inference(
         "protocols": {name: DATASET_PROTOCOLS[name] for name in dataset_names},
     }
     (output_dir / "evaluation_config.json").write_text(
-        json.dumps(_readable_timing_fields(config), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(_readable_timing_fields(config), ensure_ascii=False, indent=2)
+        + "\n",
+        encoding="utf-8",
     )
 
     dataset_evaluations = {}
@@ -423,7 +449,7 @@ def run_inference(
     for dataset_name in dataset_names:
         _device_synchronize(device)
         dataset_start = time.perf_counter()
-        warmup_elapsed=0.0
+        warmup_elapsed = 0.0
 
         dataset = _DepthInferenceDataset(
             dataset_name,
@@ -443,7 +469,7 @@ def run_inference(
         dataset_output_dir = output_dir / dataset_name
         raw_output_dir = dataset_output_dir / "raw_predictions"
         raw_output_dir.mkdir(parents=True, exist_ok=True)
-            
+
         records = []
         processed = 0
         forward_timings_ms = []
@@ -459,32 +485,38 @@ def run_inference(
         for samples in loader:
             shape_groups = defaultdict(list)
             for sample in samples:
-                key = (tuple(sample["model_input"].shape), tuple(sample["output_shape"]))
+                key = (
+                    tuple(sample["model_input"].shape),
+                    tuple(sample["output_shape"]),
+                )
                 shape_groups[key].append(sample)
 
             for (_, output_shape), group in shape_groups.items():
                 # 计时外：组批、输入 float32 转换、维度适配 [B, 1, C, H, W] 和 H2D。
-                inputs = torch.stack(
-                    [sample["model_input"] for sample in group]
-                ).float().unsqueeze(1).to(
-                    device, non_blocking=is_accelerator
+                inputs = (
+                    torch.stack([sample["model_input"] for sample in group])
+                    .float()
+                    .unsqueeze(1)
+                    .to(device, non_blocking=is_accelerator)
                 )
-                
+
                 # 预热逻辑（在前向计时外、数据集计时内）
                 if not warmed_up and warmup_runs:
-                    warmup_start=time.perf_counter()
+                    warmup_start = time.perf_counter()
                     with torch.inference_mode():
                         for _ in range(warmup_runs):
                             warmup_pred = _predict_raw_depth(model, inputs)
                             F.interpolate(
-                                warmup_pred[:, None] if warmup_pred.ndim == 3 else warmup_pred,
+                                warmup_pred[:, None]
+                                if warmup_pred.ndim == 3
+                                else warmup_pred,
                                 output_shape,
                                 mode="bilinear",
                                 align_corners=True,
                             )
                     _device_synchronize(device)
                     warmed_up = True
-                    warmup_elapsed += time.perf_counter()-warmup_start
+                    warmup_elapsed += time.perf_counter() - warmup_start
 
                 # 正式前向推理：推理上下文进入/退出、开始前同步均在前向计时外
                 with torch.inference_mode():
@@ -498,12 +530,8 @@ def run_inference(
                     # 在输出处理或保存可能失败之前，保留正式前向记录。
                     forward_seconds = TIMER.seconds()
                     total_model_inference_seconds += forward_seconds
-                    forward_ms_per_image = (
-                        forward_seconds * 1000.0 / len(group)
-                    )
-                    forward_timings_ms.extend(
-                        [forward_ms_per_image] * len(group)
-                    )
+                    forward_ms_per_image = forward_seconds * 1000.0 / len(group)
+                    forward_timings_ms.extend([forward_ms_per_image] * len(group))
 
                     # 独立输出处理：在前向计时之外。
                     if raw_preds.ndim == 3:
@@ -517,29 +545,31 @@ def run_inference(
                     predictions = predictions.float().cpu().numpy()
 
                 for sample, raw_prediction in zip(group, predictions):
-                    rel_raw_path = Path(dataset_name) / "raw_predictions" / f"{sample['id']}.npy"
+                    rel_raw_path = (
+                        Path(dataset_name) / "raw_predictions" / f"{sample['id']}.npy"
+                    )
                     abs_raw_path = output_dir / rel_raw_path
                     abs_raw_path.parent.mkdir(parents=True, exist_ok=True)
                     np.save(abs_raw_path, raw_prediction.astype(np.float32, copy=False))
 
-                    records.append({
-                        "dataset": dataset_name,
-                        "sample_id": sample["id"],
-                        "image_path": sample["image_path"],
-                        "depth_path": sample["depth_path"],
-                        "mask_path": sample["mask_path"],
-                        "raw_prediction_path": str(rel_raw_path),
-                        "height": sample["output_shape"][0],
-                        "width": sample["output_shape"][1],
-                        "input_height": int(inputs.shape[-2]),
-                        "input_width": int(inputs.shape[-1]),
-                        "forward_ms": forward_ms_per_image,
-                        "forward_timing_kind": (
-                            "single_image"
-                            if len(group) == 1
-                            else "batch_amortized"
-                        ),
-                    })
+                    records.append(
+                        {
+                            "dataset": dataset_name,
+                            "sample_id": sample["id"],
+                            "image_path": sample["image_path"],
+                            "depth_path": sample["depth_path"],
+                            "mask_path": sample["mask_path"],
+                            "raw_prediction_path": str(rel_raw_path),
+                            "height": sample["output_shape"][0],
+                            "width": sample["output_shape"][1],
+                            "input_height": int(inputs.shape[-2]),
+                            "input_width": int(inputs.shape[-1]),
+                            "forward_ms": forward_ms_per_image,
+                            "forward_timing_kind": (
+                                "single_image" if len(group) == 1 else "batch_amortized"
+                            ),
+                        }
+                    )
                     processed += 1
 
             if processed % 25 < len(samples) or processed == len(dataset):
@@ -565,13 +595,8 @@ def run_inference(
         if forward_timings_ms:
             mean_forward_ms = float(np.mean(forward_timings_ms))
             median_forward_ms = float(np.median(forward_timings_ms))
-            p95_forward_ms = float(
-                np.percentile(forward_timings_ms, 95)
-            )
-            forward_fps = (
-                1000.0 / mean_forward_ms
-                if mean_forward_ms > 0 else None
-            )
+            p95_forward_ms = float(np.percentile(forward_timings_ms, 95))
+            forward_fps = 1000.0 / mean_forward_ms if mean_forward_ms > 0 else None
         else:
             mean_forward_ms = None
             median_forward_ms = None
@@ -579,30 +604,21 @@ def run_inference(
             forward_fps = None
 
         peak_npu = (
-            torch.npu.max_memory_allocated(device)
-            if device.type == "npu" else None
+            torch.npu.max_memory_allocated(device) if device.type == "npu" else None
         )
         peak_npu_res = (
-            torch.npu.max_memory_reserved(device)
-            if device.type == "npu" else None
+            torch.npu.max_memory_reserved(device) if device.type == "npu" else None
         )
         peak_cuda = (
-            torch.cuda.max_memory_allocated(device)
-            if device.type == "cuda" else None
+            torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None
         )
 
         if peak_npu is not None:
-            global_peak_npu_memory = max(
-                global_peak_npu_memory, peak_npu
-            )
+            global_peak_npu_memory = max(global_peak_npu_memory, peak_npu)
         if peak_npu_res is not None:
-            global_peak_npu_reserved = max(
-                global_peak_npu_reserved, peak_npu_res
-            )
+            global_peak_npu_reserved = max(global_peak_npu_reserved, peak_npu_res)
         if peak_cuda is not None:
-            global_peak_cuda_memory = max(
-                global_peak_cuda_memory, peak_cuda
-            )
+            global_peak_cuda_memory = max(global_peak_cuda_memory, peak_cuda)
 
         evaluation_data = {
             "batch_size": batch_size,
@@ -623,7 +639,8 @@ def run_inference(
             "stage1_dataset_seconds": stage1_dataset_seconds,
             "stage1_dataset_fps": (
                 num_samples / stage1_dataset_seconds
-                if stage1_dataset_seconds > 0 else None
+                if stage1_dataset_seconds > 0
+                else None
             ),
             "dataset_e2e_seconds": None,
             "e2e_completed_images": None,
@@ -636,7 +653,11 @@ def run_inference(
         dataset_evaluations[dataset_name] = evaluation_data
 
         # 最终计时报告输出位于计时之外。
-        print(json.dumps(_readable_timing_fields(evaluation_data), ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                _readable_timing_fields(evaluation_data), ensure_ascii=False, indent=2
+            )
+        )
 
     global_wall_seconds = time.perf_counter() - global_wall_start
     overall_evaluation = {
@@ -654,8 +675,13 @@ def run_inference(
         "overall": overall_evaluation,
     }
     (output_dir / "inference_summary.json").write_text(
-        json.dumps(_readable_timing_fields(inference_summary), ensure_ascii=False, indent=2) + "\n",
+        json.dumps(
+            _readable_timing_fields(inference_summary), ensure_ascii=False, indent=2
+        )
+        + "\n",
         encoding="utf-8",
     )
-    print(f"\n[Stage 1 Complete] Raw predictions and timing saved to: {output_dir.resolve()}")
+    print(
+        f"\n[Stage 1 Complete] Raw predictions and timing saved to: {output_dir.resolve()}"
+    )
     return inference_summary

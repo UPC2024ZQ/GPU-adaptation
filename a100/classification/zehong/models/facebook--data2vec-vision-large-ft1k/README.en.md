@@ -9,6 +9,14 @@ Model source information follows. https://huggingface.co/facebook/data2vec-visio
 Prepare the checkpoint and configuration files in this model directory. Required files include `weights/config.json`, `weights/preprocessor_config.json`, `weights/pytorch_model.bin`
 Weights, datasets, and run outputs are prepared separately. See [assets.json](assets.json) for the complete asset description.
 
+From this model directory, download the files below at the listed revision using the Hugging Face CLI. [Published files](https://huggingface.co/facebook/data2vec-vision-large-ft1k/tree/9933efaca13b79863d36579c9a339c84cb0e9eca)
+
+```bash
+hf download facebook/data2vec-vision-large-ft1k config.json preprocessor_config.json pytorch_model.bin \
+  --revision 9933efaca13b79863d36579c9a339c84cb0e9eca --local-dir weights
+```
+
+
 | Input option | Default location relative to this model |
 | --- | --- |
 | `--weights` | `weights` |
@@ -20,7 +28,7 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 Use Python 3.10.21 and PyTorch `2.6.0+cu124` with an NVIDIA driver compatible with CUDA 12.4. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.10.21 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.10.21 pip -y
 conda activate model-runtime
 python -m pip install -r requirements.txt
 python -m pip check

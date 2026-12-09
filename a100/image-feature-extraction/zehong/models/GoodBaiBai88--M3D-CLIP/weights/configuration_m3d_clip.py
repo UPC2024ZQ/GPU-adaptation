@@ -1,13 +1,12 @@
 from transformers import PretrainedConfig
 
 
-
 class M3DCLIPConfig(PretrainedConfig):
     model_type = "m3d_clip"
 
     def __init__(
         self,
-        language_model_name_or_path: str = 'bert-base-uncased',
+        language_model_name_or_path: str = "bert-base-uncased",
         local_loss: bool = False,
         gather_loss: bool = True,
         in_channels: int = 1,

@@ -1,15 +1,17 @@
 # RoPE (Rotary Position Embedding) implementation for Falcon Vision
-# Fixed: 
+# Fixed:
 # 1. Device meta vs cpu mismatch during AutoModel initialization
 # 2. Ascend NPU DT_COMPLEX64 index unsupported (via view_as_real)
 
-import torch
 import einops as E
+import torch
 
 
 def precompute_freqs_cis(dim: int, end: int, theta: float = 10000.0) -> torch.Tensor:
     """Precompute frequency tensor for 1D rotary embeddings."""
-    freqs = 1.0 / (theta ** (torch.arange(0, dim, 2, device="cpu")[: (dim // 2)].float() / dim))
+    freqs = 1.0 / (
+        theta ** (torch.arange(0, dim, 2, device="cpu")[: (dim // 2)].float() / dim)
+    )
     t = torch.arange(end, device="cpu")
     freqs = torch.outer(t, freqs).float()
     return torch.polar(torch.ones_like(freqs), freqs)
@@ -32,7 +34,7 @@ def apply_rotary_emb(
     """Apply rotary embeddings to query and key tensors."""
     xq_ = torch.view_as_complex(xq.float().reshape(*xq.shape[:-1], -1, 2))
     xk_ = torch.view_as_complex(xk.float().reshape(*xk.shape[:-1], -1, 2))
-    
+
     if freqs_cis.ndim == 3:
         freqs_cis = freqs_cis.unsqueeze(-2)
     elif pos_t is not None:
@@ -45,7 +47,7 @@ def apply_rotary_emb(
             freqs_cis = freqs_cis[pos_t.long()].unsqueeze(-2)
     else:
         freqs_cis = reshape_for_broadcast(freqs_cis, xq_)
-    
+
     xq_out = torch.view_as_real(xq_ * freqs_cis).flatten(3)
     xk_out = torch.view_as_real(xk_ * freqs_cis).flatten(3)
     return xq_out.type_as(xq), xk_out.type_as(xk)
@@ -64,7 +66,7 @@ def apply_3d_rotary_emb(
 
     pos_t = pos_hw[:, :, 0].clone() if pos_hw is not None else None
     xq_t, xk_t = apply_rotary_emb(xq_t, xk_t, freqs_cis, pos_t=pos_t)
-    
+
     if freqs_cis_2d is not None and pos_hw is not None:
         xq_hw = apply_golden_rotary_emb(xq_hw, freqs_cis_2d, pos_hw[..., 1:])
         xk_hw = apply_golden_rotary_emb(xk_hw, freqs_cis_2d, pos_hw[..., 1:])
@@ -102,21 +104,29 @@ def precompute_golden_freqs_cis(
     """Precompute golden ratio based 2D frequencies for vision tokens."""
     n_freqs = head_dim // 2
     n_zero_freqs = round(p_zero_freqs * n_freqs)
-    
+
     t_zeros = torch.zeros(n_zero_freqs, dtype=torch.float32, device="cpu")
-    t_linspace = torch.linspace(0, 1, n_freqs - n_zero_freqs, dtype=torch.float32, device="cpu")
-    t_vals = (min_freq * ((max_freq / min_freq) ** t_linspace)).to(dtype=torch.float32, device="cpu")
-    
+    t_linspace = torch.linspace(
+        0, 1, n_freqs - n_zero_freqs, dtype=torch.float32, device="cpu"
+    )
+    t_vals = (min_freq * ((max_freq / min_freq) ** t_linspace)).to(
+        dtype=torch.float32, device="cpu"
+    )
+
     omega_F = torch.cat((t_zeros, t_vals))
-    directions_hFP = make_directions(n_heads * n_freqs, pos_dim).reshape(n_heads, n_freqs, pos_dim)
+    directions_hFP = make_directions(n_heads * n_freqs, pos_dim).reshape(
+        n_heads, n_freqs, pos_dim
+    )
     return directions_hFP * omega_F.reshape(n_freqs, 1)
 
 
-def apply_golden_freqs_cis_to_visual_pos(freqs_hFP: torch.Tensor, pos_BSP: torch.Tensor) -> torch.Tensor:
+def apply_golden_freqs_cis_to_visual_pos(
+    freqs_hFP: torch.Tensor, pos_BSP: torch.Tensor
+) -> torch.Tensor:
     """Apply golden frequencies to visual positions."""
-    img_mask_BS = E.reduce(~torch.isnan(pos_BSP), 'b s p -> b s', reduction='all')
+    img_mask_BS = E.reduce(~torch.isnan(pos_BSP), "b s p -> b s", reduction="all")
     pos_tP = pos_BSP[img_mask_BS].float()
-    theta_thF = torch.einsum('tp,hfp->thf', pos_tP, freqs_hFP)
+    theta_thF = torch.einsum("tp,hfp->thf", pos_tP, freqs_hFP)
     return torch.polar(torch.ones_like(theta_thF), theta_thF)
 
 
@@ -126,7 +136,7 @@ def apply_golden_rotary_emb(
     pos_BSP: torch.Tensor,
 ) -> torch.Tensor:
     """Apply golden rotary embedding to image tokens only."""
-    img_mask_BS = E.reduce(~torch.isnan(pos_BSP), 'b s p -> b s', reduction='all')
+    img_mask_BS = E.reduce(~torch.isnan(pos_BSP), "b s p -> b s", reduction="all")
     input_thd = input_BShd[img_mask_BS]
 
     input_thd = torch.view_as_complex(
@@ -135,5 +145,5 @@ def apply_golden_rotary_emb(
     output_thd = input_thd * freqs_cis_thF
     output_thd = torch.view_as_real(output_thd).flatten(-2).type_as(input_BShd)
 
-    img_mask_BS11 = E.rearrange(img_mask_BS, 'b s -> b s 1 1')
+    img_mask_BS11 = E.rearrange(img_mask_BS, "b s -> b s 1 1")
     return input_BShd.masked_scatter(img_mask_BS11, output_thd)

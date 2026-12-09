@@ -1,0 +1,87 @@
+# A100 特征提取模型
+
+[任务页](../README.md) · [环境解包](environment/README.md)
+
+按模型选择环境和输入包，运行推理后按[任务说明](../README.md)比较两端完整结果。环境首次部署见[环境说明](environment/README.md)。
+
+| 模型与运行说明 | A100 环境 | 提取的特征 |
+| --- | --- | --- |
+| [GoodBaiBai88/M3D-CLIP](models/GoodBaiBai88--M3D-CLIP/README.md) | g04-feature4 | `encode_image.cls_projected_l2_normalized` |
+| [Lin-Chen/ShareGPT4V-7B_Pretrained_vit-large336-l12](models/Lin-Chen--ShareGPT4V-7B_Pretrained_vit-large336-l12/README.md) | g04-feature4 | `hidden_states[-2][:,1:,:]` |
+| [MahmoodLab/CONCH](models/MahmoodLab--CONCH/README.md) | g04-feature4 | `image_embedding` |
+| [MahmoodLab/TITAN](models/MahmoodLab--TITAN/README.md) | g04-feature4 | `titan_simulated_region_embedding` |
+| [MahmoodLab/UNI](models/MahmoodLab--UNI/README.md) | g04-feature4 | `image_embedding` |
+| [MahmoodLab/UNI2-h](models/MahmoodLab--UNI2-h/README.md) | g04-feature4 | `image_embedding` |
+| [MiniMaxAI/VTP-Base-f16d64](models/MiniMaxAI--VTP-Base-f16d64/README.md) | g04-feature4 | `cls_and_patch_tokens` |
+| [MiniMaxAI/VTP-Large-f16d64](models/MiniMaxAI--VTP-Large-f16d64/README.md) | g04-feature4 | `cls_and_patch_tokens` |
+| [MiniMaxAI/VTP-Small-f16d64](models/MiniMaxAI--VTP-Small-f16d64/README.md) | g04-feature4 | `cls_and_patch_tokens` |
+| [OpenGVLab/InternVL-14B-224px](models/OpenGVLab--InternVL-14B-224px/README.md) | g04-feature4 | `last_hidden_state` |
+| [OpenGVLab/InternViT-300M-448px](models/OpenGVLab--InternViT-300M-448px/README.md) | g04-feature4 | `last_hidden_state` |
+| [OpenGVLab/InternViT-300M-448px-V2_5](models/OpenGVLab--InternViT-300M-448px-V2_5/README.md) | g04-feature4 | `last_hidden_state` |
+| [OpenGVLab/InternViT-6B-224px](models/OpenGVLab--InternViT-6B-224px/README.md) | g04-feature4 | `last_hidden_state` |
+| [OpenGVLab/InternViT-6B-448px-V1-2](models/OpenGVLab--InternViT-6B-448px-V1-2/README.md) | g04-feature4 | `last_hidden_state` |
+| [OpenGVLab/InternViT-6B-448px-V1-5](models/OpenGVLab--InternViT-6B-448px-V1-5/README.md) | g04-feature4 | `last_hidden_state` |
+| [OpenGVLab/InternViT-6B-448px-V2_5](models/OpenGVLab--InternViT-6B-448px-V2_5/README.md) | g04-feature4 | `last_hidden_state` |
+| [TTPlanet/TTPLanet_SDXL_Controlnet_Tile_Realistic](models/TTPlanet--TTPLanet_SDXL_Controlnet_Tile_Realistic/README.md) | g03-feature5 | `mid_block_res_sample` |
+| [Xiaojie0903/genview_pretrained_models--resnet50](models/Xiaojie0903--genview_pretrained_models--resnet50/README.md) | g04-feature4 | `backbone_embedding` |
+| [Xiaojie0903/genview_pretrained_models--vit-base](models/Xiaojie0903--genview_pretrained_models--vit-base/README.md) | g04-feature4 | `backbone_embedding` |
+| [Xiaojie0903/genview_pretrained_models--vit-small](models/Xiaojie0903--genview_pretrained_models--vit-small/README.md) | g04-feature4 | `backbone_embedding` |
+| [apple/aimv2-3B-patch14-448](models/apple--aimv2-3B-patch14-448/README.md) | g04-feature4 | `last_hidden_state` |
+| [apple/aimv2-huge-patch14-224](models/apple--aimv2-huge-patch14-224/README.md) | g03-feature5 | `last_hidden_state` |
+| [apple/aimv2-large-patch14-224](models/apple--aimv2-large-patch14-224/README.md) | g03-feature5 | `last_hidden_state` |
+| [apple/aimv2-large-patch14-native](models/apple--aimv2-large-patch14-native/README.md) | g03-feature5 | `last_hidden_state` |
+| [bioptimus/H-optimus-0](models/bioptimus--H-optimus-0/README.md) | g04-feature4 | `image_features` |
+| [bioptimus/H-optimus-1](models/bioptimus--H-optimus-1/README.md) | g04-feature4 | `image_features` |
+| [bioptimus/H0-mini](models/bioptimus--H0-mini/README.md) | g04-feature4 | `cls_features` |
+| [bytedance-research/LVFace](models/bytedance-research--LVFace/README.md) | g03-feature5 | `face_embedding` |
+| [facebook/PE-Lang-G14-448](models/facebook--PE-Lang-G14-448/README.md) | g04-feature4 | `forward_features(strip_cls_token=True,norm=False,layer_idx=-1)` |
+| [facebook/PE-Spatial-G14-448](models/facebook--PE-Spatial-G14-448/README.md) | g04-feature4 | `forward_features(strip_cls_token=True,norm=False,layer_idx=-1)` |
+| [facebook/dino-vitb16](models/facebook--dino-vitb16/README.md) | g04-feature4 | `last_hidden_state` |
+| [facebook/dino-vitb8](models/facebook--dino-vitb8/README.md) | g04-feature4 | `last_hidden_state` |
+| [facebook/dino-vits16](models/facebook--dino-vits16/README.md) | g04-feature4 | `last_hidden_state` |
+| [facebook/dino-vits8](models/facebook--dino-vits8/README.md) | g04-feature4 | `last_hidden_state` |
+| [facebook/dinov2-base](models/facebook--dinov2-base/README.md) | g04-feature4 | `last_hidden_state` |
+| [facebook/dinov2-giant](models/facebook--dinov2-giant/README.md) | g04-feature4 | `last_hidden_state` |
+| [facebook/dinov2-large](models/facebook--dinov2-large/README.md) | g04-feature4 | `last_hidden_state` |
+| [facebook/dinov2-small](models/facebook--dinov2-small/README.md) | g04-feature4 | `last_hidden_state` |
+| [facebook/dinov3-convnext-base-pretrain-lvd1689m](models/facebook--dinov3-convnext-base-pretrain-lvd1689m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/dinov3-convnext-large-pretrain-lvd1689m](models/facebook--dinov3-convnext-large-pretrain-lvd1689m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/dinov3-convnext-small-pretrain-lvd1689m](models/facebook--dinov3-convnext-small-pretrain-lvd1689m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/dinov3-convnext-tiny-pretrain-lvd1689m](models/facebook--dinov3-convnext-tiny-pretrain-lvd1689m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/dinov3-vit7b16-pretrain-lvd1689m](models/facebook--dinov3-vit7b16-pretrain-lvd1689m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/dinov3-vit7b16-pretrain-sat493m](models/facebook--dinov3-vit7b16-pretrain-sat493m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/dinov3-vitb16-pretrain-lvd1689m](models/facebook--dinov3-vitb16-pretrain-lvd1689m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/dinov3-vith16plus-pretrain-lvd1689m](models/facebook--dinov3-vith16plus-pretrain-lvd1689m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/dinov3-vitl16-pretrain-lvd1689m](models/facebook--dinov3-vitl16-pretrain-lvd1689m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/dinov3-vitl16-pretrain-sat493m](models/facebook--dinov3-vitl16-pretrain-sat493m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/dinov3-vits16-pretrain-lvd1689m](models/facebook--dinov3-vits16-pretrain-lvd1689m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/dinov3-vits16plus-pretrain-lvd1689m](models/facebook--dinov3-vits16plus-pretrain-lvd1689m/README.md) | g03-feature5 | `pooler_output` |
+| [facebook/ijepa_vith14_1k](models/facebook--ijepa_vith14_1k/README.md) | g03-feature5 | `last_hidden_state` |
+| [g-astruc/UniverSat](models/g-astruc--UniverSat/README.md) | g03-feature5 | `encode_spatial_tokens` |
+| [google/hear-pytorch](models/google--hear-pytorch/README.md) | g03-feature5 | `pooler_output` |
+| [google/vit-base-patch16-224-in21k](models/google--vit-base-patch16-224-in21k/README.md) | g04-feature4 | `last_hidden_state` |
+| [google/vit-base-patch32-224-in21k](models/google--vit-base-patch32-224-in21k/README.md) | g04-feature4 | `last_hidden_state` |
+| [google/vit-huge-patch14-224-in21k](models/google--vit-huge-patch14-224-in21k/README.md) | g04-feature4 | `last_hidden_state` |
+| [google/vit-large-patch16-224-in21k](models/google--vit-large-patch16-224-in21k/README.md) | g04-feature4 | `last_hidden_state` |
+| [histai/hibou-L](models/histai--hibou-L/README.md) | g04-feature4 | `last_hidden_state` |
+| [ibm-granite/granite-geospatial-biomass](models/ibm-granite--granite-geospatial-biomass/README.md) | g03-feature5 | `biomass_regression_output` |
+| [ibm-granite/granite-geospatial-canopyheight](models/ibm-granite--granite-geospatial-canopyheight/README.md) | g03-feature5 | `canopyheight_regression_output` |
+| [ibm-granite/granite-geospatial-land-surface-temperature](models/ibm-granite--granite-geospatial-land-surface-temperature/README.md) | g03-feature5 | `lst_regression_output` |
+| [ibm-granite/granite-geospatial-uki](models/ibm-granite--granite-geospatial-uki/README.md) | g03-feature5 | `uki_segmentation_output` |
+| [inclusionAI/MingTok-Vision](models/inclusionAI--MingTok-Vision/README.md) | g04-feature4 | `latent` |
+| [kaiko-ai/midnight](models/kaiko-ai--midnight/README.md) | g04-feature4 | `cls_concat_mean_patch` |
+| [microsoft/rad-dino](models/microsoft--rad-dino/README.md) | g04-feature4 | `last_hidden_state` |
+| [microsoft/rad-dino-maira-2](models/microsoft--rad-dino-maira-2/README.md) | g04-feature4 | `last_hidden_state` |
+| [moonshotai/MoonViT-SO-400M](models/moonshotai--MoonViT-SO-400M/README.md) | g04-feature4 | `forward_patch_merger_features` |
+| [nomic-ai/nomic-embed-vision-v1](models/nomic-ai--nomic-embed-vision-v1/README.md) | g04-feature4 | `normalized_cls_embedding` |
+| [nomic-ai/nomic-embed-vision-v1.5](models/nomic-ai--nomic-embed-vision-v1.5/README.md) | g04-feature4 | `normalized_cls_embedding` |
+| [nvidia/RADIO](models/nvidia--RADIO/README.md) | g04-feature4 | `spatial_features` |
+| [owkin/phikon-v2](models/owkin--phikon-v2/README.md) | g04-feature4 | `last_hidden_state` |
+| [paige-ai/Virchow](models/paige-ai--Virchow/README.md) | g04-feature4 | `cls_mean_patch_concat` |
+| [paige-ai/Virchow2](models/paige-ai--Virchow2/README.md) | g04-feature4 | `cls_mean_patch_concat` |
+| [prov-gigapath/prov-gigapath](models/prov-gigapath--prov-gigapath/README.md) | g04-feature4 | `tile_embed` |
+| [tiiuae/siglino-0.6B](models/tiiuae--siglino-0.6B/README.md) | g03-feature5 | `patch_features_siglino` |
+| [timm/resnetv2_50x1_bit.goog_in21k](models/timm--resnetv2_50x1_bit.goog_in21k/README.md) | g04-feature4 | `forward_features` |
+| [timm/vit_base_patch14_reg4_dinov2.lvd142m](models/timm--vit_base_patch14_reg4_dinov2.lvd142m/README.md) | g04-feature4 | `forward_features` |
+| [timm/vit_huge_patch14_224_in21k](models/timm--vit_huge_patch14_224_in21k/README.md) | g04-feature4 | `forward_features` |
+| [timm/vit_large_patch14_dinov2.lvd142m](models/timm--vit_large_patch14_dinov2.lvd142m/README.md) | g04-feature4 | `forward_features` |
