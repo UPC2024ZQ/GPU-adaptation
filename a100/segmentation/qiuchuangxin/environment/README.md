@@ -28,18 +28,23 @@ DiNAT 为 `shi-labs__oneformer_ade20k_dinat_large`；IBM flood 为 `ibm-granite_
 在 A100 容器中使用有权写入 `/opt` 的账号运行。脚本需要系统的 `/usr/bin/python3.10`、`tar` 和同目录下的服务器环境压缩包。
 
 ```bash
-cd '/data/model inference for GPU adaptation/segmentation/qiuchuangxin'
-/usr/bin/python3.10 environment/activate_venv.py
+cd '/mnt/aoss/model inference for GPU adaptation/classification/segmentation/qiuchuangxin'
 ```
+| 环境 | 首次使用：从 AOSS 压缩包恢复 | 每次使用：激活当前终端 |
+| --- | --- | --- |
+| `venv`（常规模型推理、导出和评测） | `tar -xzf segmentation-venvs.tar.gz -C /` | `source /opt/segmentation-env/venv/bin/activate` |
+| `venv_tf`（TensorFlow 模型推理） | `tar -xzf segmentation-venvs.tar.gz -C /` | `source /opt/segmentation-env/venv_tf/bin/activate"` |
+
+
 
 首次运行会解压两套环境，更新激活路径和 Python 入口链接。环境已就绪时，脚本直接退出。在当前终端继续运行推理或评测。如果容器重建后 `/opt/segmentation-env/` 被清空，重新执行解压命令即可恢复。
 
 以 Narsil 为例，运行入口会为推理和 COCO 导出选择 `venv_tf`，为独立评分选择 `venv`。两条命令都从项目根目录执行。
 
 ```bash
-/usr/bin/python3.10 -I -S -B run_all_inference.py --venv-root /opt/segmentation-env \
+python -I -S -B run_all_inference.py --venv-root /opt/segmentation-env \
   --model Narsil__pet-segmentation --mode full --device cuda --skip-evaluation &&
-/usr/bin/python3.10 -I -S -B run_all_inference.py --venv-root /opt/segmentation-env \
+python -I -S -B run_all_inference.py --venv-root /opt/segmentation-env \
   --model Narsil__pet-segmentation --mode evaluation
 ```
 
