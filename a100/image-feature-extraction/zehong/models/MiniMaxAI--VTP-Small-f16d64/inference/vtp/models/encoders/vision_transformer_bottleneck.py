@@ -1,9 +1,8 @@
 import logging
-from typing import Dict, List, Optional, Union
+from typing import List, Optional, Union
 
 import torch
 import torch.nn as nn
-from torch import Tensor
 
 from .vision_transformer import DinoVisionTransformer
 
@@ -27,12 +26,18 @@ class DinoVisionTransformerWithBottleneck(DinoVisionTransformer):
         self.vit_feature_bottleneck = vit_feature_bottleneck
 
         if self.vit_feature_bottleneck != self.original_embed_dim:
-            self.feature_bottleneck = nn.Linear(self.original_embed_dim, self.vit_feature_bottleneck, bias=False)
+            self.feature_bottleneck = nn.Linear(
+                self.original_embed_dim, self.vit_feature_bottleneck, bias=False
+            )
             self.num_features = self.vit_feature_bottleneck
-            logging.info(f"Feature bottleneck: {self.original_embed_dim} -> {self.vit_feature_bottleneck}")
+            logging.info(
+                f"Feature bottleneck: {self.original_embed_dim} -> {self.vit_feature_bottleneck}"
+            )
         else:
             self.feature_bottleneck = None
-            logging.info(f"No feature bottleneck needed: using original embed_dim={self.original_embed_dim}")
+            logging.info(
+                f"No feature bottleneck needed: using original embed_dim={self.original_embed_dim}"
+            )
 
         # use init weights from official DINOv3
         self.init_weights()
@@ -45,11 +50,18 @@ class DinoVisionTransformerWithBottleneck(DinoVisionTransformer):
             return self.feature_bottleneck(features)
         return features
 
-    def forward_features(self, x: Union[torch.Tensor, List[torch.Tensor]], masks: Optional[torch.Tensor] = None, **kwargs):
+    def forward_features(
+        self,
+        x: Union[torch.Tensor, List[torch.Tensor]],
+        masks: Optional[torch.Tensor] = None,
+        **kwargs,
+    ):
         # Propagate drop_ratio down to parent
-        output = super().forward_features(x, masks, drop_ratio=kwargs.get('drop_ratio', None))
+        output = super().forward_features(
+            x, masks, drop_ratio=kwargs.get("drop_ratio", None)
+        )
 
-        use_bottleneck = kwargs.get('use_bottleneck', True)
+        use_bottleneck = kwargs.get("use_bottleneck", True)
 
         if self.feature_bottleneck is None or not use_bottleneck:
             return output
@@ -70,8 +82,12 @@ class DinoVisionTransformerWithBottleneck(DinoVisionTransformer):
         patch_tokens = output_dict["x_norm_patchtokens"]
 
         batch_size, num_patches, _ = patch_tokens.shape
-        patch_tokens = self.feature_bottleneck(patch_tokens.reshape(-1, self.original_embed_dim))
-        patch_tokens = patch_tokens.reshape(batch_size, num_patches, self.vit_feature_bottleneck)
+        patch_tokens = self.feature_bottleneck(
+            patch_tokens.reshape(-1, self.original_embed_dim)
+        )
+        patch_tokens = patch_tokens.reshape(
+            batch_size, num_patches, self.vit_feature_bottleneck
+        )
 
         output_dict["x_norm_clstoken"] = cls_token
         output_dict["x_norm_patchtokens"] = patch_tokens
@@ -99,6 +115,6 @@ class DinoVisionTransformerWithBottleneck(DinoVisionTransformer):
     def encode(self, x):
         """Encode images to latent features."""
         output = self.forward_features(x)
-        b, n, c = output['x_norm_patchtokens'].shape
+        b, n, c = output["x_norm_patchtokens"].shape
         h, w = x.shape[-2] // 16, x.shape[-1] // 16
-        return output['x_norm_patchtokens'].reshape(b, h, w, c).permute(0, 3, 1, 2)
+        return output["x_norm_patchtokens"].reshape(b, h, w, c).permute(0, 3, 1, 2)

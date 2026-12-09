@@ -9,6 +9,14 @@ Model source information follows. https://huggingface.co/moonshotai/MoonViT-SO-4
 Prepare the checkpoint and configuration files in this model directory. Required files include `weights/config.json`, `weights/configuration_moonvit.py`, `weights/image_processing_moonvit.py`, `weights/model.safetensors`, `weights/modeling_moonvit.py`, `weights/preprocessor_config.json`
 Weights, datasets, and run outputs are prepared separately. See [assets.json](assets.json) for the complete asset description.
 
+From this model directory, download the files below at the listed revision using the Hugging Face CLI. [Published files](https://huggingface.co/moonshotai/MoonViT-SO-400M/tree/a889d399ff2306053e4e28d499d3b8f97d3e5007)
+
+```bash
+hf download moonshotai/MoonViT-SO-400M config.json configuration_moonvit.py image_processing_moonvit.py model.safetensors modeling_moonvit.py preprocessor_config.json \
+  --revision a889d399ff2306053e4e28d499d3b8f97d3e5007 --local-dir weights
+```
+
+
 | Input option | Default location relative to this model |
 | --- | --- |
 | `--weights` | `weights` |
@@ -20,7 +28,7 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 Use Python 3.10.22 and PyTorch `2.6.0+cu124` with an NVIDIA driver compatible with CUDA 12.4. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.10.22 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.10.22 pip -y
 conda activate model-runtime
 python -m pip install -r requirements.txt
 python -m pip check

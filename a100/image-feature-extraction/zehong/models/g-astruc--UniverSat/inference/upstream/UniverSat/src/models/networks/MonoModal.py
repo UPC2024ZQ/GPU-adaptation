@@ -1,7 +1,6 @@
 import torch
-from torch import nn
-
 from models.networks.encoder.utils.utils import _init_weights
+from torch import nn
 
 
 class MonoModalUniv2(nn.Module):
@@ -48,7 +47,7 @@ class MonoModalUniv2(nn.Module):
         keep_subpatch: bool = False,
         load_path: str = None,
         freeze_backbone: bool = False,
-        ):
+    ):
         super().__init__()
         self.encoder = encoder
         self.classif = classif
@@ -65,11 +64,13 @@ class MonoModalUniv2(nn.Module):
 
         if load_path is not None:
             print(f"Loading weights from {load_path}")
-            state_dict = torch.load(load_path, map_location='cpu', weights_only=False)['state_dict']
+            state_dict = torch.load(load_path, map_location="cpu", weights_only=False)[
+                "state_dict"
+            ]
             updated_state_dict = {}
-            for k,v in state_dict.items():
-                if 'target_encoder' in k:
-                    k = k.split('target_encoder.')[1]
+            for k, v in state_dict.items():
+                if "target_encoder" in k:
+                    k = k.split("target_encoder.")[1]
                     updated_state_dict[k] = v
 
             self.encoder.load_state_dict(updated_state_dict, strict=True)
@@ -77,18 +78,28 @@ class MonoModalUniv2(nn.Module):
                 for param in self.encoder.parameters():
                     param.requires_grad = False
         else:
-            assert not self.freeze_backbone, "If you want to freeze the backbone, please provide a load_path"
+            assert not self.freeze_backbone, (
+                "If you want to freeze the backbone, please provide a load_path"
+            )
             self.apply(_init_weights)
 
     def forward(self, x):
         """
         Forward pass of the network
         """
-        out = self.encoder(x, self.wavelengths, self.input_res, self.scale, self.latent_grid,
-                           self.output_grid, self.subpatches, self.keep_subpatch)
+        out = self.encoder(
+            x,
+            self.wavelengths,
+            self.input_res,
+            self.scale,
+            self.latent_grid,
+            self.output_grid,
+            self.subpatches,
+            self.keep_subpatch,
+        )
         if self.classif:
             out = out[:, 0]
-        elif not(self.keep_subpatch):
-            out = out[:, self.n_registers:]
+        elif not (self.keep_subpatch):
+            out = out[:, self.n_registers :]
         out = self.mlp(out)
         return out

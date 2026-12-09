@@ -2,12 +2,9 @@ import torch
 from einops import rearrange
 from jaxtyping import Float
 from PIL import Image
-from torch import Tensor
-from torch import nn
-from transformers import AutoImageProcessor
-from transformers import AutoModel
+from torch import Tensor, nn
+from transformers import AutoImageProcessor, AutoModel
 from transformers.feature_extraction_utils import BatchFeature
-
 
 __version__ = "0.1.0"
 

@@ -9,6 +9,14 @@ Model source information follows. https://huggingface.co/depth-anything/da3-smal
 Prepare the checkpoint and configuration files in this model directory. Required files include `weights/config.json`, `weights/model.safetensors`
 Weights, datasets, and run outputs are prepared separately. See [assets.json](assets.json) for the complete asset description.
 
+From this model directory, download the files below at the listed revision using the Hugging Face CLI. [Published files](https://huggingface.co/depth-anything/DA3-SMALL/tree/e08cab65ca0ec38e7826075418411ab90cab4da3)
+
+```bash
+hf download depth-anything/DA3-SMALL config.json model.safetensors \
+  --revision e08cab65ca0ec38e7826075418411ab90cab4da3 --local-dir weights
+```
+
+
 | Input option | Default location relative to this model |
 | --- | --- |
 | `--weights` | `weights` |
@@ -20,7 +28,7 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 Use Python 3.11.16 and PyTorch `2.7.1+cu118` with an NVIDIA driver compatible with CUDA 11.8. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.11.16 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.11.16 pip -y
 conda activate model-runtime
 python -m pip install -r requirements.txt
 python -m pip check

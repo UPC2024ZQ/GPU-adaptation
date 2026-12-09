@@ -49,11 +49,23 @@ class MLPSemSeg(nn.Module):
         """
         x = self.mlp(x)
         B, N, D = x.shape
-        num_patches = int(N**(1/2))
+        num_patches = int(N ** (1 / 2))
         size = num_patches * self.patch_size
 
-        x = x.view(B, N, 1, D).view(B, N, 1, self.final_dim, self.patch_size * self.patch_size).permute(0, 2, 3, 1, 4)
+        x = (
+            x.view(B, N, 1, D)
+            .view(B, N, 1, self.final_dim, self.patch_size * self.patch_size)
+            .permute(0, 2, 3, 1, 4)
+        )
         x = x.view(B, 1, self.final_dim, N, self.patch_size, self.patch_size)
-        x = x.view(B, 1, self.final_dim, num_patches, num_patches, self.patch_size, self.patch_size).permute(0, 1, 2, 3, 5, 4, 6)
+        x = x.view(
+            B,
+            1,
+            self.final_dim,
+            num_patches,
+            num_patches,
+            self.patch_size,
+            self.patch_size,
+        ).permute(0, 1, 2, 3, 5, 4, 6)
         x = x.reshape(B, 1, self.final_dim, size, size).flatten(0, 1)
         return x

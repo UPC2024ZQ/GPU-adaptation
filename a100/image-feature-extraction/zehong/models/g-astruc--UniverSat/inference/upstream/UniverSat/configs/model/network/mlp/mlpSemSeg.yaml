@@ -1,6 +1,6 @@
 defaults:
   - activation: gelu
-  - norm: batchnorm 
+  - norm: batchnorm
 
 instance:
   _target_: models.networks.mlp.MLPSemSeg

@@ -1,14 +1,13 @@
 {
   "kind": "sumsub",
   "repo": "Sumsub/Sumsub-ffs-synthetic-1.0_sd_200",
-  "data_repo": "dragonintelligence/CIFAKE-image-dataset",
-  "dataset": "../../../../dataset/CIFAKE/test-00000-of-00001.parquet",
-  "split": "test",
-  "rows": 20000,
+  "data_repo": "detection-datasets/coco",
+  "dataset": "../../../../dataset/coco/arrow_val",
+  "split": "val",
+  "rows": 4952,
   "column": "label",
   "mapping": {
-    "0": 1,
-    "1": 0
+    "0": 0
   },
   "labels": [
     "by human",

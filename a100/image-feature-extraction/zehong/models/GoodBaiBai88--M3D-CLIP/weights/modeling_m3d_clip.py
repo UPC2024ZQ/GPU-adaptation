@@ -1,38 +1,52 @@
+from collections.abc import Sequence
+
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from transformers import PreTrainedModel
-from collections.abc import Sequence
 from monai.networks.blocks.patchembedding import PatchEmbeddingBlock
 from monai.networks.blocks.transformerblock import TransformerBlock
+from transformers import PreTrainedModel
+
 try:
     import torch.distributed.nn
     from torch import distributed as dist
+
     has_distributed = True
 except ImportError:
     has_distributed = False
+from transformers import BertModel
+
 from .configuration_m3d_clip import M3DCLIPConfig
-from transformers import BertModel, BertConfig
 
 
 def gather_features(
-        image_features,
-        text_features,
-        local_loss=False,
-        gather_with_grad=True,
-        rank=0,
-        world_size=1,
+    image_features,
+    text_features,
+    local_loss=False,
+    gather_with_grad=True,
+    rank=0,
+    world_size=1,
 ):
-    assert has_distributed, 'torch.distributed did not import correctly, please use a PyTorch version with support.'
+    assert has_distributed, (
+        "torch.distributed did not import correctly, please use a PyTorch version with support."
+    )
 
     # We gather tensors from all gpus
     if gather_with_grad:
-        all_image_features = torch.cat(torch.distributed.nn.all_gather(image_features), dim=0)
-        all_text_features = torch.cat(torch.distributed.nn.all_gather(text_features), dim=0)
+        all_image_features = torch.cat(
+            torch.distributed.nn.all_gather(image_features), dim=0
+        )
+        all_text_features = torch.cat(
+            torch.distributed.nn.all_gather(text_features), dim=0
+        )
     else:
-        gathered_image_features = [torch.zeros_like(image_features) for _ in range(world_size)]
-        gathered_text_features = [torch.zeros_like(text_features) for _ in range(world_size)]
+        gathered_image_features = [
+            torch.zeros_like(image_features) for _ in range(world_size)
+        ]
+        gathered_text_features = [
+            torch.zeros_like(text_features) for _ in range(world_size)
+        ]
         dist.all_gather(gathered_image_features, image_features)
         dist.all_gather(gathered_text_features, text_features)
         if not local_loss:
@@ -43,6 +57,7 @@ def gather_features(
         all_text_features = torch.cat(gathered_text_features, dim=0)
 
     return all_image_features, all_text_features
+
 
 class ViT(nn.Module):
     """
@@ -124,7 +139,9 @@ class ViT(nn.Module):
         )
         self.blocks = nn.ModuleList(
             [
-                TransformerBlock(hidden_size, mlp_dim, num_heads, dropout_rate, qkv_bias, save_attn)
+                TransformerBlock(
+                    hidden_size, mlp_dim, num_heads, dropout_rate, qkv_bias, save_attn
+                )
                 for i in range(num_layers)
             ]
         )
@@ -171,7 +188,9 @@ class M3DCLIP(PreTrainedModel):
         )
         # configuration = BertConfig()
         # self.language_encoder = BertModel(configuration)
-        self.language_encoder = BertModel.from_pretrained(config.language_model_name_or_path)
+        self.language_encoder = BertModel.from_pretrained(
+            config.language_model_name_or_path
+        )
 
         self.mm_vision_proj = nn.Linear(config.hidden_size, config.hidden_size)
         self.mm_language_proj = nn.Linear(config.hidden_size, config.hidden_size)
@@ -189,33 +208,42 @@ class M3DCLIP(PreTrainedModel):
         return image_feats
 
     def encode_text(self, input_id, attention_mask):
-        text_feats = self.language_encoder(input_id, attention_mask=attention_mask)["last_hidden_state"]
+        text_feats = self.language_encoder(input_id, attention_mask=attention_mask)[
+            "last_hidden_state"
+        ]
         text_feats = self.mm_language_proj(text_feats)
         text_feats = F.normalize(text_feats, dim=-1)
 
         return text_feats
-
 
     def forward(self, images, input_ids, attention_mask, labels, **kwargs):
         image_features = self.encode_image(images)[:, 0]
         text_features = self.encode_text(input_ids, attention_mask)[:, 0]
 
         if self.gather_loss:
-            all_image_features, all_text_features = gather_features(image_features, text_features)
+            all_image_features, all_text_features = gather_features(
+                image_features, text_features
+            )
             if self.local_loss:
-                logits_per_image = self.logit_scale * image_features @ all_text_features.T
-                logits_per_text = self.logit_scale * text_features @ all_image_features.T
+                logits_per_image = (
+                    self.logit_scale * image_features @ all_text_features.T
+                )
+                logits_per_text = (
+                    self.logit_scale * text_features @ all_image_features.T
+                )
             else:
-                logits_per_image = self.logit_scale * all_image_features @ all_text_features.T
+                logits_per_image = (
+                    self.logit_scale * all_image_features @ all_text_features.T
+                )
                 logits_per_text = logits_per_image.T
         else:
             logits_per_image = self.logit_scale * image_features @ text_features.T
             logits_per_text = self.logit_scale * text_features @ image_features.T
 
         loss = (
-                           F.cross_entropy(logits_per_image, labels) +
-                           F.cross_entropy(logits_per_text, labels)
-                   ) / 2
+            F.cross_entropy(logits_per_image, labels)
+            + F.cross_entropy(logits_per_text, labels)
+        ) / 2
 
         ret = {
             "loss": loss,

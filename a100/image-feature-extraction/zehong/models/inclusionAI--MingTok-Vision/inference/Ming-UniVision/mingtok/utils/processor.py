@@ -1,14 +1,10 @@
-
 from omegaconf import OmegaConf
 from torchvision import transforms
-import torchvision.transforms.functional as F
 from torchvision.transforms.functional import InterpolationMode
 
 
-class CenterCropProcessor():
-    def __init__(
-        self, image_size=512, mean=None, std=None
-    ):
+class CenterCropProcessor:
+    def __init__(self, image_size=512, mean=None, std=None):
         if mean is None:
             mean = (0.5, 0.5, 0.5)
         if std is None:
@@ -38,7 +34,6 @@ class CenterCropProcessor():
 
         mean = cfg.get("mean", None)
         std = cfg.get("std", None)
-
 
         return cls(
             image_size=image_size,

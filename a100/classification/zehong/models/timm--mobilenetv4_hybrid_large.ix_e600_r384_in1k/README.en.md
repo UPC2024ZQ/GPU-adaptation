@@ -9,6 +9,14 @@ Model source information follows. https://huggingface.co/timm/mobilenetv4_hybrid
 Prepare the checkpoint and configuration files in this model directory. Required files include `weights/model.safetensors`
 Weights, datasets, and run outputs are prepared separately. See [assets.json](assets.json) for the complete asset description.
 
+From this model directory, download the files below at the listed revision using the Hugging Face CLI. [Published files](https://huggingface.co/timm/mobilenetv4_hybrid_large.ix_e600_r384_in1k/tree/aef254fe36033a5d470fcb88ffdc4fe9d1e6c982)
+
+```bash
+hf download timm/mobilenetv4_hybrid_large.ix_e600_r384_in1k model.safetensors \
+  --revision aef254fe36033a5d470fcb88ffdc4fe9d1e6c982 --local-dir weights
+```
+
+
 | Input option | Default location relative to this model |
 | --- | --- |
 | `--weights` | `weights` |
@@ -21,7 +29,7 @@ Weights, datasets, and run outputs are prepared separately. See [assets.json](as
 Use Python 3.10.21 and PyTorch `2.6.0+cu124` with an NVIDIA driver compatible with CUDA 12.4. Run these commands from the model directory.
 
 ```bash
-conda create -n model-runtime python=3.10.21 pip -y
+conda create --override-channels -c conda-forge -n model-runtime python=3.10.21 pip -y
 conda activate model-runtime
 python -m pip install -r requirements.txt
 python -m pip check

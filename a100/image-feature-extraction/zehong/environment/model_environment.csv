@@ -1,80 +1,80 @@
-model,manifest,python_version,runtime,limitations
-apple--aimv2-3B-patch14-448,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-apple--aimv2-huge-patch14-224,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-apple--aimv2-large-patch14-224,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-apple--aimv2-large-patch14-native,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-bytedance-research--LVFace,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-MahmoodLab--CONCH,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dino-vitb16,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dino-vitb8,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dino-vits16,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dino-vits8,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov2-base,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov2-giant,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov2-large,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov2-small,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-convnext-base-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-convnext-large-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-convnext-small-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-convnext-tiny-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-vit7b16-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-vit7b16-pretrain-sat493m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-vitb16-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-vith16plus-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-vitl16-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-vitl16-pretrain-sat493m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-vits16-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--dinov3-vits16plus-pretrain-lvd1689m,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-g-astruc--UniverSat,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-Xiaojie0903--genview_pretrained_models--resnet50,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-Xiaojie0903--genview_pretrained_models--vit-base,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-Xiaojie0903--genview_pretrained_models--vit-small,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-ibm-granite--granite-geospatial-biomass,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-ibm-granite--granite-geospatial-canopyheight,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-ibm-granite--granite-geospatial-land-surface-temperature,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-ibm-granite--granite-geospatial-uki,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-bioptimus--H-optimus-0,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-bioptimus--H-optimus-1,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-bioptimus--H0-mini,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-google--hear-pytorch,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-histai--hibou-L,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--ijepa_vith14_1k,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-OpenGVLab--InternViT-300M-448px,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-OpenGVLab--InternViT-300M-448px-V2_5,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-OpenGVLab--InternViT-6B-224px,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-OpenGVLab--InternViT-6B-448px-V1-2,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-OpenGVLab--InternViT-6B-448px-V1-5,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-OpenGVLab--InternViT-6B-448px-V2_5,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-OpenGVLab--InternVL-14B-224px,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-GoodBaiBai88--M3D-CLIP,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-kaiko-ai--midnight,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-inclusionAI--MingTok-Vision,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-moonshotai--MoonViT-SO-400M,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-nomic-ai--nomic-embed-vision-v1,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-nomic-ai--nomic-embed-vision-v1.5,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--PE-Lang-G14-448,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-facebook--PE-Spatial-G14-448,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-owkin--phikon-v2,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-prov-gigapath--prov-gigapath,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-microsoft--rad-dino,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-microsoft--rad-dino-maira-2,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-nvidia--RADIO,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-timm--resnetv2_50x1_bit.goog_in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-Lin-Chen--ShareGPT4V-7B_Pretrained_vit-large336-l12,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-tiiuae--siglino-0.6B,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-MahmoodLab--TITAN,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-TTPlanet--TTPLanet_SDXL_Controlnet_Tile_Realistic,shared/g03-feature5/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-MahmoodLab--UNI,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-MahmoodLab--UNI2-h,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-paige-ai--Virchow,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-paige-ai--Virchow2,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-google--vit-base-patch16-224-in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-google--vit-base-patch32-224-in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-google--vit-huge-patch14-224-in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-google--vit-large-patch16-224-in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-timm--vit_base_patch14_reg4_dinov2.lvd142m,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-timm--vit_huge_patch14_224_in21k,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-timm--vit_large_patch14_dinov2.lvd142m,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-MiniMaxAI--VTP-Base-f16d64,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-MiniMaxAI--VTP-Large-f16d64,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
-MiniMaxAI--VTP-Small-f16d64,shared/g04-feature4/requirements-install.txt,3.10.22,A100 / CUDA 12.4 / PyTorch 2.6.0+cu124,
+model,source_owner,environment_id,existing_python,python_version,dependency_file,install_manifest,extra_path,overlay_manifest,score_python,validation
+apple--aimv2-3B-patch14-448,zehong,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+apple--aimv2-huge-patch14-224,zineng,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+apple--aimv2-large-patch14-224,zineng,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+apple--aimv2-large-patch14-native,zineng,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+bytedance-research--LVFace,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+MahmoodLab--CONCH,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dino-vitb16,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dino-vitb8,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dino-vits16,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dino-vits8,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov2-base,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov2-giant,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov2-large,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov2-small,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-convnext-base-pretrain-lvd1689m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-convnext-large-pretrain-lvd1689m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-convnext-small-pretrain-lvd1689m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-convnext-tiny-pretrain-lvd1689m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-vit7b16-pretrain-lvd1689m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-vit7b16-pretrain-sat493m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-vitb16-pretrain-lvd1689m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-vith16plus-pretrain-lvd1689m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-vitl16-pretrain-lvd1689m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-vitl16-pretrain-sat493m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-vits16-pretrain-lvd1689m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--dinov3-vits16plus-pretrain-lvd1689m,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+g-astruc--UniverSat,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+Xiaojie0903--genview_pretrained_models--resnet50,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+Xiaojie0903--genview_pretrained_models--vit-base,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+Xiaojie0903--genview_pretrained_models--vit-small,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+ibm-granite--granite-geospatial-biomass,JinPeng,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+ibm-granite--granite-geospatial-canopyheight,JinPeng,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+ibm-granite--granite-geospatial-land-surface-temperature,JinPeng,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+ibm-granite--granite-geospatial-uki,JinPeng,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+bioptimus--H-optimus-0,songjie,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+bioptimus--H-optimus-1,songjie,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+bioptimus--H0-mini,songjie,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+google--hear-pytorch,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+histai--hibou-L,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--ijepa_vith14_1k,songjie,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+OpenGVLab--InternViT-300M-448px,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+OpenGVLab--InternViT-300M-448px-V2_5,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+OpenGVLab--InternViT-6B-224px,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+OpenGVLab--InternViT-6B-448px-V1-2,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+OpenGVLab--InternViT-6B-448px-V1-5,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+OpenGVLab--InternViT-6B-448px-V2_5,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+OpenGVLab--InternVL-14B-224px,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+GoodBaiBai88--M3D-CLIP,songjie,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+kaiko-ai--midnight,songjie,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+inclusionAI--MingTok-Vision,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+moonshotai--MoonViT-SO-400M,songjie,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+nomic-ai--nomic-embed-vision-v1,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+nomic-ai--nomic-embed-vision-v1.5,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--PE-Lang-G14-448,songjie,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+facebook--PE-Spatial-G14-448,songjie,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+owkin--phikon-v2,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+prov-gigapath--prov-gigapath,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+microsoft--rad-dino,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+microsoft--rad-dino-maira-2,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+nvidia--RADIO,songjie,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+timm--resnetv2_50x1_bit.goog_in21k,jingzhi,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+Lin-Chen--ShareGPT4V-7B_Pretrained_vit-large336-l12,songjie,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+tiiuae--siglino-0.6B,JinPeng,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+MahmoodLab--TITAN,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+TTPlanet--TTPLanet_SDXL_Controlnet_Tile_Realistic,JinPeng,g03-feature5,/data/lijianxu/env/shared/a100-g03-feature5/bin/python,3.10.22,shared/g03-feature5/requirements.txt,shared/g03-feature5/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+MahmoodLab--UNI,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+MahmoodLab--UNI2-h,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+paige-ai--Virchow,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+paige-ai--Virchow2,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+google--vit-base-patch16-224-in21k,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+google--vit-base-patch32-224-in21k,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+google--vit-huge-patch14-224-in21k,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+google--vit-large-patch16-224-in21k,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+timm--vit_base_patch14_reg4_dinov2.lvd142m,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+timm--vit_huge_patch14_224_in21k,jingzhi,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+timm--vit_large_patch14_dinov2.lvd142m,JinPeng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+MiniMaxAI--VTP-Base-f16d64,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+MiniMaxAI--VTP-Large-f16d64,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required
+MiniMaxAI--VTP-Small-f16d64,zineng,g04-feature4,/data/lijianxu/env/shared/a100-g04-feature4/bin/python,3.10.22,shared/g04-feature4/requirements.txt,shared/g04-feature4/requirements-install.txt,,,,single_sample_inference_and_score_passed_full_retest_required

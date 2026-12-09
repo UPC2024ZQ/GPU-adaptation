@@ -1,0 +1,28 @@
+# A100 深度估计模型索引
+
+[任务页](../README.md) · [环境解包](environment/README.md)
+
+以下 22 个模型共用 g02-depth。首次运行请先阅读[挂载与环境激活说明](environment/README.md)，再打开对应模型查看资产、推理和评分命令。[任务概述与运行示例](../README.md)
+
+- [Intel/dpt-hybrid-midas](models/Intel--dpt-hybrid-midas/README.md)
+- [Intel/dpt-large](models/Intel--dpt-large/README.md)
+- [Intel/zoedepth-nyu-kitti](models/Intel--zoedepth-nyu-kitti/README.md)
+- [LiheYoung/depth-anything-large-hf](models/LiheYoung--depth-anything-large-hf/README.md)
+- [LiheYoung/depth-anything-small-hf](models/LiheYoung--depth-anything-small-hf/README.md)
+- [LiheYoung/depth_anything_vitl14](models/LiheYoung--depth_anything_vitl14/README.md)
+- [apple/DepthPro](models/apple--DepthPro/README.md)
+- [apple/DepthPro-hf](models/apple--DepthPro-hf/README.md)
+- [depth-anything/DA3-SMALL](models/depth-anything--DA3-SMALL/README.md)
+- [depth-anything/DA3NESTED-GIANT-LARGE](models/depth-anything--DA3NESTED-GIANT-LARGE/README.md)
+- [depth-anything/DA3NESTED-GIANT-LARGE-1.1](models/depth-anything--DA3NESTED-GIANT-LARGE-1.1/README.md)
+- [depth-anything/Depth-Anything-V2-Base](models/depth-anything--Depth-Anything-V2-Base/README.md)
+- [depth-anything/Depth-Anything-V2-Large](models/depth-anything--Depth-Anything-V2-Large/README.md)
+- [depth-anything/Depth-Anything-V2-Large-hf](models/depth-anything--Depth-Anything-V2-Large-hf/README.md)
+- [depth-anything/Depth-Anything-V2-Small](models/depth-anything--Depth-Anything-V2-Small/README.md)
+- [depth-anything/Depth-Anything-V2-Small-hf](models/depth-anything--Depth-Anything-V2-Small-hf/README.md)
+- [jingheya/lotus-depth-g-v1-0](models/jingheya--lotus-depth-g-v1-0/README.md)
+- [prs-eth/marigold-depth-lcm-v1-0](models/prs-eth--marigold-depth-lcm-v1-0/README.md)
+- [prs-eth/marigold-depth-v1-0](models/prs-eth--marigold-depth-v1-0/README.md)
+- [prs-eth/marigold-depth-v1-1](models/prs-eth--marigold-depth-v1-1/README.md)
+- [tencent/DepthCrafter](models/tencent--DepthCrafter/README.md)
+- [vinvino02/glpn-nyu](models/vinvino02--glpn-nyu/README.md)

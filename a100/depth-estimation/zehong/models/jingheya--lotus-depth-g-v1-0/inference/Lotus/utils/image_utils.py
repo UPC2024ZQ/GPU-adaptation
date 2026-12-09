@@ -1,19 +1,19 @@
-from PIL import Image
+from typing import List, Union
+
 import matplotlib
 import numpy as np
-
-from typing import List, Union
 import PIL.Image
-
 import torch
+from PIL import Image
 from torchvision.transforms import InterpolationMode
 from torchvision.transforms.functional import resize
+
 
 def concatenate_images(*image_lists):
     # Ensure at least one image list is provided
     if not image_lists or not image_lists[0]:
         raise ValueError("At least one non-empty image list must be provided")
-    
+
     # Determine the maximum width of any single row and the total height
     max_width = 0
     total_height = 0
@@ -24,15 +24,17 @@ def concatenate_images(*image_lists):
     for image_list in image_lists:
         if image_list:  # Ensure the list is not empty
             width = sum(img.width for img in image_list)
-            height = image_list[0].height  # Assuming all images in the list have the same height
+            height = image_list[
+                0
+            ].height  # Assuming all images in the list have the same height
             max_width = max(max_width, width)
             total_height += height
             row_widths.append(width)
             row_heights.append(height)
-    
+
     # Create a new image to concatenate everything into
-    new_image = Image.new('RGB', (max_width, total_height))
-    
+    new_image = Image.new("RGB", (max_width, total_height))
+
     # Concatenate each row of images
     y_offset = 0
     for i, image_list in enumerate(image_lists):
@@ -41,21 +43,23 @@ def concatenate_images(*image_lists):
             new_image.paste(img, (x_offset, y_offset))
             x_offset += img.width
         y_offset += row_heights[i]  # Move the offset down to the next row
-    
+
     return new_image
 
 
 def colorize_depth_map(depth, mask=None, reverse_color=False):
     cm = matplotlib.colormaps["Spectral"]
     # normalize
-    depth = ((depth - depth.min()) / (depth.max() - depth.min()))
+    depth = (depth - depth.min()) / (depth.max() - depth.min())
     # colorize
     if reverse_color:
-        img_colored_np = cm(1 - depth, bytes=False)[:, :, 0:3]  # Invert the depth values before applying colormap
+        img_colored_np = cm(1 - depth, bytes=False)[
+            :, :, 0:3
+        ]  # Invert the depth values before applying colormap
     else:
-        img_colored_np = cm(depth, bytes=False)[:, :, 0:3] # (h,w,3)
+        img_colored_np = cm(depth, bytes=False)[:, :, 0:3]  # (h,w,3)
 
-    depth_colored = (img_colored_np * 255).astype(np.uint8) 
+    depth_colored = (img_colored_np * 255).astype(np.uint8)
     if mask is not None:
         masked_image = np.zeros_like(depth_colored)
         masked_image[mask.numpy()] = depth_colored[mask.numpy()]
@@ -97,28 +101,29 @@ def resize_max_res(
     resized_img = resize(img, (new_height, new_width), resample_method, antialias=True)
     return resized_img
 
+
 def resize_back(
-        img: Union[torch.Tensor, np.ndarray, PIL.Image.Image, List[PIL.Image.Image]],
-        target_size: Union[int, tuple[int, int]],
-        resample_method: Union[InterpolationMode, int] = InterpolationMode.BILINEAR,
+    img: Union[torch.Tensor, np.ndarray, PIL.Image.Image, List[PIL.Image.Image]],
+    target_size: Union[int, tuple[int, int]],
+    resample_method: Union[InterpolationMode, int] = InterpolationMode.BILINEAR,
 ) -> Union[torch.Tensor, np.ndarray, PIL.Image.Image, List[PIL.Image.Image]]:
     """
     Resize image to target size.
 
     Args:
         img (`Union[torch.Tensor, np.ndarray, PIL.Image.Image, List[PIL.Image.Image]]`):
-            Image to be resized. 
+            Image to be resized.
         target_size (`Union[int, tuple[int, int]]`):
             Target size of the resized image.
         resample_method (`Union[InterpolationMode, int]`):
-            Resampling method used to resize images. 
+            Resampling method used to resize images.
 
     Returns:
         `Union[torch.Tensor, np.ndarray, PIL.Image.Image, List[PIL.Image.Image]]`: Resized image.
     """
-    if isinstance(img, torch.Tensor): # [B, C, H, W]
+    if isinstance(img, torch.Tensor):  # [B, C, H, W]
         resized_img = resize(img, target_size, resample_method, antialias=True)
-    if isinstance(img, np.ndarray): # [B, H, W, C]
+    if isinstance(img, np.ndarray):  # [B, H, W, C]
         # Conver to Torch.Tensor
         img = torch.tensor(img).permute(0, 3, 1, 2)
         resized_img = resize(img, target_size, resample_method, antialias=True)
@@ -132,6 +137,7 @@ def resize_back(
         resized_img = [i.resize(target_size, resample_method) for i in img]
     return resized_img
 
+
 def get_pil_resample_method(method_str: str) -> int:
     resample_method_dict = {
         "bilinear": Image.BILINEAR,
@@ -143,6 +149,7 @@ def get_pil_resample_method(method_str: str) -> int:
         raise ValueError(f"Unknown resampling method: {resample_method}")
     else:
         return resample_method
+
 
 def get_tv_resample_method(method_str: str) -> InterpolationMode:
     resample_method_dict = {

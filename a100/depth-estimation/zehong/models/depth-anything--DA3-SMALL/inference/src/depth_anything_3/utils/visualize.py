@@ -15,9 +15,8 @@
 import matplotlib
 import numpy as np
 import torch
-from einops import rearrange
-
 from depth_anything_3.utils.logger import logger
+from einops import rearrange
 
 
 def visualize_depth(

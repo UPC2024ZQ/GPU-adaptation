@@ -3,10 +3,11 @@ from typing import Any, Optional, Tuple, Union
 import flax.linen as nn
 import jax
 import jax.numpy as jnp
-from .configuration_aimv2 import AIMv2Config
 from flax.core import frozen_dict
 from transformers import FlaxPreTrainedModel
 from transformers.modeling_flax_outputs import FlaxBaseModelOutput
+
+from .configuration_aimv2 import AIMv2Config
 
 __all__ = ["FlaxAIMv2Model"]
 
@@ -306,4 +307,3 @@ class FlaxAIMv2Model(FlaxAIMv2PretrainedModel):
             hidden_states=hidden_states,
             attentions=attentions,
         )
-

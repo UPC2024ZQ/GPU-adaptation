@@ -70,9 +70,15 @@ class SwiGLUFFN(nn.Module, ListForwardMixin):
         hidden_features = hidden_features or in_features
         d = int(hidden_features * 2 / 3)
         swiglu_hidden_features = d + (-d % align_to)
-        self.w1 = nn.Linear(in_features, swiglu_hidden_features, bias=bias, device=device)
-        self.w2 = nn.Linear(in_features, swiglu_hidden_features, bias=bias, device=device)
-        self.w3 = nn.Linear(swiglu_hidden_features, out_features, bias=bias, device=device)
+        self.w1 = nn.Linear(
+            in_features, swiglu_hidden_features, bias=bias, device=device
+        )
+        self.w2 = nn.Linear(
+            in_features, swiglu_hidden_features, bias=bias, device=device
+        )
+        self.w3 = nn.Linear(
+            swiglu_hidden_features, out_features, bias=bias, device=device
+        )
 
     def forward(self, x: Tensor) -> Tensor:
         x1 = self.w1(x)

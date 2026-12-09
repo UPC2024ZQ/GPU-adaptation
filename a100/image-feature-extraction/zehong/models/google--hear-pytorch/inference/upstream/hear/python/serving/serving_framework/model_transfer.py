@@ -25,11 +25,8 @@ usage:
 
 from collections.abc import Sequence
 
-from absl import app
-from absl import flags
-
+from absl import app, flags
 from google.cloud.aiplatform.utils import gcs_utils
-
 
 _GCS_PATH = flags.DEFINE_string(
     "gcs_path",
@@ -46,9 +43,10 @@ _LOCAL_PATH = flags.DEFINE_string(
 
 
 def main(argv: Sequence[str]) -> None:
-  if len(argv) > 1:
-    raise app.UsageError("Too many command-line arguments.")
-  gcs_utils.download_from_gcs(_GCS_PATH.value, _LOCAL_PATH.value)
+    if len(argv) > 1:
+        raise app.UsageError("Too many command-line arguments.")
+    gcs_utils.download_from_gcs(_GCS_PATH.value, _LOCAL_PATH.value)
+
 
 if __name__ == "__main__":
-  app.run(main)
+    app.run(main)

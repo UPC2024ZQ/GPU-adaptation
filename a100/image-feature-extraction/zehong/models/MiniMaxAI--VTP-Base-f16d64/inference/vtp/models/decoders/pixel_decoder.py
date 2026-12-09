@@ -5,8 +5,8 @@ import torch
 import torch.nn.init
 from torch import Tensor, nn
 
+from ..encoders import dtype_dict, ffn_layer_dict, init_weights_vit, norm_layer_dict
 from ..layers import RopePositionEmbedding, SelfAttentionBlock
-from ..encoders import ffn_layer_dict, norm_layer_dict, dtype_dict, init_weights_vit
 from ..utils import named_apply
 
 logger = logging.getLogger("dinov3_pixel_decoder")
@@ -60,9 +60,7 @@ class DinoV3PixelDecoder(nn.Module):
         self.num_heads = num_heads
 
         # 1. Input projection
-        self.proj_in = nn.Conv2d(
-            in_chans, embed_dim, kernel_size=1, bias=proj_bias
-        )
+        self.proj_in = nn.Conv2d(in_chans, embed_dim, kernel_size=1, bias=proj_bias)
 
         # 2. RoPE
         self.rope_embed = RopePositionEmbedding(
@@ -163,9 +161,7 @@ class DinoV3PixelDecoder(nn.Module):
 
 
 # Factory functions for different model sizes
-def dinov3_pixel_decoder_small(
-    in_chans=256, out_chans=3, upscale_factor=4, **kwargs
-):
+def dinov3_pixel_decoder_small(in_chans=256, out_chans=3, upscale_factor=4, **kwargs):
     """Small DINOv3-based pixel decoder"""
     model = DinoV3PixelDecoder(
         in_chans=in_chans,
@@ -180,9 +176,7 @@ def dinov3_pixel_decoder_small(
     return model
 
 
-def dinov3_pixel_decoder_base(
-    in_chans=256, out_chans=3, upscale_factor=4, **kwargs
-):
+def dinov3_pixel_decoder_base(in_chans=256, out_chans=3, upscale_factor=4, **kwargs):
     """Base DINOv3-based pixel decoder"""
     model = DinoV3PixelDecoder(
         in_chans=in_chans,
@@ -197,9 +191,7 @@ def dinov3_pixel_decoder_base(
     return model
 
 
-def dinov3_pixel_decoder_large(
-    in_chans=256, out_chans=3, upscale_factor=4, **kwargs
-):
+def dinov3_pixel_decoder_large(in_chans=256, out_chans=3, upscale_factor=4, **kwargs):
     """Large DINOv3-based pixel decoder"""
     model = DinoV3PixelDecoder(
         in_chans=in_chans,

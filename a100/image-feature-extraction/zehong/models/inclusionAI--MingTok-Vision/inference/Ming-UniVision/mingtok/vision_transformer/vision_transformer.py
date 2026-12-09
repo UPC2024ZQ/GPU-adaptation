@@ -1,32 +1,49 @@
-from functools import partial
-import math
 import logging
+import math
+from functools import partial
 from typing import Callable
 
 import torch
 import torch.nn as nn
 import torch.utils.checkpoint
-
 from einops import rearrange
-
-from .layers import Mlp, PatchEmbed, SwiGLUFFNFused, Attention, MemEffAttention, NestedTensorBlock as Block, CausalBlock
-from .layers import CausalAttention, MemEffCausalAttention
-
 from transformers.cache_utils import DynamicCache
 
+from .layers import (
+    Attention,
+    CausalAttention,
+    CausalBlock,
+    MemEffAttention,
+    MemEffCausalAttention,
+    Mlp,
+    PatchEmbed,
+    SwiGLUFFNFused,
+)
+from .layers import NestedTensorBlock as Block
+
 logger = logging.getLogger("mingtok")
+
 
 def disabled_train(self, mode=True):
     """Overwrite model.train with this function to make sure train/eval mode
     does not change anymore."""
     return self
 
-def named_apply(fn: Callable, module: nn.Module, name="", depth_first=True, include_root=False) -> nn.Module:
+
+def named_apply(
+    fn: Callable, module: nn.Module, name="", depth_first=True, include_root=False
+) -> nn.Module:
     if not depth_first and include_root:
         fn(module=module, name=name)
     for child_name, child_module in module.named_children():
         child_name = ".".join((name, child_name)) if name else child_name
-        named_apply(fn=fn, module=child_module, name=child_name, depth_first=depth_first, include_root=True)
+        named_apply(
+            fn=fn,
+            module=child_module,
+            name=child_name,
+            depth_first=depth_first,
+            include_root=True,
+        )
     if depth_first and include_root:
         fn(module=module, name=name)
     return module
@@ -37,7 +54,7 @@ class BlockChunk(nn.ModuleList):
         for b in self:
             x = b(x)
         return x
-    
+
     def forward_with_mid_feats(self, x, out=None):
         for b in self:
             x = b(x)
@@ -46,6 +63,7 @@ class BlockChunk(nn.ModuleList):
             else:
                 out += (x,)
         return x, out
+
 
 class VisionTransformerEncoder(nn.Module):
     def __init__(
@@ -73,7 +91,7 @@ class VisionTransformerEncoder(nn.Module):
         interpolate_offset=0.1,
         initialization_method="trunc_normal",
         out_dim=None,
-        out_projection_layer=None
+        out_projection_layer=None,
     ):
         """
         Args:
@@ -103,7 +121,9 @@ class VisionTransformerEncoder(nn.Module):
         super().__init__()
         norm_layer = partial(nn.LayerNorm, eps=1e-6)
 
-        self.num_features = self.embed_dim = embed_dim  # num_features for consistency with other models
+        self.num_features = self.embed_dim = (
+            embed_dim  # num_features for consistency with other models
+        )
         self.n_blocks = depth
         self.num_heads = num_heads
         self.patch_size = patch_size
@@ -111,12 +131,17 @@ class VisionTransformerEncoder(nn.Module):
         self.interpolate_antialias = interpolate_antialias
         self.interpolate_offset = interpolate_offset
 
-        self.patch_embed = embed_layer(img_size=img_size, patch_size=patch_size, in_chans=in_chans, embed_dim=embed_dim)
+        self.patch_embed = embed_layer(
+            img_size=img_size,
+            patch_size=patch_size,
+            in_chans=in_chans,
+            embed_dim=embed_dim,
+        )
         num_patches = self.patch_embed.num_patches
 
         # with class token
         self.cls_token = nn.Parameter(torch.zeros(1, 1, embed_dim))
-        self.pos_embed = nn.Parameter(torch.zeros(1, num_patches+1, embed_dim))
+        self.pos_embed = nn.Parameter(torch.zeros(1, num_patches + 1, embed_dim))
 
         if ffn_layer == "mlp":
             logger.info("using MLP layer as FFN")
@@ -155,7 +180,9 @@ class VisionTransformerEncoder(nn.Module):
             chunksize = depth // block_chunks
             for i in range(0, depth, chunksize):
                 # this is to keep the block index consistent if we chunk the block list
-                chunked_blocks.append([nn.Identity()] * i + blocks_list[i : i + chunksize])
+                chunked_blocks.append(
+                    [nn.Identity()] * i + blocks_list[i : i + chunksize]
+                )
             self.blocks = nn.ModuleList([BlockChunk(p) for p in chunked_blocks])
         else:
             self.chunked_blocks = False
@@ -169,14 +196,14 @@ class VisionTransformerEncoder(nn.Module):
         self.out_norm = norm_layer(embed_dim)
         self.out_act = nn.GELU()
         self.out_proj = nn.Linear(embed_dim, out_dim)
-    
+
     def forward_out_layer(self, x):
         x_shortcut = rearrange(x, "b n (c h) -> b n c h", c=self.out_dim).mean(-1)
         x = self.out_norm(x)
         x = self.out_act(x)
         x = self.out_proj(x)
         return x_shortcut + x
-    
+
     def get_num_patches(self, h, w):
         return self.patch_embed.num_patches
 
@@ -212,7 +239,9 @@ class VisionTransformerEncoder(nn.Module):
         )
         assert (w0, h0) == patch_pos_embed.shape[-2:]
         patch_pos_embed = patch_pos_embed.permute(0, 2, 3, 1).view(1, -1, dim)
-        return torch.cat((patch_pos_embed, class_pos_embed.unsqueeze(0)), dim=1).to(previous_dtype)
+        return torch.cat((patch_pos_embed, class_pos_embed.unsqueeze(0)), dim=1).to(
+            previous_dtype
+        )
 
     # with class token
     def prepare_tokens(self, x):
@@ -224,13 +253,14 @@ class VisionTransformerEncoder(nn.Module):
 
     def forward(self, x):
         x = self.prepare_tokens(x)
-    
+
         for blk in self.blocks:
             x = blk(x)
 
         x_norm = self.forward_out_layer(x)
 
         return x_norm
+
 
 class TransformerDecoder(nn.Module):
     def __init__(
@@ -290,7 +320,9 @@ class TransformerDecoder(nn.Module):
         super().__init__()
         norm_layer = partial(nn.LayerNorm, eps=1e-6)
 
-        self.num_features = self.embed_dim = embed_dim  # num_features for consistency with other models
+        self.num_features = self.embed_dim = (
+            embed_dim  # num_features for consistency with other models
+        )
         self.num_tokens = 1
         self.n_blocks = depth
         self.num_heads = num_heads
@@ -354,7 +386,9 @@ class TransformerDecoder(nn.Module):
             chunksize = depth // block_chunks
             for i in range(0, depth, chunksize):
                 # this is to keep the block index consistent if we chunk the block list
-                chunked_blocks.append([nn.Identity()] * i + blocks_list[i : i + chunksize])
+                chunked_blocks.append(
+                    [nn.Identity()] * i + blocks_list[i : i + chunksize]
+                )
             self.blocks = nn.ModuleList([BlockChunk(p) for p in chunked_blocks])
         else:
             self.chunked_blocks = False
@@ -369,23 +403,18 @@ class TransformerDecoder(nn.Module):
 
     def get_num_patches(self, h=None, w=None):
         return self.patch_embed.num_patches
-    
+
     def forward_in_projection_layer(self, x):
         if self.in_proj is not None:
             x_shortcut = rearrange(
-                x.unsqueeze(-1).repeat(1,1,1,int(self.embed_dim//self.in_dim)),
-                "b n c h -> b n (c h)"
+                x.unsqueeze(-1).repeat(1, 1, 1, int(self.embed_dim // self.in_dim)),
+                "b n c h -> b n (c h)",
             )
             x = self.in_proj(x) + x_shortcut
         return x
 
     def forward_features(
-        self, 
-        x, 
-        masks=None, 
-        use_cache=False, 
-        past_key_values=None, 
-        cache_position=None
+        self, x, masks=None, use_cache=False, past_key_values=None, cache_position=None
     ):
 
         x = self.forward_in_projection_layer(x)
@@ -394,9 +423,11 @@ class TransformerDecoder(nn.Module):
 
         if use_cache and past_key_values is None:
             past_key_values = DynamicCache()
-        
+
         if cache_position is None:
-            past_seen_tokens = past_key_values.get_seq_length() if past_key_values is not None else 0
+            past_seen_tokens = (
+                past_key_values.get_seq_length() if past_key_values is not None else 0
+            )
             cache_position = torch.arange(
                 past_seen_tokens, past_seen_tokens + N, device=x.device
             )
@@ -410,7 +441,7 @@ class TransformerDecoder(nn.Module):
                             hidden_states,
                             use_cache=use_cache,
                             past_key_value=past_key_values,
-                            cache_position=cache_position
+                            cache_position=cache_position,
                         )
                         hidden_states = layer_outputs[0]
                         next_decoder_cache = layer_outputs[1]
@@ -419,7 +450,7 @@ class TransformerDecoder(nn.Module):
                         hidden_states,
                         use_cache=use_cache,
                         past_key_value=past_key_values,
-                        cache_position=cache_position
+                        cache_position=cache_position,
                     )
                     hidden_states = layer_outputs[0]
                     next_decoder_cache = layer_outputs[1]
@@ -449,50 +480,60 @@ class TransformerDecoder(nn.Module):
                 "x_norm_patchtokens": x_norm,
                 "past_key_values": next_cache,
             }
-        
+
     def _get_intermediate_layers_not_chunked(self, x, n=1):
         x = self.prepare_tokens_with_masks(x)
         # If n is an int, take the n last blocks. If it's a list, take them
         output, total_block_len = [], len(self.blocks)
-        blocks_to_take = range(total_block_len - n, total_block_len) if isinstance(n, int) else n
+        blocks_to_take = (
+            range(total_block_len - n, total_block_len) if isinstance(n, int) else n
+        )
         for i, blk in enumerate(self.blocks):
             x = blk(x)
             if i in blocks_to_take:
                 output.append(x)
-        assert len(output) == len(blocks_to_take), f"only {len(output)} / {len(blocks_to_take)} blocks found"
+        assert len(output) == len(blocks_to_take), (
+            f"only {len(output)} / {len(blocks_to_take)} blocks found"
+        )
         return output
 
     def _get_intermediate_layers_chunked(self, x, n=1):
         x = self.prepare_tokens_with_masks(x)
         output, i, total_block_len = [], 0, len(self.blocks[-1])
         # If n is an int, take the n last blocks. If it's a list, take them
-        blocks_to_take = range(total_block_len - n, total_block_len) if isinstance(n, int) else n
+        blocks_to_take = (
+            range(total_block_len - n, total_block_len) if isinstance(n, int) else n
+        )
         for block_chunk in self.blocks:
             for blk in block_chunk[i:]:  # Passing the nn.Identity()
                 x = blk(x)
                 if i in blocks_to_take:
                     output.append(x)
                 i += 1
-        assert len(output) == len(blocks_to_take), f"only {len(output)} / {len(blocks_to_take)} blocks found"
+        assert len(output) == len(blocks_to_take), (
+            f"only {len(output)} / {len(blocks_to_take)} blocks found"
+        )
         return output
 
     def forward(self, *args, is_training=False, **kwargs):
         ret = self.forward_features(*args, **kwargs)
         if self.require_head:
-            return self.head(ret['x_norm_patchtokens'])
+            return self.head(ret["x_norm_patchtokens"])
         else:
             return ret
-        
+
     def get_num_layer(self, var_name):
-        if any([var_name in ("cls_token", "pos_embed"), var_name.startswith("patch_embed")]):
+        if any(
+            [var_name in ("cls_token", "pos_embed"), var_name.startswith("patch_embed")]
+        ):
             print(f"{var_name}: 0")
             return 0
         elif var_name.startswith("in_proj"):
             return 0
         elif var_name.startswith("blocks"):
-            layer_id = int(var_name.split('.')[2])
+            layer_id = int(var_name.split(".")[2])
             print(f"{var_name}: {layer_id + 1}")
-            return layer_id+1
+            return layer_id + 1
         else:
             print(f"{var_name}: {len(self.blocks[0])}")
             return len(self.blocks[0])
@@ -508,24 +549,24 @@ class TransformerDecoder(nn.Module):
 
         h = w = imgs.shape[2] // p
         x = imgs.reshape(shape=(imgs.shape[0], 3, h, p, w, p))
-        x = torch.einsum('nchpwq->nhwpqc', x)
+        x = torch.einsum("nchpwq->nhwpqc", x)
         x = x.reshape(shape=(imgs.shape[0], h * w, p**2 * 3))
         return x.to(dtype)
-    
+
     def unpatchify(self, x):
         """
         x: (N, L, patch_size**2 *3)
         imgs: (N, 3, H, W)
         """
         p = self.patch_size
-        h = w = int(x.shape[1]**.5)
+        h = w = int(x.shape[1] ** 0.5)
         assert h * w == x.shape[1]
-        
+
         x = x.reshape(shape=(x.shape[0], h, w, p, p, 3))
-        x = torch.einsum('nhwpqc->nchpwq', x)
+        x = torch.einsum("nhwpqc->nchpwq", x)
         imgs = x.reshape(shape=(x.shape[0], 3, h * p, h * p))
         return imgs
-    
+
     def compute_reconstruction_loss(self, imgs, pred, mask=None):
         target = self.patchify(imgs)
         if mask is not None:
@@ -535,17 +576,21 @@ class TransformerDecoder(nn.Module):
 
             repeat_num = int(math.sqrt(hw_tgt // hw_mask))
 
-            mask = mask.reshape(b, h_mask, 1, w_mask, 1).repeat(1,1,repeat_num,1,repeat_num).reshape(b, -1)
+            mask = (
+                mask.reshape(b, h_mask, 1, w_mask, 1)
+                .repeat(1, 1, repeat_num, 1, repeat_num)
+                .reshape(b, -1)
+            )
             mask = ~mask
         if self.loss_type == "L2":
             if self.norm_pix_loss:
                 mean = target.mean(dim=-1, keepdim=True)
                 var = target.var(dim=-1, keepdim=True)
-                target = (target - mean) / (var + 1.e-6)**.5
-            
+                target = (target - mean) / (var + 1.0e-6) ** 0.5
+
             loss = (pred - target) ** 2
         elif self.loss_type == "L1":
-            pred = 2. * (pred - pred.min()) / (pred.max() - pred.min()) - 1.
+            pred = 2.0 * (pred - pred.min()) / (pred.max() - pred.min()) - 1.0
             loss = torch.abs(pred - target)
         elif self.loss_type == "L1-tanh":
             pred = torch.tanh(pred)
@@ -560,7 +605,7 @@ class TransformerDecoder(nn.Module):
         else:
             loss = (loss * mask).sum() / mask.sum()  # mean loss on kept patches
         return loss
-    
+
     def compute_lpips_loss(self, imgs, pred):
         pred = self.unpatchify(pred)
         if self.perceptual_loss is not None:
@@ -569,7 +614,17 @@ class TransformerDecoder(nn.Module):
             loss = 0.0
         return loss
 
-def decoder(patch_size=16, embed_dim=1024, depth=1, loss_type="L2", norm_pix_loss=True, fa_enable=False, frozen=False, **kwargs):
+
+def decoder(
+    patch_size=16,
+    embed_dim=1024,
+    depth=1,
+    loss_type="L2",
+    norm_pix_loss=True,
+    fa_enable=False,
+    frozen=False,
+    **kwargs,
+):
     if fa_enable:
         attn_class = MemEffAttention
     else:
@@ -578,7 +633,7 @@ def decoder(patch_size=16, embed_dim=1024, depth=1, loss_type="L2", norm_pix_los
         patch_size=patch_size,
         embed_dim=embed_dim,
         depth=depth,
-        num_heads=embed_dim//64,
+        num_heads=embed_dim // 64,
         mlp_ratio=4,
         block_fn=partial(Block, attn_class=attn_class),
         loss_type=loss_type,
@@ -596,17 +651,19 @@ def decoder(patch_size=16, embed_dim=1024, depth=1, loss_type="L2", norm_pix_los
         logging.info("freeze decoder")
     return model
 
+
 def causal_decoder(
-    patch_size=16, 
-    num_register_tokens=0, 
-    embed_dim=1024, 
-    depth=1, 
-    loss_type="L2", 
-    norm_pix_loss=True, 
-    fa_enable=False, 
-    frozen=False, 
-    with_cls_token=True, 
-    **kwargs):
+    patch_size=16,
+    num_register_tokens=0,
+    embed_dim=1024,
+    depth=1,
+    loss_type="L2",
+    norm_pix_loss=True,
+    fa_enable=False,
+    frozen=False,
+    with_cls_token=True,
+    **kwargs,
+):
     if fa_enable:
         attn_class = MemEffCausalAttention
     else:
@@ -615,7 +672,7 @@ def causal_decoder(
         patch_size=patch_size,
         embed_dim=embed_dim,
         depth=depth,
-        num_heads=embed_dim//64,
+        num_heads=embed_dim // 64,
         mlp_ratio=4,
         block_fn=partial(CausalBlock, attn_class=attn_class),
         loss_type=loss_type,
@@ -636,6 +693,7 @@ def causal_decoder(
         logging.info("causal decoder unlocked")
         model.frozen = False
     return model
+
 
 def build_low_level_encoder(backbone_config):
 
@@ -658,7 +716,7 @@ def build_low_level_encoder(backbone_config):
         patch_size=patch_size,
         embed_dim=embed_dim,
         depth=depth,
-        num_heads=embed_dim//64,
+        num_heads=embed_dim // 64,
         mlp_ratio=4,
         ffn_layer=ffn_layer,
         block_fn=partial(Block, attn_class=attn_class),
@@ -673,6 +731,7 @@ def build_low_level_encoder(backbone_config):
         model.training = disabled_train
     return model
 
+
 def build_semantic_decoder(decoder_config):
 
     patch_size = decoder_config.get("patch_size", 16)
@@ -686,7 +745,21 @@ def build_semantic_decoder(decoder_config):
     frozen = decoder_config.get("frozen", False)
     in_dim = decoder_config.get("in_dim", None)
     in_projection_layer = decoder_config.get("in_projection_layer", None)
-    return causal_decoder(patch_size, embed_dim=embed_dim, depth=depth, loss_type=None, norm_pix_loss=norm_pix_loss, drop_path_rate=drop_path_rate, initialization_method=initialization_method, fa_enable=fa_enable, frozen=frozen, ffn_layer=ffn_layer, in_dim=in_dim, in_projection_layer=in_projection_layer)
+    return causal_decoder(
+        patch_size,
+        embed_dim=embed_dim,
+        depth=depth,
+        loss_type=None,
+        norm_pix_loss=norm_pix_loss,
+        drop_path_rate=drop_path_rate,
+        initialization_method=initialization_method,
+        fa_enable=fa_enable,
+        frozen=frozen,
+        ffn_layer=ffn_layer,
+        in_dim=in_dim,
+        in_projection_layer=in_projection_layer,
+    )
+
 
 def build_pixel_decoder(decoder_config):
     patch_size = decoder_config.get("patch_size", 16)
@@ -699,4 +772,15 @@ def build_pixel_decoder(decoder_config):
     fa_enable = decoder_config.get("fa_enable", True)
     frozen = decoder_config.get("frozen", False)
     enable_lpips_loss = decoder_config.get("enable_lpips_loss", False)
-    return decoder(patch_size, embed_dim=embed_dim, depth=depth, loss_type=loss_type, norm_pix_loss=norm_pix_loss, drop_path_rate=drop_path_rate, initialization_method=initialization_method, fa_enable=fa_enable, frozen=frozen, enable_lpips_loss=enable_lpips_loss)
+    return decoder(
+        patch_size,
+        embed_dim=embed_dim,
+        depth=depth,
+        loss_type=loss_type,
+        norm_pix_loss=norm_pix_loss,
+        drop_path_rate=drop_path_rate,
+        initialization_method=initialization_method,
+        fa_enable=fa_enable,
+        frozen=frozen,
+        enable_lpips_loss=enable_lpips_loss,
+    )

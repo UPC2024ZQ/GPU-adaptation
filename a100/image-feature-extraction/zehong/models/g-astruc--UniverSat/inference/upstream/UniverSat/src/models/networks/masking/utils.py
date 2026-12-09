@@ -32,8 +32,12 @@ def extract_non_empty_spatial_masks(
                 break
 
         if selected_mask is None:
-            raise ValueError(f"All modality masks are empty for modality_masks_per_sample[{i}]. Cannot build spatial mask.")
+            raise ValueError(
+                f"All modality masks are empty for modality_masks_per_sample[{i}]. Cannot build spatial mask."
+            )
 
-        spatial_masks.append(MaskSpatial(selected_mask.S, S_length=selected_mask.S_length))
+        spatial_masks.append(
+            MaskSpatial(selected_mask.S, S_length=selected_mask.S_length)
+        )
 
     return spatial_masks

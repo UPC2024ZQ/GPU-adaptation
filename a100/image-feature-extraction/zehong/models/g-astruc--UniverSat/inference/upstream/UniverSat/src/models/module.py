@@ -1,6 +1,6 @@
-from lightning import LightningModule
-import torch
 import pandas as pd
+import torch
+from lightning import LightningModule
 
 
 class Module(LightningModule):
@@ -19,7 +19,16 @@ class Module(LightningModule):
     ``"val/loss"`` metric is monitored.
     """
 
-    def __init__(self, network, loss, train_metrics, val_metrics, test_metrics, scheduler, optimizer):
+    def __init__(
+        self,
+        network,
+        loss,
+        train_metrics,
+        val_metrics,
+        test_metrics,
+        scheduler,
+        optimizer,
+    ):
         super().__init__()
         self.model = network.instance
         self.loss = loss
@@ -90,7 +99,7 @@ class Module(LightningModule):
     def on_test_epoch_end(self):
         metrics = self.test_metrics.compute()
         if "results" in metrics.keys():
-            pd.DataFrame(metrics['results']).T.to_csv('results.csv')
+            pd.DataFrame(metrics["results"]).T.to_csv("results.csv")
             print("saving results dict")
             metrics.pop("results")
         for metric_name, metric_value in metrics.items():

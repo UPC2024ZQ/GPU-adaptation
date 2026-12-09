@@ -62,13 +62,13 @@ _DEFAULT_EXPAND_DIM = [2, 2, 2, 2]
 # instantiates one MLP projector per non-``modis`` entry, so the set must
 # match the checkpoint or ``load_state_dict`` will complain.
 DEFAULT_MODALITIES_DICT = {
-    "flair":      ["spotRGBN", "aerialflair", "s2flair", "s1flair", "dem"],
-    "pastishd":   ["spot", "s2", "s1"],
-    "planted":    ["s2", "s1", "l7", "alos", "modis"],
-    "tsaits":     ["aerial", "s2", "s1"],
-    "s2naip":     ["naip", "l8", "s2", "s1"],
+    "flair": ["spotRGBN", "aerialflair", "s2flair", "s1flair", "dem"],
+    "pastishd": ["spot", "s2", "s1"],
+    "planted": ["s2", "s1", "l7", "alos", "modis"],
+    "tsaits": ["aerial", "s2", "s1"],
+    "s2naip": ["naip", "l8", "s2", "s1"],
     "hyperglobal": ["EO1"],
-    "earthview":  ["rgbneon", "ndemneon", "neon"],
+    "earthview": ["rgbneon", "ndemneon", "neon"],
     "spectralearth": ["enmap"],
 }
 
@@ -111,8 +111,7 @@ def _normalize_compile_mode(compile_option: Union[bool, str]) -> str:
     if compile_option is True or compile_option == "fast":
         return "fast"
     raise ValueError(
-        "compile must be False, 'fast', 'max', or True; "
-        f"got {compile_option!r}."
+        f"compile must be False, 'fast', 'max', or True; got {compile_option!r}."
     )
 
 
@@ -159,8 +158,8 @@ def _build_model(
     # Imports deferred so the module can be inspected without torch.
     from functools import partial
 
-    from models.networks.encoder.UniverSat import UniverSat as _UniverSatModel
     from models.networks.encoder.UniversalPatchEncoder import UniversalPatchEncoder
+    from models.networks.encoder.UniverSat import UniverSat as _UniverSatModel
 
     embed_dim = cfg["embed_dim"]
     spatial_embed = embed_dim // cfg["spatial_encoder_div"]
@@ -271,7 +270,12 @@ def _attach_encode(model):
         # user-supplied override dicts. Auxiliary keys (e.g. "s2_dates",
         # "s1_cloud_density") are left in ``x`` for the encoder to consume
         # but not used for metadata lookup.
-        known = set(WAVELENGTHS) | set(wavelengths or ()) | set(input_res or ()) | set(subpatches or ())
+        known = (
+            set(WAVELENGTHS)
+            | set(wavelengths or ())
+            | set(input_res or ())
+            | set(subpatches or ())
+        )
         modalities = [k for k in x if k in known]
         if not modalities:
             raise ValueError(
@@ -287,9 +291,17 @@ def _attach_encode(model):
             user_res = (input_res or {}).get(name)
             user_sub = (subpatches or {}).get(name)
             if name in WAVELENGTHS or user_wl is not None:
-                wl_out[name] = list(user_wl) if user_wl is not None else list(WAVELENGTHS[name])
-                res_out[name] = float(user_res) if user_res is not None else float(INPUT_RES[name])
-                sub_out[name] = int(user_sub) if user_sub is not None else int(SUBPATCHES.get(name, 1))
+                wl_out[name] = (
+                    list(user_wl) if user_wl is not None else list(WAVELENGTHS[name])
+                )
+                res_out[name] = (
+                    float(user_res) if user_res is not None else float(INPUT_RES[name])
+                )
+                sub_out[name] = (
+                    int(user_sub)
+                    if user_sub is not None
+                    else int(SUBPATCHES.get(name, 1))
+                )
             else:
                 raise KeyError(
                     f"Modality {name!r} is not in the registry and no "
@@ -312,16 +324,18 @@ def _attach_encode(model):
                     latent_grid = side * side
                     break
             if latent_grid is None:
-                raise ValueError("encode(): cannot infer latent_grid; pass it explicitly.")
+                raise ValueError(
+                    "encode(): cannot infer latent_grid; pass it explicitly."
+                )
 
         # ``output_grid`` is the *side* G of the requested square. Default to the
         # sub-patch-resolution side, then square it to a token count for forward.
         if output_grid is None:
             max_sub = max(sub_out.values()) if sub_out else 1
-            output_side = int(round(latent_grid ** 0.5)) * max_sub
+            output_side = int(round(latent_grid**0.5)) * max_sub
         else:
             output_side = output_grid
-        output_grid_tokens = output_side ** 2
+        output_grid_tokens = output_side**2
 
         return _strip_registers(
             model.forward(
@@ -401,6 +415,7 @@ class _UniverSatHub(nn.Module):
 
 
 if PyTorchModelHubMixin is not None:
+
     class UniverSat(
         _UniverSatHub,
         PyTorchModelHubMixin,

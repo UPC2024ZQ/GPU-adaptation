@@ -59,7 +59,7 @@ All modalities and tasks share one coherent feature space — simpler training, 
 
 MingTok-Vision achieves strong image reconstruction capability and Ming-UniVision enables unified multimodal understanding and generation within a single continuous latent space.
 
-### Image Reconstruction 
+### Image Reconstruction
 
 MingTok-Vision achieves competitive reconstruction quality with high PSNR and low rFID, demonstrating its ability to preserve both perceptual fidelity and semantic structure in a continuous representation.
 
@@ -875,4 +875,3 @@ If you find our work useful in your research or applications, please consider ci
   year={2025}
 }
 ```
-

@@ -13,7 +13,6 @@
 # limitations under the License.
 
 import torch.nn as nn
-
 from depth_anything_3.model.utils.attention import Mlp
 from depth_anything_3.model.utils.block import Block
 from depth_anything_3.model.utils.transform import extri_intri_to_pose_encoding

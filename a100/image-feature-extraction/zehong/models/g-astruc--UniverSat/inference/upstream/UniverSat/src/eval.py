@@ -5,6 +5,7 @@ import pyrootutils
 from lightning import LightningDataModule, LightningModule, Trainer
 from lightning.pytorch.loggers import Logger
 from omegaconf import DictConfig, OmegaConf
+
 OmegaConf.register_new_resolver("eval", eval)
 
 pyrootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)

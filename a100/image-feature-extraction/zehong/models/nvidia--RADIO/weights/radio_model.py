@@ -5,20 +5,19 @@
 # and any modifications thereto.  Any use, reproduction, disclosure or
 # distribution of this software and related documentation without an express
 # license agreement from NVIDIA CORPORATION is strictly prohibited.
-from typing import Optional, Callable, Union, Tuple, Any, Dict, NamedTuple
+from typing import Callable, Dict, NamedTuple, Optional, Tuple, Union
 
 import torch
+from timm.models import VisionTransformer, create_model
 from torch import nn
 
-from timm.models import create_model, VisionTransformer
-
-from .enable_cpe_support import enable_cpe
-from .input_conditioner import InputConditioner
-# Register extra models
-from . import extra_timm_models
-from .adaptor_base import AdaptorBase, RadioOutput, AdaptorInput
 from . import eradio_model
+
+# Register extra models
+from .adaptor_base import AdaptorBase, AdaptorInput, RadioOutput
+from .enable_cpe_support import enable_cpe
 from .enable_spectral_reparam import configure_spectral_reparam_from_args
+from .input_conditioner import InputConditioner
 
 
 class Resolution(NamedTuple):
@@ -43,7 +42,7 @@ class RADIOModel(nn.Module):
         self.model = model
         self.input_conditioner = input_conditioner
         if summary_idxs is not None:
-            self.register_buffer('summary_idxs', summary_idxs)
+            self.register_buffer("summary_idxs", summary_idxs)
         else:
             self.summary_idxs = None
 
@@ -60,7 +59,7 @@ class RADIOModel(nn.Module):
         patch_gen = getattr(self.model, "patch_generator", None)
         if patch_gen is not None:
             return patch_gen.num_skip
-        elif self.model.global_pool == 'avg':
+        elif self.model.global_pool == "avg":
             return 0
         return 1
 
@@ -93,7 +92,9 @@ class RADIOModel(nn.Module):
         return ret
 
     def get_nearest_supported_resolution(self, height: int, width: int) -> Resolution:
-        height = int(round(height / self.min_resolution_step) * self.min_resolution_step)
+        height = int(
+            round(height / self.min_resolution_step) * self.min_resolution_step
+        )
         width = int(round(width / self.min_resolution_step) * self.min_resolution_step)
 
         height = max(height, self.min_resolution_step)
@@ -102,11 +103,13 @@ class RADIOModel(nn.Module):
         return Resolution(height=height, width=width)
 
     def switch_to_deploy(self):
-        fn = getattr(self.model, 'switch_to_deploy', None)
+        fn = getattr(self.model, "switch_to_deploy", None)
         if fn is not None:
             fn()
 
-    def forward(self, x: torch.Tensor) -> Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor]]:
+    def forward(
+        self, x: torch.Tensor
+    ) -> Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor]]:
         x = self.input_conditioner(x)
         y = self.model.forward_features(x)
 
@@ -147,7 +150,9 @@ class RADIOModel(nn.Module):
                     summary = all_summary[:, adaptor.head_idx]
                 else:
                     summary = all_summary
-                ada_input = AdaptorInput(images=x, summary=summary.float(), features=all_feat)
+                ada_input = AdaptorInput(
+                    images=x, summary=summary.float(), features=all_feat
+                )
                 v = adaptor(ada_input).to(torch.float32)
                 ret[name] = v
 
@@ -181,14 +186,14 @@ def create_model_from_args(args) -> nn.Module:
         **args.model_kwargs,
     )
 
-    if hasattr(model, 'norm') and not getattr(args, 'model_norm', False):
+    if hasattr(model, "norm") and not getattr(args, "model_norm", False):
         model.norm = nn.Identity()
 
     model.head = nn.Identity()
 
-    assert (
-        not args.cls_token_per_teacher or args.cpe_max_size is not None
-    ), "CPE must be enabled for multiple CLS tokens!"
+    assert not args.cls_token_per_teacher or args.cpe_max_size is not None, (
+        "CPE must be enabled for multiple CLS tokens!"
+    )
 
     if args.cpe_max_size is not None:
         enable_cpe(

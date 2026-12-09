@@ -1,4 +1,6 @@
 from pathlib import Path
+
+
 def _discover_samples(name, root, sample_list=None):
     # A pair manifest lets the caller select an exact split instead of scanning.
     # Each line: RGB_PATH DEPTH_PATH [optional metadata]; paths relative to root.
@@ -7,18 +9,30 @@ def _discover_samples(name, root, sample_list=None):
         if not list_path.is_absolute():
             list_path = root / list_path
         samples = []
-        for line_number, line in enumerate(list_path.read_text(encoding="utf-8").splitlines(), 1):
+        for line_number, line in enumerate(
+            list_path.read_text(encoding="utf-8").splitlines(), 1
+        ):
             if not line.strip() or line.lstrip().startswith("#"):
                 continue
             fields = line.split()
             if len(fields) < 2:
-                raise ValueError(f"{list_path}:{line_number}: expected RGB_PATH DEPTH_PATH")
-            image_path, depth_path = (root / value.lstrip("/\\") for value in fields[:2])
+                raise ValueError(
+                    f"{list_path}:{line_number}: expected RGB_PATH DEPTH_PATH"
+                )
+            image_path, depth_path = (
+                root / value.lstrip("/\\") for value in fields[:2]
+            )
             if not image_path.is_file() or not depth_path.is_file():
                 raise FileNotFoundError(f"Missing pair: {image_path}, {depth_path}")
-            sample = {"id": f"{line_number:06d}_{image_path.stem}", "image": image_path, "depth": depth_path}
+            sample = {
+                "id": f"{line_number:06d}_{image_path.stem}",
+                "image": image_path,
+                "depth": depth_path,
+            }
             if name == "DIODE":
-                sample["mask"] = depth_path.with_name(depth_path.name.replace("_depth.npy", "_depth_mask.npy"))
+                sample["mask"] = depth_path.with_name(
+                    depth_path.name.replace("_depth.npy", "_depth_mask.npy")
+                )
             samples.append(sample)
         return samples
     if name == "KITTI":
@@ -53,7 +67,9 @@ def _discover_samples(name, root, sample_list=None):
             image_path = root / image_rel.lstrip("/\\")
             depth_path = root / depth_rel.lstrip("/\\")
             if not image_path.is_file() or not depth_path.is_file():
-                raise FileNotFoundError(f"Missing NYUv2 pair: {image_path}, {depth_path}")
+                raise FileNotFoundError(
+                    f"Missing NYUv2 pair: {image_path}, {depth_path}"
+                )
             samples.append(
                 {
                     "id": f"{len(samples):06d}_{image_path.stem}",

@@ -1,12 +1,14 @@
-import torch
-from torch import nn
+from dataclasses import dataclass
 from typing import Optional
+
+import torch
+import torch.nn.functional as F
+from einops import rearrange
+from torch import nn
+
+from ..transformer import RMSNorm, RotaryEmbedding, apply_rotary_emb
 from .config import PEAudioVisualConfig, TransformerConfig
 from .patcher import ResnetBlock1d
-from einops import rearrange
-from dataclasses import dataclass
-import torch.nn.functional as F
-from ..transformer import RotaryEmbedding, apply_rotary_emb, RMSNorm
 
 
 class MLP(nn.Module):

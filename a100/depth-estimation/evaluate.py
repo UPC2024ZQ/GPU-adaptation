@@ -12,7 +12,14 @@ import numpy as np
 # ==============================================================================
 # ★ 默认评测目录（支持相对路径，可直接修改此处后运行 python evaluate_metrics.py）
 # ==============================================================================
-DEFAULT_RESULT_DIR = str(Path(__file__).resolve().parent / "zehong" / "models" / "glpn-nyu" / "result" / "REPLACE_WITH_RUN_DIRECTORY")
+DEFAULT_RESULT_DIR = str(
+    Path(__file__).resolve().parent
+    / "zehong"
+    / "models"
+    / "glpn-nyu"
+    / "result"
+    / "REPLACE_WITH_RUN_DIRECTORY"
+)
 
 DATASET_PROTOCOLS = {
     "KITTI": {
@@ -44,7 +51,6 @@ DATASET_PROTOCOLS = {
 METRIC_NAMES = ("abs_rel", "rmse", "log10", "delta1", "delta2", "delta3")
 
 
-
 def _readable_timing_fields(value):
     """Add readable aliases; preserve measured timing boundaries and legacy keys."""
     if not isinstance(value, dict):
@@ -52,26 +58,38 @@ def _readable_timing_fields(value):
     for child in value.values():
         if isinstance(child, dict):
             _readable_timing_fields(child)
-    if 'mean_forward_ms' in value:
-        value['forward_ms_per_image'] = value['mean_forward_ms']
-    if 'forward_fps' in value:
-        value['forward_images_per_second'] = value['forward_fps']
-    if 'total_forward_seconds' in value:
-        value['forward_seconds'] = value['total_forward_seconds']
-    datasets = value.get('datasets')
+    if "mean_forward_ms" in value:
+        value["forward_ms_per_image"] = value["mean_forward_ms"]
+    if "forward_fps" in value:
+        value["forward_images_per_second"] = value["forward_fps"]
+    if "total_forward_seconds" in value:
+        value["forward_seconds"] = value["total_forward_seconds"]
+    datasets = value.get("datasets")
     if isinstance(datasets, dict) and datasets:
         rows = list(datasets.values())
-        rows = [r.get('evaluation', r) for r in rows]
-        counts = [r.get('forward_recorded_images', r.get('stage1_completed_images', r.get('num_samples', r.get('sample_count')))) for r in rows]
-        seconds = [r.get('total_forward_seconds', r.get('forward_seconds')) for r in rows]
+        rows = [r.get("evaluation", r) for r in rows]
+        counts = [
+            r.get(
+                "forward_recorded_images",
+                r.get(
+                    "stage1_completed_images",
+                    r.get("num_samples", r.get("sample_count")),
+                ),
+            )
+            for r in rows
+        ]
+        seconds = [
+            r.get("total_forward_seconds", r.get("forward_seconds")) for r in rows
+        ]
         if all(n is not None for n in counts) and all(s is not None for s in seconds):
             n, total = sum(counts), sum(seconds)
-            overall = value.setdefault('overall', {})
-            info = overall.get('evaluation', overall)
-            info['forward_seconds'] = total
-            info['forward_ms_per_image'] = total * 1000 / n if n else None
-            info['forward_images_per_second'] = n / total if total > 0 else None
+            overall = value.setdefault("overall", {})
+            info = overall.get("evaluation", overall)
+            info["forward_seconds"] = total
+            info["forward_ms_per_image"] = total * 1000 / n if n else None
+            info["forward_images_per_second"] = n / total if total > 0 else None
     return value
+
 
 def _read_sintel_depth(path):
     with Path(path).open("rb") as depth_file:
@@ -121,7 +139,9 @@ def _read_depth_and_mask(dataset_name, depth_path, mask_path=""):
     elif dataset_name == "DIODE":
         depth = np.load(depth_path, allow_pickle=False).squeeze().astype(np.float32)
         if not mask_path:
-            mask_path = str(Path(depth_path).with_name(f"{Path(depth_path).stem}_mask.npy"))
+            mask_path = str(
+                Path(depth_path).with_name(f"{Path(depth_path).stem}_mask.npy")
+            )
         valid_mask = np.load(mask_path, allow_pickle=False).squeeze() > 0.5
     elif dataset_name == "Sintel":
         depth = _read_sintel_depth(depth_path).astype(np.float32)
@@ -135,7 +155,9 @@ def _read_depth_and_mask(dataset_name, depth_path, mask_path=""):
     return depth, valid_mask
 
 
-def _align_relative_depth(raw_prediction, target_depth, valid_mask, min_depth, max_depth):
+def _align_relative_depth(
+    raw_prediction, target_depth, valid_mask, min_depth, max_depth
+):
     """在正深度空间进行尺度 (scale) 和偏移 (shift) 最小二乘对齐（适用于 DA3 系列）"""
     prediction = raw_prediction[valid_mask].astype(np.float64)
     target = target_depth[valid_mask].astype(np.float64)
@@ -150,8 +172,7 @@ def _align_relative_depth(raw_prediction, target_depth, valid_mask, min_depth, m
         raise ValueError("Prediction is constant on valid pixels")
 
     scale = (
-        count * np.dot(prediction, target)
-        - sum_prediction * sum_target
+        count * np.dot(prediction, target) - sum_prediction * sum_target
     ) / denominator
     shift = (sum_target - scale * sum_prediction) / count
 
@@ -160,7 +181,9 @@ def _align_relative_depth(raw_prediction, target_depth, valid_mask, min_depth, m
     return aligned_depth, float(scale), float(shift)
 
 
-def _align_inverse_depth(raw_prediction, target_depth, valid_mask, min_depth, max_depth):
+def _align_inverse_depth(
+    raw_prediction, target_depth, valid_mask, min_depth, max_depth
+):
     """在逆深度空间进行尺度 (scale) 和偏移 (shift) 最小二乘对齐（适用于 DepthCrafter / Depth-Anything-V2）"""
     prediction = raw_prediction[valid_mask].astype(np.float64)
     target_disparity = 1.0 / target_depth[valid_mask].astype(np.float64)
@@ -175,8 +198,7 @@ def _align_inverse_depth(raw_prediction, target_depth, valid_mask, min_depth, ma
         raise ValueError("Prediction is constant on valid pixels")
 
     scale = (
-        count * np.dot(prediction, target_disparity)
-        - sum_prediction * sum_target
+        count * np.dot(prediction, target_disparity) - sum_prediction * sum_target
     ) / denominator
     shift = (sum_target - scale * sum_prediction) / count
     aligned_disparity = raw_prediction.astype(np.float64) * scale + shift
@@ -257,17 +279,25 @@ def evaluate_from_predictions(result_dir, keep_raw_predictions=True, dataset_roo
         dataset_dir = result_dir / dataset_name
         records_csv_path = dataset_dir / "inference_records.csv"
         if not records_csv_path.is_file():
-            raise FileNotFoundError(f"Missing inference_records.csv: {records_csv_path}")
+            raise FileNotFoundError(
+                f"Missing inference_records.csv: {records_csv_path}"
+            )
 
         with records_csv_path.open("r", encoding="utf-8", newline="") as csv_file:
             records = list(csv.DictReader(csv_file))
 
-        print(f"\n[Evaluation] Computing metrics for {dataset_name}: {len(records)} images (mode: {prediction_type})")
+        print(
+            f"\n[Evaluation] Computing metrics for {dataset_name}: {len(records)} images (mode: {prediction_type})"
+        )
         rows = []
 
         for idx, rec in enumerate(records, 1):
             raw_rel_path = Path(rec["raw_prediction_path"])
-            raw_abs_path = result_dir / raw_rel_path if not raw_rel_path.is_absolute() else raw_rel_path
+            raw_abs_path = (
+                result_dir / raw_rel_path
+                if not raw_rel_path.is_absolute()
+                else raw_rel_path
+            )
             if not raw_abs_path.is_file():
                 raise FileNotFoundError(f"Missing raw prediction file: {raw_abs_path}")
 
@@ -294,10 +324,14 @@ def evaluate_from_predictions(result_dir, keep_raw_predictions=True, dataset_roo
                 "sample_id": rec["sample_id"],
                 "image_path": rec["image_path"],
                 "depth_path": rec["depth_path"],
-                "raw_prediction_path": str(raw_rel_path) if keep_raw_predictions else "",
+                "raw_prediction_path": str(raw_rel_path)
+                if keep_raw_predictions
+                else "",
                 "height": int(rec["height"]),
                 "width": int(rec["width"]),
-                "input_height": int(rec["input_height"]) if "input_height" in rec else "",
+                "input_height": int(rec["input_height"])
+                if "input_height" in rec
+                else "",
                 "input_width": int(rec["input_width"]) if "input_width" in rec else "",
                 "valid_pixels": valid_pixels,
                 "forward_ms": forward_ms_val,
@@ -323,7 +357,9 @@ def evaluate_from_predictions(result_dir, keep_raw_predictions=True, dataset_roo
                         )
                         row["alignment_scale"] = 1.0
                         row["alignment_shift"] = 0.0
-                        row.update(_compute_metrics(metric_depth, target_depth, valid_mask))
+                        row.update(
+                            _compute_metrics(metric_depth, target_depth, valid_mask)
+                        )
                     elif prediction_type == "scale-and-shift-invariant depth":
                         # 2. 正深度空间尺度与偏移不变深度（如 DA3 系列）：最小二乘 scale + shift 对齐
                         aligned_depth, scale, shift = _align_relative_depth(
@@ -335,7 +371,9 @@ def evaluate_from_predictions(result_dir, keep_raw_predictions=True, dataset_roo
                         )
                         row["alignment_scale"] = scale
                         row["alignment_shift"] = shift
-                        row.update(_compute_metrics(aligned_depth, target_depth, valid_mask))
+                        row.update(
+                            _compute_metrics(aligned_depth, target_depth, valid_mask)
+                        )
                     elif prediction_type == "affine-invariant inverse depth":
                         # 3. 逆深度空间仿射不变深度（如 DepthCrafter / Depth-Anything-V2）：逆深度最小二乘对齐
                         aligned_depth, scale, shift = _align_inverse_depth(
@@ -347,7 +385,9 @@ def evaluate_from_predictions(result_dir, keep_raw_predictions=True, dataset_roo
                         )
                         row["alignment_scale"] = scale
                         row["alignment_shift"] = shift
-                        row.update(_compute_metrics(aligned_depth, target_depth, valid_mask))
+                        row.update(
+                            _compute_metrics(aligned_depth, target_depth, valid_mask)
+                        )
                     else:
                         raise ValueError(
                             f"Unsupported prediction_type: '{prediction_type}'. "
@@ -390,12 +430,16 @@ def evaluate_from_predictions(result_dir, keep_raw_predictions=True, dataset_roo
         eval_info["e2e_completed_images"] = num_samples
         eval_info["dataset_e2e_fps"] = (
             num_samples / combined_e2e_sec
-            if combined_e2e_sec and combined_e2e_sec > 0 else None
+            if combined_e2e_sec and combined_e2e_sec > 0
+            else None
         )
 
         dataset_summary = {
             "complete": True,
-            "evaluation_scope": config.get("evaluation_scope", "full_validation" if max_samples is None else f"subset_{max_samples}"),
+            "evaluation_scope": config.get(
+                "evaluation_scope",
+                "full_validation" if max_samples is None else f"subset_{max_samples}",
+            ),
             "completed_at": datetime.now().astimezone().isoformat(),
             "dataset": dataset_name,
             "sample_count": num_samples,
@@ -409,7 +453,10 @@ def evaluate_from_predictions(result_dir, keep_raw_predictions=True, dataset_roo
         dataset_summaries[dataset_name] = dataset_summary
 
         (dataset_dir / "summary.json").write_text(
-            json.dumps(_readable_timing_fields(dataset_summary), ensure_ascii=False, indent=2) + "\n",
+            json.dumps(
+                _readable_timing_fields(dataset_summary), ensure_ascii=False, indent=2
+            )
+            + "\n",
             encoding="utf-8",
         )
 
@@ -425,11 +472,17 @@ def evaluate_from_predictions(result_dir, keep_raw_predictions=True, dataset_roo
     overall_eval["stage3_run_wall_seconds"] = stage3_global_seconds
     if all_forward_timings_ms:
         overall_mean_fw = float(np.mean(all_forward_timings_ms))
-        overall_eval["total_forward_seconds"] = float(np.sum(all_forward_timings_ms) / 1000.0)
+        overall_eval["total_forward_seconds"] = float(
+            np.sum(all_forward_timings_ms) / 1000.0
+        )
         overall_eval["mean_forward_ms"] = overall_mean_fw
         overall_eval["median_forward_ms"] = float(np.median(all_forward_timings_ms))
-        overall_eval["p95_forward_ms"] = float(np.percentile(all_forward_timings_ms, 95))
-        overall_eval["forward_fps"] = 1000.0 / overall_mean_fw if overall_mean_fw > 0 else None
+        overall_eval["p95_forward_ms"] = float(
+            np.percentile(all_forward_timings_ms, 95)
+        )
+        overall_eval["forward_fps"] = (
+            1000.0 / overall_mean_fw if overall_mean_fw > 0 else None
+        )
 
     final_summary = {
         "complete": True,
@@ -472,17 +525,25 @@ def evaluate_from_predictions(result_dir, keep_raw_predictions=True, dataset_roo
     _write_csv(result_dir / "summary.csv", summary_rows)
 
     (result_dir / "summary.json").write_text(
-        json.dumps(_readable_timing_fields(final_summary), ensure_ascii=False, indent=2) + "\n",
+        json.dumps(_readable_timing_fields(final_summary), ensure_ascii=False, indent=2)
+        + "\n",
         encoding="utf-8",
     )
-    print(f"\n[Stage 3 Complete] Final evaluation summary saved to: {result_dir.resolve()}")
+    print(
+        f"\n[Stage 3 Complete] Final evaluation summary saved to: {result_dir.resolve()}"
+    )
     return final_summary
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Unified Depth Estimation Metrics Evaluator (v2.0 Timing Compatible)")
+    parser = argparse.ArgumentParser(
+        description="Unified Depth Estimation Metrics Evaluator (v2.0 Timing Compatible)"
+    )
     parser.add_argument(
-        "--result-dir", "--run-dir", "--result_dir", dest="result_dir",
+        "--result-dir",
+        "--run-dir",
+        "--result_dir",
+        dest="result_dir",
         type=str,
         required=True,
         help="Path (relative or absolute) to the timestamped result directory generated by run_inference.py",
@@ -498,4 +559,8 @@ if __name__ == "__main__":
         args.result_dir = str(Path(__file__).resolve().parent / args.result_dir)
     if args.dataset_root and not Path(args.dataset_root).is_absolute():
         args.dataset_root = str(Path(__file__).resolve().parent / args.dataset_root)
-    evaluate_from_predictions(args.result_dir, keep_raw_predictions=not args.delete_raw, dataset_root=args.dataset_root)
+    evaluate_from_predictions(
+        args.result_dir,
+        keep_raw_predictions=not args.delete_raw,
+        dataset_root=args.dataset_root,
+    )

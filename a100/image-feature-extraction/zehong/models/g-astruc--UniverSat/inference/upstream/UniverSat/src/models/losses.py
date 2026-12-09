@@ -4,14 +4,19 @@ import einops
 import torch
 import torch.nn.functional as F
 from torch import nn
-
-from models.networks.encoder.utils.flexiVit import (FlexiViTLinear,
-                                                    FlexiViTTemporel)
 from utils.data import parse_scale
+
+from models.networks.encoder.utils.flexiVit import FlexiViTLinear, FlexiViTTemporel
 from models.networks.masking import Mask, apply_spatial_masks
 
 
-def resize_labels(labels: torch.Tensor, mask_pred: Mask, nb_classes: int, ignore_index: int = -1, apply_mask: bool = True) -> torch.Tensor:
+def resize_labels(
+    labels: torch.Tensor,
+    mask_pred: Mask,
+    nb_classes: int,
+    ignore_index: int = -1,
+    apply_mask: bool = True,
+) -> torch.Tensor:
     """
     Resize labels to match the spatial dimensions of the mask and apply it.
     :param labels: tensor of shape (B, C, H, W)
@@ -28,7 +33,9 @@ def resize_labels(labels: torch.Tensor, mask_pred: Mask, nb_classes: int, ignore
     side_size = int(math.sqrt(S_length))
     pooling_factor = int(labels.shape[-1] / side_size)
 
-    raise NotImplementedError("It was working, but there may be a bug in the way ignore labels are handled. Please check the implementation before using this function.")
+    raise NotImplementedError(
+        "It was working, but there may be a bug in the way ignore labels are handled. Please check the implementation before using this function."
+    )
 
     if ignore_index:
         nb_classes += 1
@@ -41,19 +48,20 @@ def resize_labels(labels: torch.Tensor, mask_pred: Mask, nb_classes: int, ignore
         labels = labels[..., :-1]  # Exclude the last channel if ignore_index is used
 
     if pooling_factor > 1:
-        labels = einops.rearrange(labels, 'B H W C -> B C H W')
+        labels = einops.rearrange(labels, "B H W C -> B C H W")
         labels = F.avg_pool2d(labels, kernel_size=pooling_factor, stride=pooling_factor)
-        labels = einops.rearrange(labels, 'B C H W -> B H W C')
+        labels = einops.rearrange(labels, "B C H W -> B H W C")
 
-    labels = einops.rearrange(labels, 'B H W C -> B (H W) C')
+    labels = einops.rearrange(labels, "B H W C -> B (H W) C")
     if apply_mask:
         labels = apply_spatial_masks(labels, mask_pred)
 
     if ignore_index:
-        #normalize the labels across C dimension
+        # normalize the labels across C dimension
         labels = labels / (labels.sum(dim=-1, keepdim=True) + 1e-8)
 
     return labels
+
 
 class CrossEntropyWeighted(nn.Module):
     def __init__(self, num_classes):
@@ -70,7 +78,12 @@ class CrossEntropyWeighted(nn.Module):
             torch.Tensor: CrossEntropy loss between x and y: torch.Tensor([B]) while having a 0 weight
         """
         self.weights = self.weights.to(x.device)
-        return {"cross_entropy_loss": nn.functional.cross_entropy(x.flatten(2, 3), y["label"].flatten(1, 2).long(), weight=self.weights)}
+        return {
+            "cross_entropy_loss": nn.functional.cross_entropy(
+                x.flatten(2, 3), y["label"].flatten(1, 2).long(), weight=self.weights
+            )
+        }
+
 
 class CrossEntropyIgnore(nn.Module):
     def __init__(self):
@@ -89,7 +102,12 @@ class CrossEntropyIgnore(nn.Module):
             label = y["label"].flatten(1, 2)
         else:
             label = y["label"]
-        return {"cross_entropy_loss": nn.functional.cross_entropy(x, label.long(), ignore_index=-1)}
+        return {
+            "cross_entropy_loss": nn.functional.cross_entropy(
+                x, label.long(), ignore_index=-1
+            )
+        }
+
 
 class CrossEntropy(nn.Module):
     def __init__(self):
@@ -107,6 +125,7 @@ class CrossEntropy(nn.Module):
         y_value = y["label"]
 
         return {"cross_entropy_loss": nn.functional.cross_entropy(x_value, y_value)}
+
 
 class MILNCE(nn.Module):
     """Multiple Instance Learning Noise Contrastive Estimation (MIL-NCE) loss.
@@ -136,9 +155,11 @@ class MILNCE(nn.Module):
 
     def forward(self, input, y):
         x = input
-        modalities = [item.split('_')[1] for item in list(x.keys()) if item.startswith('tokens_')]
+        modalities = [
+            item.split("_")[1] for item in list(x.keys()) if item.startswith("tokens_")
+        ]
 
-        features = [x[f'tokens_{modality}'] for modality in modalities]
+        features = [x[f"tokens_{modality}"] for modality in modalities]
         n_patches = features[0].shape[1]
         n_tokens = n_patches * features[0].shape[0]
         features = torch.cat(features, dim=0).flatten(0, 1)
@@ -147,58 +168,72 @@ class MILNCE(nn.Module):
         logits = self.cosine_similarity(features, features, normalize=True)
 
         # Set diagonal blocks to -inf efficiently
-        diag_mask = torch.block_diag(*[torch.ones(n_patches, n_patches) for _ in range(len(logits)//n_patches)])
-        logits.masked_fill_(diag_mask.bool().to(logits.device), float('-inf'))
+        diag_mask = torch.block_diag(
+            *[torch.ones(n_patches, n_patches) for _ in range(len(logits) // n_patches)]
+        )
+        logits.masked_fill_(diag_mask.bool().to(logits.device), float("-inf"))
 
         # Handle masks if present
-        masks = [item.split('_')[1] for item in list(x.keys()) if item.startswith('masks')]
+        masks = [
+            item.split("_")[1] for item in list(x.keys()) if item.startswith("masks")
+        ]
         if masks:
             # Combine all masks efficiently
-            mask = torch.cat([x[f'masks_{modality}'] for modality in modalities],
-                           dim=1).flatten(0, 1).float()
+            mask = (
+                torch.cat([x[f"masks_{modality}"] for modality in modalities], dim=1)
+                .flatten(0, 1)
+                .float()
+            )
 
             # Create mask matrix in one operation
             mask_matrix = mask.unsqueeze(-1) @ mask.unsqueeze(0)
 
             # Apply mask
-            logits.masked_fill_(~mask_matrix.bool(), float('-inf'))
+            logits.masked_fill_(~mask_matrix.bool(), float("-inf"))
             valid_entries = mask_matrix.bool()
 
             # Compute loss only on valid entries
-            loss = torch.logsumexp(logits[valid_entries].view(-1, valid_entries.sum(1).max()) / self.tau, dim=1).sum()
+            loss = torch.logsumexp(
+                logits[valid_entries].view(-1, valid_entries.sum(1).max()) / self.tau,
+                dim=1,
+            ).sum()
         else:
             loss = torch.logsumexp(logits / self.tau, dim=1).sum()
 
         if len(modalities) > 1:
             # Compute positive examples efficiently
-            idx = torch.tensor([[i + j * n_tokens for j in range(len(modalities)) if j != k]
-                            for k in range(len(modalities)) for i in range(n_tokens)],
-                            device=logits.device)
+            idx = torch.tensor(
+                [
+                    [i + j * n_tokens for j in range(len(modalities)) if j != k]
+                    for k in range(len(modalities))
+                    for i in range(n_tokens)
+                ],
+                device=logits.device,
+            )
             pos_logits = torch.gather(logits, 1, idx)
 
-
             if masks:
-                valid_pos = pos_logits > float('-inf')
+                valid_pos = pos_logits > float("-inf")
                 pos_logits = pos_logits[valid_pos.any(dim=1)]
 
             loss += -torch.logsumexp(pos_logits / self.tau, dim=1).sum()
         else:
             loss = torch.zeros_like(loss)
-        assert torch.isfinite(loss).all(), f"Loss contains NaN or Inf values. Loss: {loss}, n modalities: {len(modalities)}"
+        assert torch.isfinite(loss).all(), (
+            f"Loss contains NaN or Inf values. Loss: {loss}, n modalities: {len(modalities)}"
+        )
         loss = loss / len(features)
-        return {
-            "contrastive_loss": loss,
-            "logits": logits
-        }
+        return {"contrastive_loss": loss, "logits": logits}
 
-def avg_pairwise_sim(q,k):
+
+def avg_pairwise_sim(q, k):
     q = F.normalize(q, p=2, dim=-1)
     k = F.normalize(k, p=2, dim=-1)
 
     if len(q.shape) == 3 and len(k.shape) == 3:
-        return torch.einsum('npd,nqd->npq', q, k).mean()
+        return torch.einsum("npd,nqd->npq", q, k).mean()
     else:
-        return torch.einsum('nhpd,nhqd->nhpq', q, k).mean()
+        return torch.einsum("nhpd,nhqd->nhpq", q, k).mean()
 
 
 class MILNCEPatch(nn.Module):
@@ -214,7 +249,6 @@ class MILNCEPatch(nn.Module):
         self.sim_target = sim_target
         self.avg_sim_coeff = avg_sim_coeff
 
-
     def forward(self, x, y):
         pred = x["predicted_tokens"]
         target = y["target"]
@@ -229,23 +263,38 @@ class MILNCEPatch(nn.Module):
         pred = F.normalize(pred, p=2, dim=-1)
         target = F.normalize(target, p=2, dim=-1)
         scores = torch.einsum("npd,nqd->npq", pred, target) / self.tau
-        labels = torch.arange(nt, dtype=torch.long, device=pred.device).unsqueeze(0).repeat(
-                bs, 1
-            )  # BxN
+        labels = (
+            torch.arange(nt, dtype=torch.long, device=pred.device)
+            .unsqueeze(0)
+            .repeat(bs, 1)
+        )  # BxN
         loss = F.cross_entropy(scores.flatten(0, 1), labels.flatten(0, 1)) * (
             self.tau * 2
         )
 
         if self.avg_sim_coeff > 0:
-            sim_reg_loss = self.avg_sim_coeff * (pred_sim-self.sim_target).pow(2)
+            sim_reg_loss = self.avg_sim_coeff * (pred_sim - self.sim_target).pow(2)
             if "encoder_tokens" in x:
-                sim_reg_loss += self.avg_sim_coeff * (visible_sim-self.sim_target).pow(2)
+                sim_reg_loss += self.avg_sim_coeff * (
+                    visible_sim - self.sim_target
+                ).pow(2)
         else:
             sim_reg_loss = torch.zeros_like(loss)
 
         if "encoder_tokens" in x:
-            return {"latentMIM_loss": loss, "pred_token_similarity": pred_sim, "visible_token_similarity": visible_sim, "pred_magnitude": pred_magnitude, "sim_reg_loss": sim_reg_loss}
-        return {"latentMIM_loss": loss, "pred_token_similarity": pred_sim, "pred_magnitude": pred_magnitude, "sim_reg_loss": sim_reg_loss}
+            return {
+                "latentMIM_loss": loss,
+                "pred_token_similarity": pred_sim,
+                "visible_token_similarity": visible_sim,
+                "pred_magnitude": pred_magnitude,
+                "sim_reg_loss": sim_reg_loss,
+            }
+        return {
+            "latentMIM_loss": loss,
+            "pred_token_similarity": pred_sim,
+            "pred_magnitude": pred_magnitude,
+            "sim_reg_loss": sim_reg_loss,
+        }
 
 
 class MSELoss(nn.Module):
@@ -260,7 +309,8 @@ class MSELoss(nn.Module):
         Returns:
             torch.Tensor: MSE loss between x and y: torch.Tensor([B, N])
         """
-        return {"mse_loss": F.smooth_l1_loss(x['predicted_tokens'], y['target'])}
+        return {"mse_loss": F.smooth_l1_loss(x["predicted_tokens"], y["target"])}
+
 
 class MILNCEPatchSimple(nn.Module):
     """Simplified Multiple Instance Learning Noise Contrastive Estimation (MIL-NCE) loss for patches.
@@ -277,7 +327,9 @@ class MILNCEPatchSimple(nn.Module):
         """InfoNCE between predicted (``x``) and target (``y``) tokens, where each
         token's positive is the target at the same position. Both are
         instance-normalised then L2-normalised before the dot-product scores."""
-        y = (y - y.mean(dim=(1,2), keepdim=True)) / (y.std(dim=(1,2), keepdim=True) + 1e-6)
+        y = (y - y.mean(dim=(1, 2), keepdim=True)) / (
+            y.std(dim=(1, 2), keepdim=True) + 1e-6
+        )
 
         pred = x.flatten(0, 1)
         target = y.flatten(0, 1)
@@ -290,7 +342,8 @@ class MILNCEPatchSimple(nn.Module):
         loss = F.cross_entropy(scores, labels)
 
         return loss
-    
+
+
 class MAEMLPLoss(nn.Module):
     """Latent masked-modeling loss (LM³).
 
@@ -302,7 +355,24 @@ class MAEMLPLoss(nn.Module):
     low-cloud timesteps for optical time series before building the target.
     """
 
-    def __init__(self, dim, wavelength, resolution, scales, modalities_dict=None, space="pixel", depth=2, use_contrastif=False, share_mlp=False, flexiVit=False, flexiVit_timestep=0, flexiVit_excluded_modalities=['s1', 'alos', 's1flair'], cloud_threshold=0.3, dim_expansion=1, tau=0.05):
+    def __init__(
+        self,
+        dim,
+        wavelength,
+        resolution,
+        scales,
+        modalities_dict=None,
+        space="pixel",
+        depth=2,
+        use_contrastif=False,
+        share_mlp=False,
+        flexiVit=False,
+        flexiVit_timestep=0,
+        flexiVit_excluded_modalities=["s1", "alos", "s1flair"],
+        cloud_threshold=0.3,
+        dim_expansion=1,
+        tau=0.05,
+    ):
         """
         Args:
             dim (int): token embedding dimension.
@@ -331,14 +401,20 @@ class MAEMLPLoss(nn.Module):
         self.use_contrastif = use_contrastif
 
         if not use_contrastif:
-            self.loss = nn.MSELoss(reduction='mean')
+            self.loss = nn.MSELoss(reduction="mean")
         else:
-            assert space == "randomlinear", "Contrastive loss only implemented for randomlinear space"
+            assert space == "randomlinear", (
+                "Contrastive loss only implemented for randomlinear space"
+            )
             self.loss = MILNCEPatchSimple(tau=tau)
 
         if space == "pixel":
-            assert share_mlp == False, "Shared MLP only implemented for randomlinear space"
-            assert flexiVit == False, "FlexiVit spatial only implemented for randomlinear space"
+            assert share_mlp == False, (
+                "Shared MLP only implemented for randomlinear space"
+            )
+            assert flexiVit == False, (
+                "FlexiVit spatial only implemented for randomlinear space"
+            )
         self.share_mlp = share_mlp
         self.flexiVit = flexiVit
         self.flexiVit_timestep = flexiVit_timestep
@@ -355,7 +431,15 @@ class MAEMLPLoss(nn.Module):
         if self.space == "pixel":
             print("Using pixel space for MAE MLP loss")
             # each modality and scale has its own MLP
-            self.mlp_dict = self._generate_mlp_dict(dim, wavelength, resolution, scales, modalities_dict, depth, outsize='patch')
+            self.mlp_dict = self._generate_mlp_dict(
+                dim,
+                wavelength,
+                resolution,
+                scales,
+                modalities_dict,
+                depth,
+                outsize="patch",
+            )
         elif self.space == "randomlinear":
             print("Using random linear space for MAE MLP loss")
             self.linear_dict = self._generate_randomlinear_dict(
@@ -370,16 +454,33 @@ class MAEMLPLoss(nn.Module):
                 flexiVit_excluded_modalities=self.flexiVit_excluded_modalities,
             )
             if not share_mlp:
-                self.mlp_dict = self._generate_mlp_dict(dim, wavelength, resolution, scales, modalities_dict, depth, outsize='dim', dim_expansion=dim_expansion)
+                self.mlp_dict = self._generate_mlp_dict(
+                    dim,
+                    wavelength,
+                    resolution,
+                    scales,
+                    modalities_dict,
+                    depth,
+                    outsize="dim",
+                    dim_expansion=dim_expansion,
+                )
             else:
                 if depth > 0:
                     self.mlp = nn.Sequential(
-                        *(f for d in range(depth-1) for f in (nn.Linear(dim, dim), nn.GELU(), nn.LayerNorm(dim))),
-                        nn.Linear(dim, dim*dim_expansion)
+                        *(
+                            f
+                            for d in range(depth - 1)
+                            for f in (nn.Linear(dim, dim), nn.GELU(), nn.LayerNorm(dim))
+                        ),
+                        nn.Linear(dim, dim * dim_expansion),
                     )
                 else:
                     self.mlp = nn.Identity()
-                self.modality_embedding_dict, self.scale_embedding_dict, self.dataset_embedding_dict = self._generate_emb_dicts(dim, datasets_l, scales, modalities_dict)
+                (
+                    self.modality_embedding_dict,
+                    self.scale_embedding_dict,
+                    self.dataset_embedding_dict,
+                ) = self._generate_emb_dicts(dim, datasets_l, scales, modalities_dict)
 
         print(f"all config : {self.mlp_dict.keys()}, {self.linear_dict.keys()}")
 
@@ -430,30 +531,52 @@ class MAEMLPLoss(nn.Module):
             dates_sel = dates.gather(2, dates_idx_exp)
         return target_sel, dates_sel
 
-    def _generate_mlp_dict(self, dim, wavelength, resolution, scales, modalities_dict, depth, outsize='patch', dim_expansion=1):
-        assert outsize in ['patch', 'dim']
+    def _generate_mlp_dict(
+        self,
+        dim,
+        wavelength,
+        resolution,
+        scales,
+        modalities_dict,
+        depth,
+        outsize="patch",
+        dim_expansion=1,
+    ):
+        assert outsize in ["patch", "dim"]
         mlp_dict = nn.ModuleDict()
         datasets_l = sorted(scales.keys())  # Sort for deterministic order across ranks
         for dataset in datasets_l:
-            scales_l = sorted(parse_scale(scales[dataset])['latent_scales'])  # Sort for deterministic order
-            modalities = sorted(modalities_dict[dataset])  # Sort for deterministic order
+            scales_l = sorted(
+                parse_scale(scales[dataset])["latent_scales"]
+            )  # Sort for deterministic order
+            modalities = sorted(
+                modalities_dict[dataset]
+            )  # Sort for deterministic order
             for modality in modalities:
                 for scale in scales_l:
-                    scale_str = str(scale).replace('.', '_')
-                    if outsize == 'patch':
+                    scale_str = str(scale).replace(".", "_")
+                    if outsize == "patch":
                         C = len(wavelength[modality])
-                        HW = int(10 * scale/resolution[modality])
-                        out_dim = C*HW*HW
-                    elif outsize == 'dim':
-                        out_dim = dim*dim_expansion
+                        HW = int(10 * scale / resolution[modality])
+                        out_dim = C * HW * HW
+                    elif outsize == "dim":
+                        out_dim = dim * dim_expansion
 
                     if f"{modality}_{scale_str}" in mlp_dict:
                         continue
 
                     if depth > 0:
                         mlp = nn.Sequential(
-                            *(f for d in range(depth-1) for f in (nn.Linear(dim, dim), nn.GELU(), nn.LayerNorm(dim))),
-                            nn.Linear(dim, out_dim)
+                            *(
+                                f
+                                for d in range(depth - 1)
+                                for f in (
+                                    nn.Linear(dim, dim),
+                                    nn.GELU(),
+                                    nn.LayerNorm(dim),
+                                )
+                            ),
+                            nn.Linear(dim, out_dim),
                         )
                     else:
                         mlp = nn.Identity()
@@ -461,7 +584,18 @@ class MAEMLPLoss(nn.Module):
 
         return mlp_dict
 
-    def _generate_randomlinear_dict(self, dim, wavelength, resolution, scales, modalities_dict, dim_expansion=1, flexiVit=False, flexiVit_timestep=0, flexiVit_excluded_modalities=None):
+    def _generate_randomlinear_dict(
+        self,
+        dim,
+        wavelength,
+        resolution,
+        scales,
+        modalities_dict,
+        dim_expansion=1,
+        flexiVit=False,
+        flexiVit_timestep=0,
+        flexiVit_excluded_modalities=None,
+    ):
         linear_dict = nn.ModuleDict()
         datasets_l = sorted(scales.keys())  # Sort for deterministic order across ranks
         flexiVit_excluded_modalities = set(flexiVit_excluded_modalities or [])
@@ -474,38 +608,54 @@ class MAEMLPLoss(nn.Module):
                 if modality not in scale_dict:
                     scale_dict[modality] = set()
                 modalities_l.add(modality)
-                for scale in parse_scale(scales[dataset])['latent_scales']:
+                for scale in parse_scale(scales[dataset])["latent_scales"]:
                     scale_dict[modality].add(scale)
 
-        for modality in sorted(modalities_l):  # Sort for deterministic order across ranks
-            scales_l = sorted(scale_dict[modality])  # Sort for deterministic order across ranks
-            use_flexivit = bool(flexiVit) and modality not in flexiVit_excluded_modalities
+        for modality in sorted(
+            modalities_l
+        ):  # Sort for deterministic order across ranks
+            scales_l = sorted(
+                scale_dict[modality]
+            )  # Sort for deterministic order across ranks
+            use_flexivit = (
+                bool(flexiVit) and modality not in flexiVit_excluded_modalities
+            )
             if use_flexivit:
-                max_HW = int(10 * max(scales_l)/resolution[modality])
+                max_HW = int(10 * max(scales_l) / resolution[modality])
 
                 if isinstance(flexiVit, int):
                     # limit max_HW to flexiVit_spatial
                     max_HW = min(max_HW, flexiVit)
 
                 if flexiVit_timestep > 0:
-                    flexiVit_linear = FlexiViTTemporel(max_HW, len(wavelength[modality]), dim_expansion*dim, flexiVit_timestep)
-                    print(f"FlexiVit timestep linear for modality {modality} with max HW {max_HW}, timesteps {flexiVit_timestep} and parameters {sum(p.numel() for p in flexiVit_linear.parameters())}")
+                    flexiVit_linear = FlexiViTTemporel(
+                        max_HW,
+                        len(wavelength[modality]),
+                        dim_expansion * dim,
+                        flexiVit_timestep,
+                    )
+                    print(
+                        f"FlexiVit timestep linear for modality {modality} with max HW {max_HW}, timesteps {flexiVit_timestep} and parameters {sum(p.numel() for p in flexiVit_linear.parameters())}"
+                    )
                 else:
-                    flexiVit_linear = FlexiViTLinear(max_HW, len(wavelength[modality]), dim_expansion*dim)
-                    print(f"FlexiVit random linear for modality {modality} with max HW {max_HW} and parameters {sum(p.numel() for p in flexiVit_linear.parameters())}")
+                    flexiVit_linear = FlexiViTLinear(
+                        max_HW, len(wavelength[modality]), dim_expansion * dim
+                    )
+                    print(
+                        f"FlexiVit random linear for modality {modality} with max HW {max_HW} and parameters {sum(p.numel() for p in flexiVit_linear.parameters())}"
+                    )
 
             for scale in scales_l:
-                scale_str = str(scale).replace('.', '_')
+                scale_str = str(scale).replace(".", "_")
                 C = len(wavelength[modality])
-                HW = int(10 * scale/resolution[modality])
-
+                HW = int(10 * scale / resolution[modality])
 
                 if f"{modality}_{scale_str}" in linear_dict:
                     continue
                 if use_flexivit:
                     linear = flexiVit_linear
                 else:
-                    linear = nn.Linear(C*HW*HW, dim_expansion*dim, bias=False)
+                    linear = nn.Linear(C * HW * HW, dim_expansion * dim, bias=False)
                     nn.init.orthogonal_(linear.weight)
                 for param in linear.parameters():
                     param.requires_grad = False
@@ -518,15 +668,23 @@ class MAEMLPLoss(nn.Module):
         scale_embedding_dict = nn.ParameterDict()
         dataset_embedding_dict = nn.ParameterDict()
         for dataset in sorted(datasets_l):  # Sort for deterministic order across ranks
-            scales_l = sorted(parse_scale(scales[dataset])['latent_scales'])  # Sort for deterministic order
-            modalities = sorted(modalities_dict[dataset])  # Sort for deterministic order
-            dataset_embedding_dict[dataset] = nn.Parameter(torch.randn((1,1,dim)))
+            scales_l = sorted(
+                parse_scale(scales[dataset])["latent_scales"]
+            )  # Sort for deterministic order
+            modalities = sorted(
+                modalities_dict[dataset]
+            )  # Sort for deterministic order
+            dataset_embedding_dict[dataset] = nn.Parameter(torch.randn((1, 1, dim)))
             for modality in modalities:
-                if not modality in modality_embedding_dict:
-                    modality_embedding_dict[modality] = nn.Parameter(torch.randn((1,1,dim)))
+                if modality not in modality_embedding_dict:
+                    modality_embedding_dict[modality] = nn.Parameter(
+                        torch.randn((1, 1, dim))
+                    )
             for scale in scales_l:
-                if not str(scale) in scale_embedding_dict:
-                    scale_embedding_dict[str(scale)] = nn.Parameter(torch.randn((1,1,dim)))
+                if str(scale) not in scale_embedding_dict:
+                    scale_embedding_dict[str(scale)] = nn.Parameter(
+                        torch.randn((1, 1, dim))
+                    )
         return modality_embedding_dict, scale_embedding_dict, dataset_embedding_dict
 
     def forward(self, x, y):
@@ -537,35 +695,54 @@ class MAEMLPLoss(nn.Module):
         (B, N, T, C, H*W) plus the requested ``scale``. Returns the loss and, when
         the contrastive objective is active, per-batch retrieval accuracies.
         """
-        total_loss = torch.tensor(0.0, device=x['predicted_tokens'].device)
-        total_patch_acc = torch.tensor(0.0, device=x['predicted_tokens'].device)
-        total_patch_acc_tie_aware = torch.tensor(0.0, device=x['predicted_tokens'].device)
+        total_loss = torch.tensor(0.0, device=x["predicted_tokens"].device)
+        total_patch_acc = torch.tensor(0.0, device=x["predicted_tokens"].device)
+        total_patch_acc_tie_aware = torch.tensor(
+            0.0, device=x["predicted_tokens"].device
+        )
         n_contrastive = 0
         patch_acc_per_modality = {}
-        meta = x['predicted_meta']
-        dataset = x['dataset']
+        meta = x["predicted_meta"]
+        dataset = x["dataset"]
         scale = y["target"]["scale"]
 
-        if 'modality_list' in meta:
-            modalities = sorted(meta['modality_list'])
-            logits = x['predicted_tokens'].view(x['predicted_tokens'].shape[0], len(modalities), -1, x['predicted_tokens'].shape[-1]) #B,M,N,D
+        if "modality_list" in meta:
+            modalities = sorted(meta["modality_list"])
+            logits = x["predicted_tokens"].view(
+                x["predicted_tokens"].shape[0],
+                len(modalities),
+                -1,
+                x["predicted_tokens"].shape[-1],
+            )  # B,M,N,D
             logits = {modality: logits[:, i] for i, modality in enumerate(modalities)}
         else:
             modalities = y["target"].keys()
-            logits = {modality: x['predicted_tokens'] for modality in modalities}
+            logits = {modality: x["predicted_tokens"] for modality in modalities}
 
         for modality in modalities:
             key = f"{modality}_{str(scale).replace('.', '_')}"
 
-            if modality + '_dates' in meta:
-                assert not (self._use_flexivit_for_modality(modality) and self.flexiVit_timestep > 0), "Recovering specific dates not implemented with FlexiVit temporal"
-                dates = meta[modality + '_dates'] #list of date for each sample in batch B,N
-                dates = dates.unsqueeze(-1).unsqueeze(-1).unsqueeze(-1).repeat(1,1,1,*y["target"][modality].shape[-2:]) #B,N,T,c,HW
-                target = y["target"][modality].gather(2, dates) #B,N,c,HW
+            if modality + "_dates" in meta:
+                assert not (
+                    self._use_flexivit_for_modality(modality)
+                    and self.flexiVit_timestep > 0
+                ), "Recovering specific dates not implemented with FlexiVit temporal"
+                dates = meta[
+                    modality + "_dates"
+                ]  # list of date for each sample in batch B,N
+                dates = (
+                    dates.unsqueeze(-1)
+                    .unsqueeze(-1)
+                    .unsqueeze(-1)
+                    .repeat(1, 1, 1, *y["target"][modality].shape[-2:])
+                )  # B,N,T,c,HW
+                target = y["target"][modality].gather(2, dates)  # B,N,c,HW
                 target = target.flatten(2)
-            elif self._use_flexivit_for_modality(modality) and self.flexiVit_timestep > 0:
-                target = y["target"][modality].flatten(3) #B,N,T,CHW
-                dates = y.get(modality + '_dates', None) #B, N, T
+            elif (
+                self._use_flexivit_for_modality(modality) and self.flexiVit_timestep > 0
+            ):
+                target = y["target"][modality].flatten(3)  # B,N,T,CHW
+                dates = y.get(modality + "_dates", None)  # B, N, T
                 if f"{modality}_cloud_density" in y:
                     target, dates = self._select_low_cloud_timesteps(
                         target,
@@ -583,14 +760,17 @@ class MAEMLPLoss(nn.Module):
                     target = torch.median(target, dim=2).values  # B,N,CHW
                 else:
                     target = torch.median(y["target"][modality], dim=2).values
-                target = target.flatten(2) #B,N,CHW
+                target = target.flatten(2)  # B,N,CHW
 
             if self.space == "pixel":
                 pred = self.mlp_dict[key](logits[modality])
                 loss = self.loss(pred, target)
 
             elif self.space == "randomlinear":
-                if self._use_flexivit_for_modality(modality) and self.flexiVit_timestep > 0:
+                if (
+                    self._use_flexivit_for_modality(modality)
+                    and self.flexiVit_timestep > 0
+                ):
                     target = self.linear_dict[key](target, dates)
                 else:
                     target = self.linear_dict[key](target)
@@ -598,10 +778,12 @@ class MAEMLPLoss(nn.Module):
                 if not self.share_mlp:
                     pred = self.mlp_dict[key](logits[modality])
                 else:
-                    pred = self.mlp(logits[modality] +
-                                    self.modality_embedding_dict[modality] +
-                                    self.scale_embedding_dict[str(scale)] +
-                                    self.dataset_embedding_dict[dataset])
+                    pred = self.mlp(
+                        logits[modality]
+                        + self.modality_embedding_dict[modality]
+                        + self.scale_embedding_dict[str(scale)]
+                        + self.dataset_embedding_dict[dataset]
+                    )
 
                 loss = self.loss(pred, target)
 
@@ -609,32 +791,46 @@ class MAEMLPLoss(nn.Module):
 
             if self.use_contrastif:
                 with torch.no_grad():
-                    pred_n   = F.normalize(pred, p=2, dim=-1)
+                    pred_n = F.normalize(pred, p=2, dim=-1)
                     target_n = F.normalize(target, p=2, dim=-1)
                     with torch.cuda.amp.autocast(enabled=False):
-                        scores = torch.bmm(pred_n.to(torch.float32), target_n.transpose(1, 2).to(torch.float32))
+                        scores = torch.bmm(
+                            pred_n.to(torch.float32),
+                            target_n.transpose(1, 2).to(torch.float32),
+                        )
 
-                    labels   = torch.arange(scores.shape[1], device=scores.device) \
-                                    .unsqueeze(0).expand(scores.shape[0], -1)
-                    acc = (scores.flatten(0,1).argmax(dim=-1) == labels.flatten(0,1)).float().mean()
+                    labels = (
+                        torch.arange(scores.shape[1], device=scores.device)
+                        .unsqueeze(0)
+                        .expand(scores.shape[0], -1)
+                    )
+                    acc = (
+                        (scores.flatten(0, 1).argmax(dim=-1) == labels.flatten(0, 1))
+                        .float()
+                        .mean()
+                    )
                     total_patch_acc += acc
-                    
-                    flat_scores = scores.flatten(0, 1)          # (B*N, N)
-                    flat_labels = labels.flatten(0, 1)          # (B*N,)
-                    
+
+                    flat_scores = scores.flatten(0, 1)  # (B*N, N)
+                    flat_labels = labels.flatten(0, 1)  # (B*N,)
+
                     max_vals = flat_scores.max(dim=-1, keepdim=True).values
-                    is_max   = (flat_scores == max_vals)                             # (B*N, N) bool
-                    label_is_max    = is_max[torch.arange(len(flat_labels)), flat_labels]  # (B*N,) bool
-                    acc_tie_aware   = label_is_max.float().mean()
+                    is_max = flat_scores == max_vals  # (B*N, N) bool
+                    label_is_max = is_max[
+                        torch.arange(len(flat_labels)), flat_labels
+                    ]  # (B*N,) bool
+                    acc_tie_aware = label_is_max.float().mean()
                     total_patch_acc_tie_aware += acc_tie_aware
-                    
+
                     n_contrastive += 1
                     patch_acc_per_modality[modality] = acc
 
         output = {"mae_mlp_loss": total_loss}
         if n_contrastive > 0:
             output["mae_patch_acc"] = total_patch_acc / n_contrastive
-            output["mae_patch_acc_tie_aware"] = total_patch_acc_tie_aware / n_contrastive
+            output["mae_patch_acc_tie_aware"] = (
+                total_patch_acc_tie_aware / n_contrastive
+            )
             for modality, acc in patch_acc_per_modality.items():
                 output[f"mae_patch_acc_{modality}"] = acc
         return output

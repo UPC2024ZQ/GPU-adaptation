@@ -1,17 +1,17 @@
-from .config import PEAudioVisualConfig, PEAudioFrameConfig
-from transformers import AutoTokenizer
-from transformers import BatchFeature
-from typing import Optional
-import logging
-import torch
-from torchcodec.decoders import AudioDecoder, VideoDecoder
-from torch.nn.utils.rnn import pad_sequence
-import torchvision.transforms as T
-from ..vision_encoder.config import PE_VISION_CONFIG
-from huggingface_hub import snapshot_download
-import os
 import json
+import logging
+import os
+from typing import Optional
 
+import torch
+import torchvision.transforms as T
+from huggingface_hub import snapshot_download
+from torch.nn.utils.rnn import pad_sequence
+from torchcodec.decoders import AudioDecoder, VideoDecoder
+from transformers import AutoTokenizer, BatchFeature
+
+from ..vision_encoder.config import PE_VISION_CONFIG
+from .config import PEAudioFrameConfig, PEAudioVisualConfig
 
 logger = logging.getLogger(__name__)
 
@@ -92,6 +92,7 @@ class AudioProcessor:
 
 def pixel_to_float(x):
     return x.float() / 255.0
+
 
 class VideoProcessor:
     def __init__(self, fixed_len_video: bool, image_size: int):
@@ -213,16 +214,22 @@ class PEAudioVisualTransform:
             batch.update(self.audio_processor(audio, sampling_rate=sampling_rate))
 
         if audio_codec_features is not None:
-            batch["input_features"] = pad_sequence(audio_codec_features, batch_first=True)
+            batch["input_features"] = pad_sequence(
+                audio_codec_features, batch_first=True
+            )
             if "padding_mask" in batch:
-                batch["padding_mask"] = batch["padding_mask"][:, :: self.audio_processor.hop_length]
+                batch["padding_mask"] = batch["padding_mask"][
+                    :, :: self.audio_processor.hop_length
+                ]
 
         if videos is not None:
             batch.update(self.video_processor(videos))
 
         if pe_features is not None:
             if self.video_processor.fixed_len_video:
-                pe_features = [self.video_processor._sample_frames(tensor=v) for v in pe_features]
+                pe_features = [
+                    self.video_processor._sample_frames(tensor=v) for v in pe_features
+                ]
             batch["pe_features"] = pad_sequence(pe_features, batch_first=True)
 
         return batch

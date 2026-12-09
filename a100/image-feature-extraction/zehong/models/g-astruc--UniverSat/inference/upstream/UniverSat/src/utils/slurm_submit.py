@@ -35,11 +35,26 @@ def _activation_command(env_path: str) -> str:
 def _gpu_defaults(gpu: str) -> tuple[int, str, str, str]:
     gpu = gpu.lower()
     if gpu == "h100":
-        return 24, f"#SBATCH --account={{account}}@{gpu}", f"#SBATCH --qos=qos_gpu_{gpu}-{{qos}}", f"#SBATCH -C {gpu}"
+        return (
+            24,
+            f"#SBATCH --account={{account}}@{gpu}",
+            f"#SBATCH --qos=qos_gpu_{gpu}-{{qos}}",
+            f"#SBATCH -C {gpu}",
+        )
     if gpu == "a100":
-        return 8, f"#SBATCH --account={{account}}@{gpu}", f"#SBATCH --qos=qos_gpu_{gpu}-{{qos}}", f"#SBATCH -C {gpu}"
+        return (
+            8,
+            f"#SBATCH --account={{account}}@{gpu}",
+            f"#SBATCH --qos=qos_gpu_{gpu}-{{qos}}",
+            f"#SBATCH -C {gpu}",
+        )
     if gpu == "v100":
-        return 10, f"#SBATCH --account={{account}}@{gpu}", "#SBATCH --qos=qos_gpu-{qos}", "#SBATCH -C v100-32g"
+        return (
+            10,
+            f"#SBATCH --account={{account}}@{gpu}",
+            "#SBATCH --qos=qos_gpu-{qos}",
+            "#SBATCH -C v100-32g",
+        )
     if gpu == "mi300":
         return 24, "#SBATCH -A {account}", "", "#SBATCH --constraint=MI300"
     raise NotImplementedError(f"Unsupported gpu type: {gpu}")
@@ -75,7 +90,9 @@ def create_and_run_script(
     env_path = env_path or _default_activate_path()
     work_dir = work_dir or os.getcwd()
 
-    num_cpus, account_directive, qos_directive, constraint_directive = _gpu_defaults(gpu)
+    num_cpus, account_directive, qos_directive, constraint_directive = _gpu_defaults(
+        gpu
+    )
 
     if walltime is None:
         if qos == "dev":
@@ -87,7 +104,9 @@ def create_and_run_script(
         else:
             walltime = "20:00:00"
 
-    account = account or os.getenv("ACCOUNT_NAME") or os.getenv("SLURM_ACCOUNT") or "qmd"
+    account = (
+        account or os.getenv("ACCOUNT_NAME") or os.getenv("SLURM_ACCOUNT") or "qmd"
+    )
     array_directive = ""
     if job_array and job_array_start_idx is not None and num_jobs_in_array is not None:
         array_directive = f"#SBATCH --array={job_array_start_idx}-{job_array_start_idx + num_jobs_in_array - 1}"
@@ -109,14 +128,14 @@ def create_and_run_script(
 #SBATCH --time={walltime}
 #SBATCH --cpus-per-task={num_cpus}
 #SBATCH --hint=nomultithread
-{f'#SBATCH --error={cache_dir}/%a_%x_%j.err' if job_array else f'#SBATCH --error={cache_dir}/%x_%j.out'}
-{f'#SBATCH --output={cache_dir}/%a_%x_%j.out' if job_array else f'#SBATCH --output={cache_dir}/%x_%j.out'}
-{f'#SBATCH --signal=SIGUSR1@900' if relaunch else ''}
-{f'#SBATCH --export=NONE' if unset_env else ''}
+{f"#SBATCH --error={cache_dir}/%a_%x_%j.err" if job_array else f"#SBATCH --error={cache_dir}/%x_%j.out"}
+{f"#SBATCH --output={cache_dir}/%a_%x_%j.out" if job_array else f"#SBATCH --output={cache_dir}/%x_%j.out"}
+{"#SBATCH --signal=SIGUSR1@900" if relaunch else ""}
+{"#SBATCH --export=NONE" if unset_env else ""}
 {array_directive}
 {extra_gpu_lines}
 
-{f'unset SLURM_EXPORT_ENV' if unset_env else ''}
+{"unset SLURM_EXPORT_ENV" if unset_env else ""}
 
 [ -f ~/.bashrc ] && source ~/.bashrc
 module purge
@@ -137,7 +156,11 @@ set -x
     """
     script = textwrap.dedent(script)
 
-    python_cmd = f"srun python {shlex.quote(run_file)}" if use_srun else f"python {shlex.quote(run_file)}"
+    python_cmd = (
+        f"srun python {shlex.quote(run_file)}"
+        if use_srun
+        else f"python {shlex.quote(run_file)}"
+    )
     cli_args = []
     for key, value in additional_args.items():
         if key.startswith("--"):
@@ -152,6 +175,8 @@ set -x
     script_path.write_text(textwrap.dedent(script))
 
     if launch_sbatch:
-        result = subprocess.check_output(["sbatch", str(script_path)], text=True).strip()
+        result = subprocess.check_output(
+            ["sbatch", str(script_path)], text=True
+        ).strip()
         return str(script_path), result
     return str(script_path), None

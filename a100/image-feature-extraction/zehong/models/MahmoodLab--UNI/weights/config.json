@@ -19,13 +19,13 @@
     "fixed_input_size": false,
     "interpolation": "bilinear",
     "mean": [
-      0.485, 
-      0.456, 
+      0.485,
+      0.456,
       0.406
     ],
     "std": [
-      0.229, 
-      0.224, 
+      0.229,
+      0.224,
       0.225
     ],
     "num_classes": 0,
